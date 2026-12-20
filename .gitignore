@@ -1,0 +1,11 @@
+.env
+*.db
+Backups/
+publish/
+**/__pycache__/
+venv/
+LimbusBot/assets/music/
+LimbusBot/assets/videos/
+*.mp3
+*.wav
+*.ogg
