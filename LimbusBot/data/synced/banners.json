@@ -1,0 +1,96 @@
+{
+  "limbus_rateup_don": {
+    "source": "Limbus Company",
+    "title": "Target Extraction: The Index Proxy - Don Quixote",
+    "description": "C\u01A1 h\u1ED9i nh\u1EADn Danh T\u00EDnh gi\u1EDBi h\u1EA1n **The Index Proxy - Effloresced E.G.O::Procuration Don Quixote**.\nM\u1ED7i l\u01B0\u1EE3t tr\u00FAng Gold (\u2B50) c\u00F3 \u0111\u00FAng 50% r\u01A1i v\u00E0o Rate-Up (Don Quixote), 50% c\u00F2n l\u1EA1i r\u01A1i v\u00E0o 1 id L\u1EC7ch ng\u1EABu nhi\u00EAn trong to\u00E0n b\u1ED9 danh s\u00E1ch hi\u1EC7n c\u00F3.",
+    "banner_image": "https://cdn.discordapp.com/attachments/1517544848918450191/1574061515265540187/The_Index_Proxy_-_Effloresced_E.G.O_Procuration_Don_Quixote_Acquisition_Video.gif?ex=6b044685\u0026is=6b02f505\u0026hm=56514256e43ac8110a1acaaec1f004c4374242a15a11f353b07ad0b2d8d1d38e\u0026",
+    "cost_per_pull": 130,
+    "locked": false,
+    "starts_at": "2026-11-21T17:00:00.0000000",
+    "ends_at": "2026-12-19T17:00:00.0000000",
+    "rate_up": [
+      "the index proxy - don quixote"
+    ],
+    "off_rate": [
+      "solemn lament",
+      "ardor blossom",
+      "heishou pack adept",
+      "talisman",
+      "butler",
+      "contempt awe",
+      "priest",
+      "sancho",
+      "shi faust"
+    ]
+  },
+  "limbus_rateup_qoh": {
+    "source": "Limbus Company",
+    "title": "Target Extraction: Lobotomy E.G.O::In the Name of Love and Hate Don Quixote",
+    "description": "C\u01A1 h\u1ED9i nh\u1EADn Danh T\u00EDnh gi\u1EDBi h\u1EA1n **Lobotomy E.G.O::In the Name of Love and Hate Don Quixote**.\nM\u1ED7i l\u01B0\u1EE3t tr\u00FAng Gold (\u2B50) c\u00F3 \u0111\u00FAng 50% r\u01A1i v\u00E0o Rate-Up (QoH), 50% c\u00F2n l\u1EA1i r\u01A1i v\u00E0o 1 id L\u1EC7ch ng\u1EABu nhi\u00EAn trong to\u00E0n b\u1ED9 danh s\u00E1ch hi\u1EC7n c\u00F3.",
+    "banner_image": "https://limbuscompany.wiki.gg/images/Lobotomy_E.G.O_In_the_Name_of_Love_and_Hate_Don_Quixote_Idle_Animation.gif",
+    "cost_per_pull": 130,
+    "locked": false,
+    "starts_at": "2026-12-05T17:00:00.0000000",
+    "ends_at": "2027-01-02T17:00:00.0000000",
+    "rate_up": [
+      "in the name of love and hate - don quixote"
+    ],
+    "off_rate": [
+      "solemn lament",
+      "ardor blossom",
+      "heishou pack adept",
+      "talisman",
+      "butler",
+      "contempt awe",
+      "priest",
+      "sancho",
+      "shi faust"
+    ]
+  },
+  "limbus_rateup_rien": {
+    "source": "Limbus Company",
+    "title": "Target Extraction: The Index Nursefather - Rien",
+    "description": "C\u01A1 h\u1ED9i nh\u1EADn Danh T\u00EDnh gi\u1EDBi h\u1EA1n **The Index Nursefather - Rien**.\nM\u1ED7i l\u01B0\u1EE3t tr\u00FAng Gold (\u2B50) c\u00F3 \u0111\u00FAng 50% r\u01A1i v\u00E0o Rate-Up (Rien), 50% c\u00F2n l\u1EA1i r\u01A1i v\u00E0o 1 id L\u1EC7ch ng\u1EABu nhi\u00EAn trong to\u00E0n b\u1ED9 danh s\u00E1ch hi\u1EC7n c\u00F3.",
+    "banner_image": "https://cdn.discordapp.com/attachments/1517544848918450191/1574062185846546603/5yctaxNdP6GgVHRm.gif?ex=6b044725\u0026is=6b02f5a5\u0026hm=c0fbad95fe16dffc163423b5f617f2a558694794615154ae5450a1919cc41bca\u0026",
+    "cost_per_pull": 130,
+    "locked": false,
+    "starts_at": "2026-11-21T17:00:00.0000000",
+    "ends_at": "2026-12-19T17:00:00.0000000",
+    "rate_up": [
+      "the index nursefather - rien"
+    ],
+    "off_rate": [
+      "solemn lament",
+      "ardor blossom",
+      "heishou pack adept",
+      "talisman",
+      "butler",
+      "contempt awe",
+      "priest",
+      "sancho",
+      "shi faust"
+    ]
+  },
+  "limbus_standard": {
+    "source": "Limbus Company",
+    "title": "Standard Extraction",
+    "description": "Tr\u00EDch Xu\u1EA5t Ti\u00EAu Chu\u1EA9n \u2014 KH\u00D4NG c\u00F3 Rate-Up, lu\u00F4n c\u00F3 s\u1EB5n to\u00E0n b\u1ED9 Danh T\u00EDnh hi\u1EC7n c\u00F3.",
+    "banner_image": "https://cdn.discordapp.com/attachments/1517544848918450191/1574066328258486312/LCE_E.G.O_Ardor_Blossom_Star_Faust_Acquisition_Video.gif?ex=6b044b01\u0026is=6b02f981\u0026hm=ee35b05507df238a322217889cdaaeb5de7d8f2ec3d5440986a21ea955cc864d\u0026",
+    "cost_per_pull": 130,
+    "locked": false,
+    "starts_at": null,
+    "ends_at": null,
+    "rate_up": [],
+    "off_rate": [
+      "solemn lament",
+      "ardor blossom",
+      "heishou pack adept",
+      "talisman",
+      "butler",
+      "contempt awe",
+      "priest",
+      "sancho",
+      "shi faust"
+    ]
+  }
+}

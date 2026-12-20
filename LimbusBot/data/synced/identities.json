@@ -1,0 +1,913 @@
+{
+  "angelica": {
+    "name": "Angelica",
+    "sinner_key": null,
+    "tier": "waw",
+    "hp": "2000",
+    "atk": "75-100",
+    "df": "70-200",
+    "speed": "Ch\u1EADm, thi\u00EAn ph\u00F2ng th\u1EE7 (Speed g\u1ED1c 2-4, kh\u00F4ng c\u00F3 l\u01B0\u1EE3t ph\u1EE5)",
+    "resists": "Slash: 0.6x\nPierce: 0.6x\nBlunt: 0.6x",
+    "skills": "**Ashen Bond:** 2 Dice, 100-1800 DMG, 1 CD\n**Unstable Bond:** 1 Dice, 120-2000 DMG, 1 CD\n**Zelkova Workshop:** 5 Dice, 240-940 DMG, 2 CD (Tr\u00FAng \u0111\u00EDch: G\u00E2y 3 Ch\u1EA3y M\u00E1u l\u01B0\u1EE3t sau; g\u00E2y th\u00EAm 5 S\u00E1t Th\u01B0\u01A1ng Cho\u00E1ng l\u00EAn m\u1EE5c ti\u00EAu)\n**Allas Workshop:** 3 Dice, 140-1240 DMG, 2 CD (B\u1EAFt \u0111\u1EA7u Clash: gi\u1EA3m Power to\u00E0n b\u1ED9 x\u00FAc x\u1EAFc m\u1EE5c ti\u00EAu -2; Tr\u00FAng \u0111\u00EDch: cho \u0111\u1ED3ng minh m\u00E1u cao nh\u1EA5t \u002B1 S\u1EE9c M\u1EA1nh / \u002B2 Gi\u00E1p l\u01B0\u1EE3t sau)\n**Atelier Logic:** 2 Dice, 120-2000 DMG, 2 CD (Tr\u00FAng \u0111\u00EDch: G\u00E2y 1 Tr\u00F3i Bu\u1ED9c \u002B 1 T\u00EA Li\u1EC7t l\u01B0\u1EE3t sau)\n**Wheels Industry:** 1 Dice, 3000-3000 DMG, 3 CD\n**Vigilant Stand:** 3 Dice, 120-1200 DMG, 2 CD",
+    "is_restricted_boss": true,
+    "can_burn": false,
+    "image_url": "https://libraryofruina.wiki.gg/images/AngelicaEnemySprite.png",
+    "attack_image_url": "https://media.discordapp.net/attachments/1517544848918450191/1529675343403941989/image_2026-07-22_120315200-removebg-preview.png?ex=6a62ccad\u0026is=6a617b2d\u0026hm=d0335e577d3a1ab64c60600a1a806b6876abfa4ecf202634ebc62af33a7a4f77\u0026=\u0026format=webp\u0026quality=lossless\u0026width=603\u0026height=648",
+    "evade_image_url": "https://media.discordapp.net/attachments/1517544848918450191/1529675472336715966/image_2026-07-22_121621748-removebg-preview.png?ex=6a62cccc\u0026is=6a617b4c\u0026hm=dd56f55856f6c9f1e2eb1892bf6f7aac52a75be3dcc857b5fcfe4cb8765152b9\u0026=\u0026format=webp\u0026quality=lossless\u0026width=618\u0026height=631",
+    "block_image_url": "https://media.discordapp.net/attachments/1517544848918450191/1529675472336715966/image_2026-07-22_121621748-removebg-preview.png?ex=6a62cccc\u0026is=6a617b4c\u0026hm=dd56f55856f6c9f1e2eb1892bf6f7aac52a75be3dcc857b5fcfe4cb8765152b9\u0026=\u0026format=webp\u0026quality=lossless\u0026width=618\u0026height=631",
+    "extra": {
+      "secondary_attack_image_url": [
+        "https://media.discordapp.net/attachments/1517544848918450191/1529675343403941989/image_2026-07-22_120315200-removebg-preview.png?ex=6a62ccad\u0026is=6a617b2d\u0026hm=d0335e577d3a1ab64c60600a1a806b6876abfa4ecf202634ebc62af33a7a4f77\u0026=\u0026format=webp\u0026quality=lossless\u0026width=603\u0026height=648",
+        "https://media.discordapp.net/attachments/1517544848918450191/1529675387037290728/image_2026-07-22_121011721-jukebox-bg-removed.png?ex=6a62ccb8\u0026is=6a617b38\u0026hm=3d53161e429d27e2d7b10d31ac2d08e8493a2ba6db10a7ede213497875868916\u0026=\u0026format=webp\u0026quality=lossless\u0026width=1173\u0026height=1010"
+      ],
+      "atk_damage_type": "pierce",
+      "ranged_atk_damage_type": "pierce",
+      "attack_image_url": [
+        "https://media.discordapp.net/attachments/1517544848918450191/1529675343403941989/image_2026-07-22_120315200-removebg-preview.png?ex=6a62ccad\u0026is=6a617b2d\u0026hm=d0335e577d3a1ab64c60600a1a806b6876abfa4ecf202634ebc62af33a7a4f77\u0026=\u0026format=webp\u0026quality=lossless\u0026width=603\u0026height=648",
+        "https://media.discordapp.net/attachments/1517544848918450191/1529675387037290728/image_2026-07-22_121011721-jukebox-bg-removed.png?ex=6a62ccb8\u0026is=6a617b38\u0026hm=3d53161e429d27e2d7b10d31ac2d08e8493a2ba6db10a7ede213497875868916\u0026=\u0026format=webp\u0026quality=lossless\u0026width=1173\u0026height=1010"
+      ],
+      "status_kit": {
+        "confidence": "mixed (xem comment t\u1EEBng d\u00F2ng)",
+        "follow_up_consumer": {
+          "skill_name": "Zelkova Workshop",
+          "bonus_percent": 0.3
+        },
+        "on_attack": [
+          {
+            "effect": "bleed",
+            "target": "enemy",
+            "amount": 1
+          }
+        ],
+        "skills": {
+          "Zelkova Workshop": [
+            {
+              "effect": "bleed",
+              "target": "enemy",
+              "amount": 3
+            }
+          ],
+          "Allas Workshop": [
+            {
+              "effect": "power",
+              "target": "ally_highest_hp",
+              "stacks": 1
+            }
+          ],
+          "Atelier Logic": [
+            {
+              "effect": "freeze",
+              "target": "enemy",
+              "turns": 1
+            }
+          ],
+          "Vigilant Stand": [
+            {
+              "effect": "follow_up",
+              "target": "self"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "ardor blossom": {
+    "name": "Ardor Blossom",
+    "sinner_key": "faust",
+    "tier": "he",
+    "hp": "120",
+    "atk": "3-7",
+    "df": "15-25",
+    "speed": "15% extra turn",
+    "resists": "Slash: 0.9x\nPierce: 1.3x\nBlunt: 0.9x",
+    "skills": "**E.G.O - A.B.S. Activation:** 4 Dice, 23-29 DMG, 3 CD\n**Drawn by Flame:** 1 Dice, 24-50 DMG, 10 CD",
+    "is_restricted_boss": false,
+    "can_burn": true,
+    "image_url": "https://cdn.discordapp.com/attachments/1360112307505467421/1423685967054639205/adour_idle.gif?ex=6a4725a1\u0026is=6a45d421\u0026hm=648924309a96d0a88809a1d8bd56c5eb4e0d536b1c8376ceec5848ad8a3be5fa\u0026",
+    "attack_image_url": "https://cdn.discordapp.com/attachments/1360112307505467421/1423686156427595949/adour_attack.gif?ex=6a4725ce\u0026is=6a45d44e\u0026hm=405df4ecb527164f1d856d8c27638e1e01fc051686aaa82700753391c5d958fe\u0026",
+    "evade_image_url": "https://cdn.discordapp.com/attachments/1360112307962904720/1423694114892943420/adour_attack.gif?ex=6a472d37\u0026is=6a45dbb7\u0026hm=6c2c97dbd84c31289f17440b458307520784b7fef2002932da443920a5b138d9\u0026",
+    "block_image_url": null,
+    "extra": {
+      "atk_damage_type": "blunt",
+      "ranged_atk_damage_type": "blunt",
+      "attack_image_url": "https://cdn.discordapp.com/attachments/1360112307505467421/1423686156427595949/adour_attack.gif?ex=6a4725ce\u0026is=6a45d44e\u0026hm=405df4ecb527164f1d856d8c27638e1e01fc051686aaa82700753391c5d958fe\u0026",
+      "status_kit": {
+        "confidence": "verified_in_bot",
+        "note": "Burn \u0111\u00E3 t\u1ED3n t\u1EA1i qua can_burn=True \u002B resolve_ardor_blossom_star() \u2014 kh\u00F4ng \u0111\u1ED5i g\u00EC.",
+        "skills": {}
+      }
+    }
+  },
+  "butler": {
+    "name": "Butler",
+    "sinner_key": "outis",
+    "tier": "zayin",
+    "hp": "101",
+    "atk": "4-11",
+    "df": "5-29",
+    "speed": "10% extra turn",
+    "resists": "Slash: 1.2x\nPierce: 0.6x\nBlunt: 1.0x",
+    "skills": "**Knocking:** 2 Dice, 2-20 DMG, 1 CD\n**As Mistress Commands:** 2 Dice, 40-45 DMG, 4 CD",
+    "is_restricted_boss": false,
+    "can_burn": false,
+    "image_url": "https://cdn.discordapp.com/attachments/1360112307962904720/1423697778386800792/butler_idle.gif?ex=6a4730a1\u0026is=6a45df21\u0026hm=6f553c790ff50c6c07f85987b59d2c302573743b84bb5183a998f87ac9e4e9f7\u0026",
+    "attack_image_url": "https://cdn.discordapp.com/attachments/1360112307962904720/1423699557711351820/butler_attack.gif?ex=6a473249\u0026is=6a45e0c9\u0026hm=55745b3bcf2d3d0a40422f1012daac5fdacc8c384bc24da5a8a22b5d376c67a2\u0026",
+    "evade_image_url": "https://media.discordapp.net/attachments/1360112307962904720/1423705818443808899/butler_evade.png?ex=6a47381e\u0026is=6a45e69e\u0026hm=e8fc802c4a890bddc054b1d66a32a0fc796fa193140b1189b63bb268c83dde29\u0026=\u0026format=webp\u0026quality=lossless\u0026width=310\u0026height=550",
+    "block_image_url": "https://media.discordapp.net/attachments/1360112307962904720/1423705818443808899/butler_evade.png?ex=6a47381e\u0026is=6a45e69e\u0026hm=e8fc802c4a890bddc054b1d66a32a0fc796fa193140b1189b63bb268c83dde29\u0026=\u0026format=webp\u0026quality=lossless\u0026width=310\u0026height=550",
+    "extra": {
+      "atk_damage_type": "blunt",
+      "ranged_atk_damage_type": "blunt",
+      "attack_image_url": "https://cdn.discordapp.com/attachments/1360112307962904720/1423699557711351820/butler_attack.gif?ex=6a473249\u0026is=6a45e0c9\u0026hm=55745b3bcf2d3d0a40422f1012daac5fdacc8c384bc24da5a8a22b5d376c67a2\u0026",
+      "status_kit": {
+        "confidence": "verified",
+        "on_attack": [
+          {
+            "effect": "sink",
+            "target": "enemy",
+            "amount": 1
+          }
+        ],
+        "skills": {
+          "Knocking": [
+            {
+              "effect": "sink",
+              "target": "enemy",
+              "amount": 1
+            }
+          ],
+          "As Mistress Commands": [
+            {
+              "effect": "sink",
+              "target": "enemy",
+              "amount": 2
+            },
+            {
+              "effect": "fragile",
+              "target": "enemy",
+              "turns": 2
+            }
+          ]
+        }
+      }
+    }
+  },
+  "contempt awe": {
+    "name": "Contempt AWE",
+    "sinner_key": "ryoshu",
+    "tier": "he",
+    "hp": "111",
+    "atk": "5-10",
+    "df": "10-30",
+    "speed": "10% extra turn",
+    "resists": "Slash: 0.9x\nPierce: 0.7x\nBlunt: 1.3x",
+    "skills": "**Be Awed:** 2 Dice, 16-18 DMG, 2 CD\n**Cascading Gaze of Awe Underneath Contempt:** 5 Dice, 26-59 DMG, 7 CD",
+    "is_restricted_boss": false,
+    "can_burn": false,
+    "image_url": "https://cdn.discordapp.com/attachments/1360112307962904720/1423704414408937472/contempt_idle.gif?ex=6a4736cf\u0026is=6a45e54f\u0026hm=bb8b4bf9bc059ac6d591d63e08dab9477b033e15e2dbcd1acf9686d49b2e932f\u0026",
+    "attack_image_url": "https://cdn.discordapp.com/attachments/1360112307962904720/1423705332353335326/contempt_attack.png?ex=6a4737aa\u0026is=6a45e62a\u0026hm=765f96b39c229ade0992656497c5aecb6b5f485c949319f52d3590e89932d2e8\u0026",
+    "evade_image_url": "https://cdn.discordapp.com/attachments/1360112307962904720/1423705544870330460/contempt_evade.png?ex=6a4737dd\u0026is=6a45e65d\u0026hm=d7ee496bad907d045a61e106cf2a43c9cbd41e2d3e68fbd7c528f8703f93c963\u0026",
+    "block_image_url": null,
+    "extra": {
+      "atk_damage_type": "pierce",
+      "ranged_atk_damage_type": "pierce",
+      "attack_image_url": "https://cdn.discordapp.com/attachments/1360112307962904720/1423705332353335326/contempt_attack.png?ex=6a4737aa\u0026is=6a45e62a\u0026hm=765f96b39c229ade0992656497c5aecb6b5f485c949319f52d3590e89932d2e8\u0026",
+      "status_kit": {
+        "confidence": "verified",
+        "on_attack": [
+          {
+            "effect": "bleed",
+            "target": "enemy",
+            "amount": 1
+          }
+        ],
+        "skills": {
+          "Be Awed": [
+            {
+              "effect": "bleed",
+              "target": "enemy",
+              "amount": 2
+            }
+          ],
+          "Cascading Gaze of Awe Underneath Contempt": [
+            {
+              "effect": "bleed",
+              "target": "enemy",
+              "amount": 3
+            },
+            {
+              "effect": "tremor",
+              "target": "enemy",
+              "amount": 2
+            }
+          ]
+        }
+      }
+    }
+  },
+  "heishou pack adept": {
+    "name": "Heishou Pack Adept",
+    "sinner_key": "faust",
+    "tier": "he",
+    "hp": "125",
+    "atk": "5-10",
+    "df": "15-35",
+    "speed": "30% extra turn",
+    "resists": "Slash: 0.8x\nPierce: 1.0x\nBlunt: 1.2x",
+    "skills": "**Blinkstep:** 1 Dice, 15-30 DMG, 1 CD\n**It Shall be Done.:** 1 Dice, 16-26 DMG, 2 CD\n**Traceless to Sight and Sound Alike.:** 4 Dice, 35-50 DMG, 4 CD",
+    "is_restricted_boss": false,
+    "can_burn": false,
+    "image_url": "https://cdn.discordapp.com/attachments/1360112307505467421/1423680489297809469/mao_idle.gif?ex=6a472087\u0026is=6a45cf07\u0026hm=303ec366e68849564fc5e2eb9f58a59537142e78f7a3fb8c88baca337649669e\u0026",
+    "attack_image_url": "https://cdn.discordapp.com/attachments/1360112307505467421/1423681930687287367/mao_attack.gif?ex=6a4721df\u0026is=6a45d05f\u0026hm=830eb22ae1d77d4419862578c836dbb763660e9f3b586fe58342973cfa939478\u0026",
+    "evade_image_url": "https://cdn.discordapp.com/attachments/1360112307505467421/1423681608086458523/mao_evade.png?ex=6a472192\u0026is=6a45d012\u0026hm=d39fc0d5c385f68fdc4ba5f82feb923d27e3fa6442301f708b119f88092af7c0\u0026",
+    "block_image_url": null,
+    "extra": {
+      "atk_damage_type": "slash",
+      "ranged_atk_damage_type": "slash",
+      "attack_image_url": "https://cdn.discordapp.com/attachments/1360112307505467421/1423681930687287367/mao_attack.gif?ex=6a4721df\u0026is=6a45d05f\u0026hm=830eb22ae1d77d4419862578c836dbb763660e9f3b586fe58342973cfa939478\u0026",
+      "status_kit": {
+        "confidence": "verified",
+        "note": "Follow-Up: game g\u1ED1c kh\u00F4ng c\u00F3 \u0027Skill 4\u0027 th\u1EADt (\u0111\u00E3 tra wiki x\u00E1c nh\u1EADn) \u2014 \u0027Traceless to Sight and Sound Alike.\u0027 c\u1EA5p Follow-Up, \u0027It Shall be Done.\u0027 ti\u00EAu th\u1EE5 (\u002B35% dmg) \u2014 kh\u1EDBp \u0111\u00FAng Skill th\u1EADt (Defense Skill) \u0111\u01B0\u1EE3c Cloudsplitting Manifestation n\u00E2ng c\u1EA5p trong game g\u1ED1c. Quy\u1EBFt \u0111\u1ECBnh CH\u1ED0T.",
+        "follow_up_consumer": {
+          "skill_name": "It Shall be Done.",
+          "bonus_percent": 0.35
+        },
+        "on_attack": [
+          {
+            "effect": "rupture",
+            "target": "enemy",
+            "amount": 1
+          }
+        ],
+        "skills": {
+          "Blinkstep": [
+            {
+              "effect": "rupture",
+              "target": "enemy",
+              "amount": 2
+            }
+          ],
+          "It Shall be Done.": [
+            {
+              "effect": "rupture",
+              "target": "enemy",
+              "amount": 2
+            }
+          ],
+          "Traceless to Sight and Sound Alike.": [
+            {
+              "effect": "rupture",
+              "target": "enemy",
+              "amount": 4
+            },
+            {
+              "effect": "follow_up",
+              "target": "self"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "mortenax blade": {
+    "name": "Mortenax Blade",
+    "sinner_key": null,
+    "tier": "waw",
+    "hp": "1999",
+    "atk": "55-90",
+    "df": "0-0",
+    "speed": "Ch\u1EADm",
+    "resists": "Slash: 0.8x\nPierce: 0.8x\nBlunt: 0.8x",
+    "skills": "**Flame Charge:** 1 Dice, 200-200 DMG, 0 CD\n**Sword Dance:** 3 Dice, 100-500 DMG, 3 CD\n**Blood Feast:** 2 Dice, 200-2500 DMG, 10 CD",
+    "is_restricted_boss": true,
+    "can_burn": false,
+    "image_url": "https://cdn.discordapp.com/attachments/1517544848918450191/1542418179299475476/image.png?ex=6a91285e\u0026is=6a8fd6de\u0026hm=6624a93963b793abb6305a3791894d763c128322c1dc1afb0d1c0dc99871f47d\u0026",
+    "attack_image_url": "https://cdn.discordapp.com/attachments/1517544848918450191/1542418454080921630/image.png?ex=6a9128a0\u0026is=6a8fd720\u0026hm=29b990dce1b412f346c0c4d44d8dab8a78b891d62330b11743349eeeea5dd037\u0026",
+    "evade_image_url": null,
+    "block_image_url": null,
+    "extra": {
+      "secondary_attack_image_url": "https://cdn.discordapp.com/attachments/1517544848918450191/1542427165918892132/1d02bb3eb116aa7ac14f67102aac2ae7.png?ex=6a9130bd\u0026is=6a8fdf3d\u0026hm=7b9da2fbf33f4a1fd6cfa3572d3c62deabb192ea2e1c60b06e0731e98750be07\u0026",
+      "clash_image_url": "https://cdn.phototourl.com/free/2026-08-29-e610d4de-fe88-4a50-8f9f-26583bb23988.png",
+      "phase2_skills": "**A Rain of Blades Seals Fate:** 3 Dice, 399-599 DMG, 3 CD\n**FACE ME:** 1 Dice, 0-0 DMG, 0 CD",
+      "phase2_image_urls": {
+        "transition": "https://static2.klipy.com/ii/4493325008d34b7bf8cd6813cd5c1619/ba/72/AyBPAUWtXxUeD1svSi.gif",
+        "idle": "https://cdn.discordapp.com/attachments/1517544848918450191/1542427925767528509/image.png?ex=6a913172\u0026is=6a8fdff2\u0026hm=54195fe0686e3ebd4cc4c221ea6f6b4ee65304e2abff043e9085682882ad4db9\u0026",
+        "attack": "https://cdn.discordapp.com/attachments/1517544848918450191/1542418454080921630/image.png?ex=6a9128a0\u0026is=6a8fd720\u0026hm=29b990dce1b412f346c0c4d44d8dab8a78b891d62330b11743349eeeea5dd037\u0026",
+        "focus": "https://cdn.discordapp.com/attachments/1517544848918450191/1542427165918892132/1d02bb3eb116aa7ac14f67102aac2ae7.png?ex=6a9130bd\u0026is=6a8fdf3d\u0026hm=7b9da2fbf33f4a1fd6cfa3572d3c62deabb192ea2e1c60b06e0731e98750be07\u0026"
+      },
+      "atk_damage_type": "slash",
+      "ranged_atk_damage_type": "slash",
+      "attack_image_url": "https://cdn.discordapp.com/attachments/1517544848918450191/1542418454080921630/image.png?ex=6a9128a0\u0026is=6a8fd720\u0026hm=29b990dce1b412f346c0c4d44d8dab8a78b891d62330b11743349eeeea5dd037\u0026"
+    }
+  },
+  "priest": {
+    "name": "Priest",
+    "sinner_key": "gregor",
+    "tier": "he",
+    "hp": "175",
+    "atk": "4-6",
+    "df": "20-40",
+    "speed": "5% extra turn",
+    "resists": "Slash: 0.9x\nPierce: 0.9x\nBlunt: 0.9x",
+    "skills": "**Sacrifice for the Family:** 1 Dice, 7-18 DMG, 2 CD\n**Suffocating Guilt:** 2 Dice, 10-20 DMG, 3 CD\n**The Unforgivable Sin:** 4 Dice, 28-30 DMG, 5 CD",
+    "is_restricted_boss": false,
+    "can_burn": false,
+    "image_url": "https://cdn.discordapp.com/attachments/1360112307962904720/1423706124519084032/priest_idle.gif?ex=6a473867\u0026is=6a45e6e7\u0026hm=ce428039d866c50d131291d2e5b1d431e6fc1f487bbd78aecc51b3d65e09f331\u0026",
+    "attack_image_url": "https://media.discordapp.net/attachments/1360112307962904720/1423706919943536864/priest_attack.png?ex=6a473924\u0026is=6a45e7a4\u0026hm=2d26558454add29ad25251f22eb78405cc13e242f85ccdbddb258332c39c915a\u0026=\u0026format=webp\u0026quality=lossless\u0026width=636\u0026height=613",
+    "evade_image_url": "https://cdn.discordapp.com/attachments/1360112307962904720/1423707142313082960/priest_evade.png?ex=6a473959\u0026is=6a45e7d9\u0026hm=f2990f85d28bf0f6c29d6dae14c376ac4bf4da5c4e3840eefe9ef2acbee35597\u0026",
+    "block_image_url": null,
+    "extra": {
+      "atk_damage_type": "blunt",
+      "ranged_atk_damage_type": "blunt",
+      "attack_image_url": "https://media.discordapp.net/attachments/1360112307962904720/1423706919943536864/priest_attack.png?ex=6a473924\u0026is=6a45e7a4\u0026hm=2d26558454add29ad25251f22eb78405cc13e242f85ccdbddb258332c39c915a\u0026=\u0026format=webp\u0026quality=lossless\u0026width=636\u0026height=613",
+      "status_kit": {
+        "confidence": "verified",
+        "on_attack": [
+          {
+            "effect": "bleed",
+            "target": "enemy",
+            "amount": 1
+          }
+        ],
+        "skills": {
+          "Sacrifice for the Family": [
+            {
+              "effect": "bleed",
+              "target": "enemy",
+              "amount": 2
+            }
+          ],
+          "Suffocating Guilt": [
+            {
+              "effect": "bleed",
+              "target": "enemy",
+              "amount": 2
+            }
+          ],
+          "The Unforgivable Sin": [
+            {
+              "effect": "bleed",
+              "target": "enemy",
+              "amount": 4
+            },
+            {
+              "effect": "heal",
+              "target": "self",
+              "stacks": 2
+            }
+          ]
+        }
+      }
+    }
+  },
+  "ryoshu blade": {
+    "name": "Ry\u014Dsh\u016B (Blade of the House of Spiders)",
+    "sinner_key": "ryoshu",
+    "tier": "waw",
+    "hp": "2480",
+    "atk": "60-110",
+    "df": "75-200",
+    "speed": "20% extra turn",
+    "resists": "Slash: 0.5x\nPierce: 2.0x\nBlunt: 1.0x",
+    "skills": "**Tripleslash:** 3 Dice, 62-1020 DMG, 1 CD\n**Slay the Heavens - Tiansha:** 1 Dice, 260-2600 DMG, 3 CD\n**Inevitable Termination:** 1 Dice, 64-1040 DMG, 1 CD\n**Tripleslash - Echoshear:** 2 Dice, 63-1050 DMG, 1 CD\n**Rend Space:** 1 Dice, 74-1510 DMG, 1 CD\n**Rend Space - Echoshear:** 2 Dice, 76-1750 DMG, 1 CD\n**Rend Space - String Connection:** 2 Dice, 78-1920 DMG, 1 CD",
+    "is_restricted_boss": true,
+    "can_burn": false,
+    "image_url": "https://limbuscompany.wiki.gg/images/Blade_of_the_House_of_Spiders_Ry%C5%8Dsh%C5%AB_Idle_Animation.gif",
+    "attack_image_url": "https://limbuscompany.wiki.gg/images/Blade_of_the_House_of_Spiders_Ry%C5%8Dsh%C5%AB_Skill_2.gif",
+    "evade_image_url": "https://limbuscompany.wiki.gg/images/Blade_of_the_House_of_Spiders_Ry%C5%8Dsh%C5%AB_Evade_Sprite.png",
+    "block_image_url": "https://limbuscompany.wiki.gg/images/Blade_of_the_House_of_Spiders_Ry%C5%8Dsh%C5%AB_Guard_Sprite.png",
+    "extra": {
+      "secondary_attack_image_url": "https://limbuscompany.wiki.gg/images/Blade_of_the_House_of_Spiders_Ry%C5%8Dsh%C5%AB_Hurt_Sprite.png",
+      "clash_image_url": "https://limbuscompany.wiki.gg/images/Blade_of_the_House_of_Spiders_Ry%C5%8Dsh%C5%AB_Hurt_Sprite.png",
+      "shin_image_url": "https://media.discordapp.net/attachments/1517544848918450191/1539530620928008223/ryoshu_shin.gif?ex=6a86a71f\u0026is=6a85559f\u0026hm=c862c3a7a98c3d05def1a0e2a49bec4138c11a2273fad5a1ba81af1d28ff8adb\u0026=",
+      "shin_status_image_url": "https://media.discordapp.net/attachments/1517544848918450191/1540303974593331200/ryoshu_shin_status.gif?ex=6a89775d\u0026is=6a8825dd\u0026hm=119070f2de8ce664f4cfaa49c50404d9cee70da55adf7ff0be42cb1e740e6fc3\u0026=",
+      "atk_damage_type": "slash",
+      "ranged_atk_damage_type": "slash",
+      "attack_image_url": "https://limbuscompany.wiki.gg/images/Blade_of_the_House_of_Spiders_Ry%C5%8Dsh%C5%AB_Skill_2.gif",
+      "status_kit": {
+        "confidence": "verified (Shin gained from S3-3) \u2014 \u0111\u00E3 gi\u1EA3n l\u01B0\u1EE3c \u0111\u1EE7 c\u1EA3 5 ph\u1EA7n: roll max, permanent th\u1EADt, crit dmg, dmg gi\u1EA3m, haste, poise gain; Burn/Bleed [On Hit] verified_in_bot t\u1EEB \u1EA3nh th\u1EBB Skill th\u1EADt (ch\u1EC9 \u00E1p ph\u1EA7n ch\u1EAFc ch\u1EAFn, kh\u00F4ng \u0111o\u00E1n ph\u1EA7n [On Crit]/[Activate] \u2014 xem block comment tr\u00EAn)",
+        "note": "Shin (\u5FC3) - Dihui Star KH\u00D4NG c\u00F2n g\u1EAFn qua entry \u0027skills\u0027 \u1EDF \u0111\u00E2y \u2014 xem core/battle.py::roll_skill() / core/dungeon_battle.py::roll_skill(), g\u1EAFn NGAY L\u00DAC D\u00D9NG \u0027Rend Space - String Connection\u0027 (kh\u00F4ng c\u1EA7n tr\u00FAng \u0111\u00EDch, permanent=True), kh\u1EDBp \u0111\u00FAng \u0027Gained from using S3-3\u0027 c\u1EE7a game g\u1ED1c.",
+        "skills": {
+          "Rend Space": [
+            {
+              "effect": "bleed",
+              "target": "enemy",
+              "amount": 3
+            },
+            {
+              "effect": "burn",
+              "target": "enemy",
+              "amount": 3
+            }
+          ],
+          "Rend Space - Echoshear": [
+            {
+              "effect": "burn",
+              "target": "enemy",
+              "amount": 1
+            },
+            {
+              "effect": "bleed",
+              "target": "enemy",
+              "amount": 1
+            }
+          ],
+          "Rend Space - String Connection": [
+            {
+              "effect": "burn",
+              "target": "enemy",
+              "amount": 5
+            },
+            {
+              "effect": "bleed",
+              "target": "enemy",
+              "amount": 2
+            }
+          ]
+        },
+        "on_ego": [
+          {
+            "effect": "burn",
+            "target": "enemy",
+            "amount": 2
+          },
+          {
+            "effect": "bind",
+            "target": "enemy",
+            "amount": 1
+          },
+          {
+            "effect": "bleed",
+            "target": "enemy",
+            "amount": 2
+          }
+        ]
+      },
+      "ryoshu_visuals": {
+        "awakened_idle": "https://limbuscompany.wiki.gg/images/Great_Trichiliocosm_%E4%B8%89%E5%8D%83%E5%A4%A7%E4%B8%96%E7%95%8C_Ry%C5%8Dsh%C5%AB_Idle_Sprite.png",
+        "awakened_atk": "https://limbuscompany.wiki.gg/images/thumb/Great_Trichiliocosm_%E4%B8%89%E5%8D%83%E5%A4%A7%E4%B8%96%E7%95%8C_Ry%C5%8Dsh%C5%AB_Awakening_Attack.gif/1920px-Great_Trichiliocosm_%E4%B8%89%E5%8D%83%E5%A4%A7%E4%B8%96%E7%95%8C_Ry%C5%8Dsh%C5%AB_Awakening_Attack.gif?34880",
+        "corrosion_idle": "https://limbuscompany.wiki.gg/images/Corrosion_Great_Trichiliocosm_%E4%B8%89%E5%8D%83%E5%A4%A7%E4%B8%96%E7%95%8C_Ry%C5%8Dsh%C5%AB_Idle_Animation.gif",
+        "corrosion_atk": "https://limbuscompany.wiki.gg/images/thumb/Corrosion_Great_Trichiliocosm_%E4%B8%89%E5%8D%83%E5%A4%A7%E4%B8%96%E7%95%8C_Ry%C5%8Dsh%C5%AB_Attack.gif/1920px-Corrosion_Great_Trichiliocosm_%E4%B8%89%E5%8D%83%E5%A4%A7%E4%B8%96%E7%95%8C_Ry%C5%8Dsh%C5%AB_Attack.gif?3bfc7c",
+        "corrosion_evd": "https://limbuscompany.wiki.gg/images/Corrosion_Great_Trichiliocosm_%E4%B8%89%E5%8D%83%E5%A4%A7%E4%B8%96%E7%95%8C_Ry%C5%8Dsh%C5%AB_Hurt_Sprite.png",
+        "corrosion_blk": "https://limbuscompany.wiki.gg/images/Corrosion_Great_Trichiliocosm_%E4%B8%89%E5%8D%83%E5%A4%A7%E4%B8%96%E7%95%8C_Ry%C5%8Dsh%C5%AB_Moving_Sprite.png"
+      }
+    }
+  },
+  "sancho": {
+    "name": "Sancho",
+    "sinner_key": "don quixote",
+    "tier": "he",
+    "hp": "100",
+    "atk": "8-12",
+    "df": "12-20",
+    "speed": "10% extra turn",
+    "resists": "Slash: 0.8x\nPierce: 1.2x\nBlunt: 1.2x",
+    "skills": "**Let All Blossom Free:** 2 Dice, 18-20 DMG, 1 CD\n**Laughters Will Subside:** 1 Dice, 3-16 DMG, 1 CD\n**I Shall Impale:** 4 Dice, 15-35 DMG, 3 CD",
+    "is_restricted_boss": false,
+    "can_burn": false,
+    "image_url": "https://cdn.discordapp.com/attachments/1360112307505467421/1424311661077991495/sancho_idle.gif?ex=6a47721a\u0026is=6a46209a\u0026hm=d80fd9a1a7f2ce4de3fa5f433a93d7b967503dd550cb7d1d0f4b03a45f7675f2\u0026",
+    "attack_image_url": "https://cdn.discordapp.com/attachments/1374385379192344747/1425359440026013777/sancho_attack.png?ex=6a489eec\u0026is=6a474d6c\u0026hm=e97bc3e0648310a61a4d8f08fc487dd54241c4a7264eee29ffab69234f8dda7c\u0026",
+    "evade_image_url": "https://cdn.discordapp.com/attachments/1373996577856688228/1376204695739043930/Sancho_1.png?ex=6a471dc0\u0026is=6a45cc40\u0026hm=7eab35a27012f5dd22e85e1d72f7c9e167d7c564549fb9421b0d51c082281a73\u0026",
+    "block_image_url": "https://cdn.discordapp.com/attachments/1360112307505467421/1424311721979416576/sancho_aura.png?ex=6a477228\u0026is=6a4620a8\u0026hm=0e73bd434ebb0873328993c95736f7968efa856139c5cff7d99f10fd44113ea3\u0026",
+    "extra": {
+      "secondary_attack_image_url": "https://cdn.discordapp.com/attachments/1373996577856688228/1376213417035305040/about-a-certain-2nd-kindred-and-a-hunter-of-books-discussion-v0-klthfbe2uqwd1.png?ex=6a4725df\u0026is=6a45d45f\u0026hm=dadb1c46287c1ebeb1ab15219f1f4485f1f197eca1a7abd967062b7a8c098b58\u0026",
+      "atk_damage_type": "pierce",
+      "ranged_atk_damage_type": "pierce",
+      "attack_image_url": "https://cdn.discordapp.com/attachments/1374385379192344747/1425359440026013777/sancho_attack.png?ex=6a489eec\u0026is=6a474d6c\u0026hm=e97bc3e0648310a61a4d8f08fc487dd54241c4a7264eee29ffab69234f8dda7c\u0026",
+      "status_kit": {
+        "confidence": "verified",
+        "on_attack": [
+          {
+            "effect": "bleed",
+            "target": "enemy",
+            "amount": 1
+          }
+        ],
+        "skills": {
+          "Let All Blossom Free": [
+            {
+              "effect": "bleed",
+              "target": "enemy",
+              "amount": 2
+            }
+          ],
+          "Laughters Will Subside": [
+            {
+              "effect": "heal",
+              "target": "self",
+              "stacks": 1
+            }
+          ],
+          "I Shall Impale": [
+            {
+              "effect": "bleed",
+              "target": "enemy",
+              "amount": 3
+            },
+            {
+              "effect": "heal",
+              "target": "self",
+              "stacks": 2
+            }
+          ]
+        }
+      }
+    }
+  },
+  "shi faust": {
+    "name": "Shi Faust",
+    "sinner_key": "faust",
+    "tier": "waw",
+    "hp": "229",
+    "atk": "30-40",
+    "df": "59-65",
+    "speed": "15% extra turn",
+    "resists": "Slash: 1x\nPierce: 0.5x\nBlunt: 2x",
+    "skills": "**Cleave:** 3 Dice, 40-80 DMG, 1 CD\n**Positioning Maneuver:** 2 Dice, 40-80 DMG, 1 CD\n**Glimmering Bow:** 1 Dice, 40-70 DMG, 1 CD",
+    "is_restricted_boss": false,
+    "can_burn": false,
+    "image_url": "https://limbuscompany.wiki.gg/images/Shi_Assoc._East_Section_3_Faust_Idle_Animation.gif",
+    "attack_image_url": "https://limbuscompany.wiki.gg/images/Shi_Assoc._East_Section_3_Faust_Moving_Sprite.png",
+    "evade_image_url": "https://limbuscompany.wiki.gg/images/Shi_Assoc._East_Section_3_Faust_Evade_Sprite.png",
+    "block_image_url": "https://limbuscompany.wiki.gg/images/Shi_Assoc._East_Section_3_Faust_Guard_Sprite.png",
+    "extra": {
+      "ranged_atk": "5-10",
+      "ranged_skills": "**Cleave:** 3 Dice, 40-80 DMG, 1 CD\n**Positioning Maneuver:** 2 Dice, 40-80 DMG, 1 CD\n**Bow\u0027s Glimmer [\u9583\u5F13]:** 1 Dice, 40-80 DMG, 1 CD",
+      "ranged_image_urls": {
+        "idle": "https://limbuscompany.wiki.gg/images/Shi_Assoc._East_Section_3_Faust_Ready_to_Loose_Idle_Animation.gif",
+        "attack": "https://limbuscompany.wiki.gg/images/thumb/Shi_Assoc._East_Section_3_Faust_Ready_to_Loose_Idle_Sprite.png/800px-Shi_Assoc._East_Section_3_Faust_Ready_to_Loose_Idle_Sprite.png?1f8dc5",
+        "focus": "https://limbuscompany.wiki.gg/images/thumb/Shi_Assoc._East_Section_3_Faust_Ready_to_Loose_Idle_Sprite.png/800px-Shi_Assoc._East_Section_3_Faust_Ready_to_Loose_Idle_Sprite.png?1f8dc5",
+        "evade": "https://limbuscompany.wiki.gg/images/Shi_Assoc._East_Section_3_Faust_Hurt_Sprite.png",
+        "block": "https://limbuscompany.wiki.gg/images/Shi_Assoc.East_Section_3_Faust_Guard_Sprite-_Ready_to_Loose.png"
+      },
+      "atk_damage_type": "slash",
+      "ranged_atk_damage_type": "slash",
+      "attack_image_url": "https://limbuscompany.wiki.gg/images/Shi_Assoc._East_Section_3_Faust_Moving_Sprite.png",
+      "status_kit": {
+        "confidence": "low",
+        "note": "C\u1ED1 \u00FD kh\u00E1c Burn/Rupture c\u1EE7a 2 costume Faust kia \u0111\u1EC3 tr\u00E1nh tr\u00F9ng hi\u1EC7u \u1EE9ng \u2014 xem comment.",
+        "on_attack": [
+          {
+            "effect": "bleed",
+            "target": "enemy",
+            "amount": 1
+          }
+        ],
+        "skills": {
+          "Cleave": [
+            {
+              "effect": "power",
+              "target": "self",
+              "stacks": 1
+            }
+          ],
+          "Positioning Maneuver": [
+            {
+              "effect": "fragile",
+              "target": "enemy",
+              "turns": 2
+            }
+          ],
+          "Glimmering Bow": [
+            {
+              "effect": "bleed",
+              "target": "enemy",
+              "amount": 2
+            }
+          ],
+          "Bow\u0027s Glimmer [\u9583\u5F13]": [
+            {
+              "effect": "bleed",
+              "target": "enemy",
+              "amount": 3
+            }
+          ]
+        }
+      }
+    }
+  },
+  "solemn lament": {
+    "name": "Solemn Lament",
+    "sinner_key": "yi sang",
+    "tier": "he",
+    "hp": "135",
+    "atk": "1-8",
+    "df": "10-24",
+    "speed": "15% extra turn",
+    "resists": "Slash: 1.1x\nPierce: 0.8x\nBlunt: 1.3x",
+    "skills": "**Solemn Lament for the Living:** 1 Dice, 1-20 DMG, 2 CD\n**Goodbye Now, A Sorrow In You:** 6 Dice, 1-75 DMG, 5 CD",
+    "is_restricted_boss": false,
+    "can_burn": false,
+    "image_url": "https://cdn.discordapp.com/attachments/1360112307505467421/1423673104533553212/solemn_idle.gif?ex=6a4670e6\u0026is=6a451f66\u0026hm=d2152303f01a95f80550ebcf3bb300c6b4227a6abfcc4fa7c39fe5b568ada5a9\u0026",
+    "attack_image_url": "https://cdn.discordapp.com/attachments/1374385379192344747/1423688432944676957/solemn_attack.gif?ex=6a4727ed\u0026is=6a45d66d\u0026hm=31707baf70cbf40e7c6a2ee5bc216ea1bfb06d50b4666d15c05dbf30944b8064\u0026",
+    "evade_image_url": "https://cdn.discordapp.com/attachments/1374385379192344747/1423688924919894287/solemn_evade.png?ex=6a4879e2\u0026is=6a472862\u0026hm=a081c53ce023b5d596207dc97f3d6bdfb6f152f1b17ad2369e43e1c9b4878245\u0026",
+    "block_image_url": null,
+    "extra": {
+      "atk_damage_type": "pierce",
+      "ranged_atk_damage_type": "pierce",
+      "attack_image_url": "https://cdn.discordapp.com/attachments/1374385379192344747/1423688432944676957/solemn_attack.gif?ex=6a4727ed\u0026is=6a45d66d\u0026hm=31707baf70cbf40e7c6a2ee5bc216ea1bfb06d50b4666d15c05dbf30944b8064\u0026",
+      "status_kit": {
+        "confidence": "verified",
+        "note": "Sinking-based ID th\u1EADt (\u0111\u00E3 tra wiki) \u2014 \u0111\u1ED5i tremor -\u003E sink, s\u1EEDa g\u00E1n sai tr\u01B0\u1EDBc \u0111\u00F3.",
+        "on_attack": [
+          {
+            "effect": "sink",
+            "target": "enemy",
+            "amount": 1
+          }
+        ],
+        "skills": {
+          "Solemn Lament for the Living": [
+            {
+              "effect": "sink",
+              "target": "enemy",
+              "amount": 2
+            }
+          ],
+          "Goodbye Now, A Sorrow In You": [
+            {
+              "effect": "sink",
+              "target": "enemy",
+              "amount": 3
+            }
+          ]
+        }
+      }
+    }
+  },
+  "talisman": {
+    "name": "Talisman",
+    "sinner_key": "sinclair",
+    "tier": "teth",
+    "hp": "155",
+    "atk": "6-8",
+    "df": "12-23",
+    "speed": "15% extra turn",
+    "resists": "Slash: 1.1x\nPierce: 1.3x\nBlunt: 0.8x",
+    "skills": "**Magnify Wound:** 1 Dice, 10-18 DMG, 1 CD\n**Rupturing Talisman:** 1 Dice, 16-25 DMG, 3 CD",
+    "is_restricted_boss": false,
+    "can_burn": false,
+    "image_url": "https://cdn.discordapp.com/attachments/1360112307962904720/1423691614991155210/talisman_idle.gif?ex=6a472ae3\u0026is=6a45d963\u0026hm=6eae8fb23d5e4f07641ef07fae86db9c6685bc09aa79ec59e299bc01a7b6af78\u0026",
+    "attack_image_url": "https://cdn.discordapp.com/attachments/1360112307962904720/1423693712692875446/talisman_attack.gif?ex=6a472cd8\u0026is=6a45db58\u0026hm=d681ee3f2e5d323db53807ae4642401123f31bfbd6763bb66782e301a3cff03a\u0026",
+    "evade_image_url": "https://cdn.discordapp.com/attachments/1360112307962904720/1423693898277982323/talisman_attack.gif?ex=6a472d04\u0026is=6a45db84\u0026hm=6c0da787df0b1f94b20cfe06d549e3309c4e0b296d0ee6a6e49f1e6f32315870\u0026",
+    "block_image_url": null,
+    "extra": {
+      "atk_damage_type": "blunt",
+      "ranged_atk_damage_type": "blunt",
+      "attack_image_url": "https://cdn.discordapp.com/attachments/1360112307962904720/1423693712692875446/talisman_attack.gif?ex=6a472cd8\u0026is=6a45db58\u0026hm=d681ee3f2e5d323db53807ae4642401123f31bfbd6763bb66782e301a3cff03a\u0026",
+      "status_kit": {
+        "confidence": "verified_in_bot",
+        "on_attack": [
+          {
+            "effect": "rupture",
+            "target": "enemy",
+            "amount": 1
+          }
+        ],
+        "skills": {
+          "Magnify Wound": [
+            {
+              "effect": "rupture",
+              "target": "enemy",
+              "amount": 2
+            }
+          ],
+          "Rupturing Talisman": [
+            {
+              "effect": "rupture",
+              "target": "enemy",
+              "amount": 4
+            }
+          ]
+        }
+      }
+    }
+  },
+  "the black silence": {
+    "name": "The Black Silence",
+    "sinner_key": null,
+    "tier": "waw",
+    "hp": "2000",
+    "atk": "75-150",
+    "df": "60-125",
+    "speed": "5% stun chance",
+    "resists": "Slash: 0.7x\nPierce: 0.7x\nBlunt: 0.7x",
+    "skills": "**Crystal Atelier:** 1 Dice, 150-2500 DMG, 2 CD\n**Ranga Workshop:** 3 Dice, 300-1100 DMG, 3 CD\n**Allas Workshop:** 1 Dice, 150-2500 DMG, 2 CD\n**Atelier Logic:** 1 Dice, 300-3000 DMG, 3 CD\n**Wheels Industry:** 1 Dice, 3000-3000 DMG, 4 CD\n**Durandal:** 4 Dice, 100-900 DMG, 3 CD\n**Furioso:** 1 Dice, 5000-5000 DMG, 5 CD\n**Old Boys Workshop:** 1 Dice, 40-2800 DMG, 2 CD\n**Mook Workshop:** 1 Dice, 80-2500 DMG, 2 CD",
+    "is_restricted_boss": true,
+    "can_burn": false,
+    "image_url": "https://media.discordapp.net/attachments/1360112307962904720/1424616668100825128/roland_idle.png?ex=6a55bd29\u0026is=6a546ba9\u0026hm=78238e9ff77c6ac183bae708b40abef2f300ac0a6b37230d15276b50c0b21f14\u0026=\u0026format=webp\u0026quality=lossless\u0026width=640\u0026height=640",
+    "attack_image_url": "https://media.discordapp.net/attachments/1360112307962904720/1424616727492427858/roland_attack.png?ex=6a55bd37\u0026is=6a546bb7\u0026hm=12fbf8bcf418d41e6dacb7cef935e94ae4cf4deddd540c367c6378d90b79f7f6\u0026=\u0026format=webp\u0026quality=lossless\u0026width=1280\u0026height=640",
+    "evade_image_url": "https://libraryofruina.wiki.gg/images/thumb/BossBlackSilenceP6EnemySprite.png/328px-BossBlackSilenceP6EnemySprite.png?da7cd4",
+    "block_image_url": null,
+    "extra": {
+      "atk_damage_type": "slash",
+      "ranged_atk_damage_type": "slash",
+      "attack_image_url": "https://media.discordapp.net/attachments/1360112307962904720/1424616727492427858/roland_attack.png?ex=6a55bd37\u0026is=6a546bb7\u0026hm=12fbf8bcf418d41e6dacb7cef935e94ae4cf4deddd540c367c6378d90b79f7f6\u0026=\u0026format=webp\u0026quality=lossless\u0026width=1280\u0026height=640",
+      "status_kit": {
+        "confidence": "medium",
+        "note": "\u00C1p theo c\u1EA5p H\u00C0NH \u0110\u1ED8NG (m\u1ECDi Skill th\u01B0\u1EDDng), kh\u00F4ng li\u1EC7t k\u00EA ri\u00EAng t\u1EEBng skill trong 9 skill th\u01B0\u1EDDng \u002B 14 skill Distortion \u2014 d\u00F9ng \u0027chance\u0027 (0.0-1.0) khi wiring, KH\u00D4NG ph\u1EA3i amount c\u1ED1 \u0111\u1ECBnh 100% nh\u01B0 c\u00E1c Id kh\u00E1c, \u0111\u1EC3 tr\u00E1nh Boss qu\u00E1 m\u1EA1nh.",
+        "on_attack": [
+          {
+            "effect": "fragile",
+            "target": "enemy",
+            "turns": 2,
+            "chance": 0.5
+          }
+        ],
+        "on_skill_hit": [
+          {
+            "effect": "fragile",
+            "target": "enemy",
+            "turns": 2,
+            "chance": 0.5
+          },
+          {
+            "effect": "freeze",
+            "target": "enemy",
+            "turns": 1,
+            "chance": 0.15
+          }
+        ]
+      }
+    }
+  },
+  "the index nursefather - rien": {
+    "name": "The Index Nursefather - Rien",
+    "sinner_key": null,
+    "tier": "waw",
+    "hp": "435",
+    "atk": "10-20",
+    "df": "44-88",
+    "speed": "15% extra turn",
+    "resists": "Slash: 1.2x\nPierce: 0.9x\nBlunt: 0.9x",
+    "skills": "**With Tempered Secret, Cut the Form:** 4 Dice, 12-24 DMG, 1 CD\n**Stab the Silence\u0027s Heart:** 4 Dice, 12-24 DMG, 3 CD\n**Destroy the Sound:** 4 Dice, 12-24 DMG, 3 CD\n**Furioso-Replica:** 5 Dice, 20-40 DMG, 2 CD",
+    "is_restricted_boss": true,
+    "can_burn": false,
+    "image_url": "https://cdn.discordapp.com/attachments/1517544848918450191/1527417283935473754/The_Index_Nursefather_-_Rien_Idle_Animation.gif?ex=6a5a95b2\u0026is=6a594432\u0026hm=006b4acf1cca4211bd210aa2369874b57c43f60a3c11a72befba2d707716202c\u0026",
+    "attack_image_url": "https://limbuscompany.wiki.gg/images/The_Index_Nursefather_-_Rien_Moving_Sprite.png",
+    "evade_image_url": "https://limbuscompany.wiki.gg/images/The_Index_Nursefather_-_Rien_Hurt_Sprite.png",
+    "block_image_url": "https://limbuscompany.wiki.gg/images/The_Index_Nursefather_-_Rien_Guard_Sprite.png",
+    "extra": {
+      "secondary_attack_image_url": "https://limbuscompany.wiki.gg/images/The_Index_Nursefather_-_Rien_Evade_Sprite.png",
+      "phase2_skills": "**Destroy the Sound, Crush Flat the Thought:** 4 Dice, 15-30 DMG, 2 CD\n**Stab the Heart of Silence, Penetrate the Memory:** 4 Dice, 15-30 DMG, 2 CD\n**With Tempered Secret, Cut the Form:** 4 Dice, 15-30 DMG, 2 CD\n**Furioso [Crescendo]:** 5 Dice, 25-50 DMG, 2 CD\n**Furioso [Lacrimosa-Crescendo]:** 5 Dice, 30-60 DMG, 2 CD",
+      "phase2_image_urls": {
+        "transition": "https://static2.klipy.com/ii/4493325008d34b7bf8cd6813cd5c1619/36/80/5yctaxNdP6GgVHRm.gif",
+        "transition_sub2": "https://static2.klipy.com/ii/4493325008d34b7bf8cd6813cd5c1619/36/80/5yctaxNdP6GgVHRm.gif",
+        "idle": "https://limbuscompany.wiki.gg/images/The_Index_Nursefather_-_Rien_Maskless_Idle_Animation.gif",
+        "attack": "https://limbuscompany.wiki.gg/images/The_Index_Nursefather_-_Rien_Maskless_Moving_Sprite.png",
+        "evade": "https://limbuscompany.wiki.gg/images/The_Index_Nursefather_-_Rien_Maskless_Hurt_Sprite.png",
+        "block": "https://limbuscompany.wiki.gg/images/The_Index_Nursefather_-_Rien_Maskless_Guard_Sprite.png",
+        "focus": "https://limbuscompany.wiki.gg/images/The_Index_Nursefather_-_Rien_Maskless_Evade_Sprite.png",
+        "idle_sub2": "https://limbuscompany.wiki.gg/images/The_Index_Nursefather_-_Rien_Indulgence_in_Prescripts_Idle.png"
+      },
+      "atk_damage_type": "random",
+      "ranged_atk_damage_type": "random",
+      "attack_image_url": "https://limbuscompany.wiki.gg/images/The_Index_Nursefather_-_Rien_Moving_Sprite.png",
+      "status_kit": {
+        "confidence": "low",
+        "note": "Mang (\u671B) \u0111\u00E3 k\u00EDch ho\u1EA1t cho Rien \u2014 xem comment \u0111\u1EA7u block. Sink/Shin l\u00E0 suy \u0111o\u00E1n narrative.",
+        "on_attack": [
+          {
+            "effect": "sink",
+            "target": "enemy",
+            "amount": 1
+          }
+        ],
+        "on_skill_hit": [
+          {
+            "effect": "sink",
+            "target": "enemy",
+            "amount": 1,
+            "chance": 0.4
+          }
+        ],
+        "on_ego": [
+          {
+            "effect": "shin",
+            "target": "self",
+            "turns": 2
+          },
+          {
+            "effect": "mang",
+            "target": "self",
+            "amount": 1
+          }
+        ]
+      }
+    }
+  },
+  "the thumb nursefather - rodion": {
+    "name": "The House of Spiders: The Thumb Nursefather Rodion",
+    "sinner_key": "rodion",
+    "tier": "waw",
+    "hp": "2630",
+    "atk": "55-100",
+    "df": "70-200",
+    "speed": "20% extra turn",
+    "resists": "Slash: 0.5x\nPierce: 1.0x\nBlunt: 2.0x",
+    "skills": "**Colpi di Taglio:** 2 Dice, 67-1000 DMG, 1 CD\n**Sezionatura di Coniglio:** 2 Dice, 67-1200 DMG, 2 CD\n**I\u0027ll Gladly Blast a Hole Through Ya:** 3 Dice, 68-1500 DMG, 2 CD\n**Sezionatura di Cervo:** 3 Dice, 68-1700 DMG, 2 CD\n**Sezionatura di Elefante:** 4 Dice, 69-2000 DMG, 3 CD\n**Disposal:** 5 Dice, 70-2600 DMG, 0 CD",
+    "is_restricted_boss": true,
+    "can_burn": false,
+    "image_url": "https://limbuscompany.wiki.gg/images/The_House_of_Spiders_The_Thumb_Nursefather_Rodion_Idle_Animation.gif",
+    "attack_image_url": "https://limbuscompany.wiki.gg/images/The_House_of_Spiders_The_Thumb_Nursefather_Rodion_Skill_3.gif",
+    "evade_image_url": "https://cdn.discordapp.com/attachments/1517544848918450191/1558504909752770620/The_House_of_Spiders_The_Thumb_Nursefather_Rodion_Defense_1a.gif?ex=6acbae4e\u0026is=6aca5cce\u0026hm=03f55afb7b3b351f74a582e121d982fcad9d74447c84c8ebcfd2d208e159b36e\u0026",
+    "block_image_url": "https://cdn.discordapp.com/attachments/1517544848918450191/1558507313512583238/The_House_of_Spiders_The_Thumb_Nursefather_Rodion_Defense_1b.gif?ex=6acbb08b\u0026is=6aca5f0b\u0026hm=0e4dbbb91be4f64fed90d1f866ec37e4cd7d40632ad03cd4e3c7d2b662447883\u0026",
+    "extra": {
+      "secondary_attack_image_url": "https://limbuscompany.wiki.gg/images/The_House_of_Spiders_The_Thumb_Nursefather_Rodion_Guard_Sprite.png",
+      "clash_image_url": "https://limbuscompany.wiki.gg/images/The_House_of_Spiders_The_Thumb_Nursefather_Rodion_Evade_Sprite.png",
+      "shin_image_url": "https://media.discordapp.net/attachments/1517544848918450191/1558509887288377414/Video_Project_106.gif?ex=6acbb2f0\u0026is=6aca6170\u0026hm=62b4612d40d88ce68768d0b77198848a753717fc320b08ff2acc0a46457e7c6f\u0026=",
+      "shin_status_image_url": "https://media.discordapp.net/attachments/1517544848918450191/1558509887288377414/Video_Project_106.gif?ex=6acbb2f0\u0026is=6aca6170\u0026hm=62b4612d40d88ce68768d0b77198848a753717fc320b08ff2acc0a46457e7c6f\u0026=",
+      "atk_damage_type": "slash",
+      "ranged_atk_damage_type": "slash",
+      "attack_image_url": "https://limbuscompany.wiki.gg/images/The_House_of_Spiders_The_Thumb_Nursefather_Rodion_Skill_3.gif",
+      "status_kit": {
+        "confidence": "verified (wiki.gg \u002B \u1EA3nh th\u1EBB) \u2014 Burn/Tremor \u0111\u00E3 g\u1ED9p per-Coin th\u00E0nh t\u1ED5ng",
+        "on_attack": [
+          {
+            "effect": "burn",
+            "target": "enemy",
+            "amount": 1
+          },
+          {
+            "effect": "tremor",
+            "target": "enemy",
+            "amount": 1
+          }
+        ],
+        "skills": {
+          "Colpi di Taglio": [
+            {
+              "effect": "burn",
+              "target": "enemy",
+              "amount": 2
+            },
+            {
+              "effect": "tremor",
+              "target": "enemy",
+              "amount": 2
+            }
+          ],
+          "Sezionatura di Coniglio": [
+            {
+              "effect": "burn",
+              "target": "enemy",
+              "amount": 1
+            },
+            {
+              "effect": "tremor",
+              "target": "enemy",
+              "amount": 2
+            }
+          ],
+          "I\u0027ll Gladly Blast a Hole Through Ya": [
+            {
+              "effect": "burn",
+              "target": "enemy",
+              "amount": 2
+            },
+            {
+              "effect": "tremor",
+              "target": "enemy",
+              "amount": 4
+            }
+          ],
+          "Sezionatura di Cervo": [
+            {
+              "effect": "burn",
+              "target": "enemy",
+              "amount": 2
+            },
+            {
+              "effect": "tremor",
+              "target": "enemy",
+              "amount": 4
+            }
+          ],
+          "Sezionatura di Elefante": [
+            {
+              "effect": "burn",
+              "target": "enemy",
+              "amount": 4
+            },
+            {
+              "effect": "tremor",
+              "target": "enemy",
+              "amount": 4
+            }
+          ],
+          "Disposal": [
+            {
+              "effect": "burn",
+              "target": "enemy",
+              "amount": 7
+            },
+            {
+              "effect": "tremor",
+              "target": "enemy",
+              "amount": 7
+            }
+          ]
+        }
+      }
+    }
+  }
+}

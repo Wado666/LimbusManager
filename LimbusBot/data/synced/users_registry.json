@@ -1,0 +1,47 @@
+[
+  {
+    "username": "Wado",
+    "display_name": "Wado (Admin)",
+    "role": "Admin",
+    "is_active": true,
+    "permissions": {
+      "edit_catalog": true,
+      "edit_save_state": true,
+      "sync_bot": true,
+      "manage_backups": true,
+      "run_bot": true
+    },
+    "created_at_utc": "2026-12-20T07:26:19.3967339",
+    "last_login_at_utc": "2026-12-20T11:13:05.3533302"
+  },
+  {
+    "username": "moderator",
+    "display_name": "Bi\u00EAn t\u1EADp vi\u00EAn D\u1EEF li\u1EC7u",
+    "role": "Moderator",
+    "is_active": true,
+    "permissions": {
+      "edit_catalog": true,
+      "edit_save_state": false,
+      "sync_bot": false,
+      "manage_backups": false,
+      "run_bot": false
+    },
+    "created_at_utc": "2026-12-20T07:26:19.4064642",
+    "last_login_at_utc": null
+  },
+  {
+    "username": "viewer",
+    "display_name": "Th\u00E0nh vi\u00EAn Tra c\u1EE9u",
+    "role": "User",
+    "is_active": true,
+    "permissions": {
+      "edit_catalog": false,
+      "edit_save_state": false,
+      "sync_bot": false,
+      "manage_backups": false,
+      "run_bot": false
+    },
+    "created_at_utc": "2026-12-20T07:26:19.4159728",
+    "last_login_at_utc": null
+  }
+]

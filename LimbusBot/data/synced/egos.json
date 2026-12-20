@@ -1,0 +1,918 @@
+{
+  "angelica": {
+    "identity_key": "angelica",
+    "name": "Waltz in White",
+    "type": "Distort",
+    "cost": 20,
+    "min": 280,
+    "max": 1580,
+    "dice": 4,
+    "desc": "M\u1ED9t \u0111i\u1EC7u Waltz c\u00E2m l\u1EB7ng gi\u1EEFa l\u00FD tr\u00ED v\u00E0 c\u01A1n \u0111i\u00EAn \u2014 Angelica xoay tr\u00F2n gi\u1EEFa vi\u1EC7c kho\u00E1c l\u00EAn chi\u1EBFc M\u1EB7t N\u1EA1 \u0111\u1EC3 tr\u1EA5n an ch\u00EDnh m\u00ECnh, hay bu\u00F4ng th\u1EA3 theo b\u1EA3n n\u0103ng h\u1EE7y di\u1EC7t.",
+    "image_url": "https://i.pinimg.com/736x/a8/3e/6a/a83e6afe492db133d74a3577dce805e2.jpg",
+    "image_url_normal": "https://cdn.discordapp.com/attachments/1517544848918450191/1529689623595319537/the-black-silence-by-nishikujic-and-some-extra-stuff-by-me-v0-bcuwtuwd5mr91_1_-removebg-preview.png?ex=6a62d9fa\u0026is=6a61887a\u0026hm=94bfeb46d70fbe61e1e21fe8828879bd556fa60fb1297967618dedcc65ff0e66\u0026",
+    "corrosion_name": null,
+    "corrosion_max_hp": null,
+    "extra": {
+      "skill_images": {
+        "Ashen Bond": "https://static.wikia.nocookie.net/library-of-ruina/images/1/10/AshenBond.png/revision/latest?cb=20210510134911",
+        "Unstable Bond": "https://static.wikia.nocookie.net/library-of-ruina/images/3/33/UnstableBond.png/revision/latest?cb=20210510152548",
+        "Zelkova Workshop": "https://static.wikia.nocookie.net/library-of-ruina/images/5/5f/Angelica_ZelkovaWorkshop.png/revision/latest?cb=20210511075558",
+        "Allas Workshop": "https://static.wikia.nocookie.net/library-of-ruina/images/2/23/Angelica_AllasWorkshop-AtelierLogic.png/revision/latest?cb=20210510134852",
+        "Atelier Logic": "https://static.wikia.nocookie.net/library-of-ruina/images/2/23/Angelica_AllasWorkshop-AtelierLogic.png/revision/latest?cb=20210510134852",
+        "Wheels Industry": "https://static.wikia.nocookie.net/library-of-ruina/images/a/a0/Angelica_WheelsIndustry.png/revision/latest?cb=20210510152328",
+        "Vigilant Stand": "https://static.wikia.nocookie.net/library-of-ruina/images/c/cc/VigilantStand_Roland%27sComboPages.png/revision/latest?cb=20210510152414"
+      },
+      "manifest_skill": {
+        "name": "Durandal",
+        "dice": 4,
+        "dmg_min": 32,
+        "dmg_max": 940,
+        "cooldown": 5
+      },
+      "manifest_passive": "\u0110ang **\u0110eo M\u1EB7t N\u1EA1** \u2014 Max HP t\u0103ng v\u1ECDt l\u00EAn **6666**.",
+      "masked_extra_skills": [
+        {
+          "name": "Combo: Zelkova Workshop",
+          "dice": 3,
+          "dmg_min": 60,
+          "dmg_max": 2600,
+          "cooldown": 2
+        },
+        {
+          "name": "Combo: Allas Workshop",
+          "dice": 2,
+          "dmg_min": 80,
+          "dmg_max": 2600,
+          "cooldown": 2
+        },
+        {
+          "name": "Combo: Atelier Logic",
+          "dice": 1,
+          "dmg_min": 70,
+          "dmg_max": 2100,
+          "cooldown": 2
+        },
+        {
+          "name": "Crystal Atelier",
+          "dice": 2,
+          "dmg_min": 150,
+          "dmg_max": 1500,
+          "cooldown": 2
+        },
+        {
+          "name": "Furioso",
+          "dice": 1,
+          "dmg_min": 5000,
+          "dmg_max": 5000,
+          "cooldown": 2
+        }
+      ],
+      "skill_images_masked": {
+        "Durandal": "https://cdn.discordapp.com/attachments/1517544848918450191/1529686199466201289/ChatGPT_Image_Jul_23_2026_10_06_17_AM.png?ex=6a62d6ca\u0026is=6a61854a\u0026hm=62f0f31d5c8a22d6576ce3a2379baf2494ef1316127135b569ccf8ad87510c4d\u0026",
+        "Combo: Zelkova Workshop": "https://static.wikia.nocookie.net/library-of-ruina/images/c/cc/VigilantStand_Roland%27sComboPages.png/revision/latest?cb=20210510152414",
+        "Combo: Allas Workshop": "https://static.wikia.nocookie.net/library-of-ruina/images/c/cc/VigilantStand_Roland%27sComboPages.png/revision/latest?cb=20210510152414",
+        "Combo: Atelier Logic": "https://static.wikia.nocookie.net/library-of-ruina/images/c/cc/VigilantStand_Roland%27sComboPages.png/revision/latest?cb=20210510152414",
+        "Crystal Atelier": "https://media.discordapp.net/attachments/1517544848918450191/1529770440220741743/content.png?ex=6a63253e\u0026is=6a61d3be\u0026hm=ec60143fc179decadb4a0af61d9ee5c4312035c69a18cf76cf68e57d40d71784\u0026=\u0026format=webp\u0026quality=lossless\u0026width=1260\u0026height=950",
+        "Furioso": "https://cdn.discordapp.com/attachments/1517544848918450191/1529761041515282523/content.png?ex=6a631c7d\u0026is=6a61cafd\u0026hm=b27e73f04be461c6af91c80daf5764e6ac054e24acf2c86537ba96f7c090b839\u0026"
+      },
+      "mask_transition_images": [
+        "https://media.discordapp.net/attachments/1517544848918450191/1529676485764321471/image_2026-07-22_181116315-removebg-preview.png?ex=6a62cdbe\u0026is=6a617c3e\u0026hm=fce1b7469df392d958cb2c8c361d002c3d65492fe53d7490792f4538d503c04e\u0026=\u0026format=webp\u0026quality=lossless\u0026width=721\u0026height=540",
+        "https://cdn.discordapp.com/attachments/1517544848918450191/1529688874727772273/mizu5-mizuki.gif?ex=6a62d947\u0026is=6a6187c7\u0026hm=ccb3a13fa2968ecefeb41710702d5cae587acee333c346964bdf9de3638c336d\u0026"
+      ],
+      "mask_max_hp": 6666,
+      "tank_lockdown_hp_percent": 0.25,
+      "tank_lockdown_weapons": [
+        {
+          "weapon": "Hammer",
+          "weapon_image": "https://libraryofruina.wiki.gg/images/Black_Silence_Hammer.png",
+          "skills": [
+            {
+              "skill_name": "Old Boys Workshop",
+              "dice": 1,
+              "dmg_min": 400,
+              "dmg_max": 2600,
+              "skill_image": "https://static.wikia.nocookie.net/library-of-ruina/images/0/01/CardOldBoysWorkshopArt.png/revision/latest?cb=20210510044314"
+            }
+          ]
+        },
+        {
+          "weapon": "Mace and Axe",
+          "weapon_image": "https://libraryofruina.wiki.gg/images/Black_Silence_Mace_and_Axe.png",
+          "skills": [
+            {
+              "skill_name": "Zelkova Workshop",
+              "dice": 3,
+              "dmg_min": 140,
+              "dmg_max": 950,
+              "skill_image": "https://static.wikia.nocookie.net/library-of-ruina/images/5/5f/Angelica_ZelkovaWorkshop.png/revision/latest?cb=20210511075558"
+            },
+            {
+              "skill_name": "Combo: Zelkova Workshop",
+              "dice": 3,
+              "dmg_min": 60,
+              "dmg_max": 2600,
+              "skill_image": "https://static.wikia.nocookie.net/library-of-ruina/images/c/cc/VigilantStand_Roland%27sComboPages.png/revision/latest?cb=20210510152414"
+            }
+          ]
+        },
+        {
+          "weapon": "Dagger",
+          "weapon_image": "https://libraryofruina.wiki.gg/images/Black_Silence_Dagger.png",
+          "skills": [
+            {
+              "skill_name": "Ranga Workshop",
+              "dice": 3,
+              "dmg_min": 30,
+              "dmg_max": 950,
+              "skill_image": "https://static.wikia.nocookie.net/library-of-ruina/images/d/db/CardRangaWorkshopArt.png/revision/latest?cb=20210510044336"
+            }
+          ]
+        },
+        {
+          "weapon": "Gauntlets and Revolver",
+          "weapon_image": "https://libraryofruina.wiki.gg/images/Black_Silence_Gauntlets_and_Revolver.png",
+          "skills": [
+            {
+              "skill_name": "Atelier Logic",
+              "dice": 1,
+              "dmg_min": 300,
+              "dmg_max": 1900,
+              "skill_image": [
+                "https://static.wikia.nocookie.net/library-of-ruina/images/c/cc/VigilantStand_Roland%27sComboPages.png/revision/latest?cb=20210510152414",
+                "https://static.wikia.nocookie.net/library-of-ruina/images/2/23/Angelica_AllasWorkshop-AtelierLogic.png/revision/latest?cb=20210510134852",
+                "https://static.wikia.nocookie.net/library-of-ruina/images/0/08/CardAtelierLogicArt.png/revision/latest?cb=20210510044050"
+              ]
+            },
+            {
+              "skill_name": "Ranga Workshop",
+              "dice": 3,
+              "dmg_min": 30,
+              "dmg_max": 900,
+              "skill_image": "https://static.wikia.nocookie.net/library-of-ruina/images/d/db/CardRangaWorkshopArt.png/revision/latest?cb=20210510044336"
+            },
+            {
+              "skill_name": "Combo: Atelier Logic",
+              "dice": 1,
+              "dmg_min": 70,
+              "dmg_max": 2100,
+              "skill_image": "https://static.wikia.nocookie.net/library-of-ruina/images/c/cc/VigilantStand_Roland%27sComboPages.png/revision/latest?cb=20210510152414"
+            }
+          ]
+        },
+        {
+          "weapon": "Lance",
+          "weapon_image": "https://libraryofruina.wiki.gg/images/Black_Silence_Lance.png",
+          "skills": [
+            {
+              "skill_name": "Allas Workshop",
+              "dice": 1,
+              "dmg_min": 150,
+              "dmg_max": 1750,
+              "skill_image": [
+                "https://static.wikia.nocookie.net/library-of-ruina/images/c/cc/VigilantStand_Roland%27sComboPages.png/revision/latest?cb=20210510152414",
+                "https://static.wikia.nocookie.net/library-of-ruina/images/2/23/Angelica_AllasWorkshop-AtelierLogic.png/revision/latest?cb=20210510134852",
+                "https://static.wikia.nocookie.net/library-of-ruina/images/4/45/AllasWorkshop.png/revision/latest?cb=20250411011234"
+              ]
+            },
+            {
+              "skill_name": "Combo: Allas Workshop",
+              "dice": 2,
+              "dmg_min": 80,
+              "dmg_max": 2600,
+              "skill_image": "https://static.wikia.nocookie.net/library-of-ruina/images/c/cc/VigilantStand_Roland%27sComboPages.png/revision/latest?cb=20210510152414"
+            }
+          ]
+        },
+        {
+          "weapon": "Longsword",
+          "weapon_image": "https://libraryofruina.wiki.gg/images/Black_Silence_Longsword.png",
+          "skills": [
+            {
+              "skill_name": "Durandal",
+              "dice": 4,
+              "dmg_min": 100,
+              "dmg_max": 950,
+              "skill_image": "https://static.wikia.nocookie.net/library-of-ruina/images/a/af/CardDurandalArt.png/revision/latest?cb=20210510043252"
+            }
+          ]
+        },
+        {
+          "weapon": "Greatsword",
+          "weapon_image": "https://libraryofruina.wiki.gg/images/Black_Silence_Greatsword.png",
+          "skills": [
+            {
+              "skill_name": "Wheels Industry",
+              "dice": 1,
+              "dmg_min": 3000,
+              "dmg_max": 3000,
+              "skill_image": [
+                "https://static.wikia.nocookie.net/library-of-ruina/images/a/a0/Angelica_WheelsIndustry.png/revision/latest?cb=20210510152328",
+                "https://static.wikia.nocookie.net/library-of-ruina/images/6/6d/CardWheelsIndustryArt.png/revision/latest?cb=20210510044406"
+              ]
+            }
+          ]
+        },
+        {
+          "weapon": "Dual Blade",
+          "weapon_image": "https://libraryofruina.wiki.gg/images/Black_Silence_Dual_Blade_2.png",
+          "skills": [
+            {
+              "skill_name": "Crystal Atelier",
+              "dice": 1,
+              "dmg_min": 150,
+              "dmg_max": 2100,
+              "skill_image": "https://static.wikia.nocookie.net/library-of-ruina/images/5/54/CardCrystalAtelierArt.png/revision/latest?cb=20210510043841"
+            }
+          ]
+        },
+        {
+          "weapon": "Shotgun",
+          "weapon_image": "https://libraryofruina.wiki.gg/images/Black_Silence_Shotgun.png",
+          "skills": [
+            {
+              "skill_name": "Atelier Logic",
+              "dice": 1,
+              "dmg_min": 300,
+              "dmg_max": 1900,
+              "skill_image": [
+                "https://static.wikia.nocookie.net/library-of-ruina/images/c/cc/VigilantStand_Roland%27sComboPages.png/revision/latest?cb=20210510152414",
+                "https://static.wikia.nocookie.net/library-of-ruina/images/2/23/Angelica_AllasWorkshop-AtelierLogic.png/revision/latest?cb=20210510134852",
+                "https://static.wikia.nocookie.net/library-of-ruina/images/0/08/CardAtelierLogicArt.png/revision/latest?cb=20210510044050"
+              ]
+            },
+            {
+              "skill_name": "Combo: Atelier Logic",
+              "dice": 1,
+              "dmg_min": 70,
+              "dmg_max": 2100,
+              "skill_image": "https://static.wikia.nocookie.net/library-of-ruina/images/c/cc/VigilantStand_Roland%27sComboPages.png/revision/latest?cb=20210510152414"
+            }
+          ]
+        }
+      ],
+      "angelica_passive_soulmates": "**Soulmates** *(ch\u1EC9 khi c\u00F9ng team Dungeon v\u1EDBi The Black Silence)* \u2014 M\u1ED7i 3 l\u01B0\u1EE3t, c\u1EA3 hai c\u00F9ng nh\u1EADn 1 h\u00E0nh \u0111\u1ED9ng ph\u1EE5 MI\u1EC4N PH\u00CD (Attack/Skill kh\u00F4ng t\u1ED1n l\u01B0\u1EE3t) trong 3 l\u01B0\u1EE3t k\u1EBF ti\u1EBFp, r\u1ED3i ngh\u1EC9 2 l\u01B0\u1EE3t tr\u01B0\u1EDBc khi l\u1EB7p l\u1EA1i chu k\u1EF3 3-2.",
+      "angelica_passive_grief_stricken": "**Grief-Stricken** \u2014 N\u1EBFu The Black Silence c\u00F9ng team g\u1EE5c ng\u00E3 NGO\u00C0I l\u00FAc chu k\u1EF3 Soul Link \u0111ang active, Angelica nh\u1EADn 3 stack Bind \u002B Paralysis \u002B Fragile, \u0111\u1ED3ng th\u1EDDi \u0111\u01B0\u1EE3c m\u01B0\u1EE3n th\u00EAm 2 Skill c\u1EE7a Roland (Durandal \u002B Wheels Industry) t\u1EDBi h\u1EBFt tr\u1EADn.",
+      "angelica_kill_pull": "**K\u00E9o T\u1EC9nh** *(2 n\u1EA5c, ch\u1EC9 khi The Black Silence c\u00F9ng team \u0111ang \u0102n M\u00F2n)* \u2014 Angelica c\u00F3 th\u1EC3 d\u00F9ng 1 h\u00E0nh \u0111\u1ED9ng ph\u1EE5 \u0111\u1EC3 c\u1ED1 g\u1EAFng k\u00E9o t\u1EC9nh \u0111\u1ED3ng \u0111\u1ED9i: l\u1EA7n 1 kh\u00F4ng g\u00E2y s\u00E1t th\u01B0\u01A1ng, gi\u1EEF nguy\u00EAn Sanity; l\u1EA7n 2 kh\u00F4ng g\u00E2y s\u00E1t th\u01B0\u01A1ng nh\u01B0ng \u00E9p Sanity c\u1EE7a Black Silence v\u1EC1 0."
+    }
+  },
+  "ardor blossom": {
+    "identity_key": "ardor blossom",
+    "name": "H\u1ECFa Thi\u00EAu \u0110\u1ED3ng D\u00E3",
+    "type": "s\u1EED d\u1EE5ng",
+    "cost": 25,
+    "min": 160,
+    "max": 2150,
+    "dice": 1,
+    "desc": "C\u00E1nh hoa r\u1EF1c l\u1EEDa n\u1EDF r\u1ED9 t\u1EEB \u0111\u1ED1ng tro t\u00E0n, thi\u00EAu r\u1EE5i k\u1EBB th\u00F9 trong ng\u1ECDn l\u1EEDa v\u0129nh c\u1EEDu.",
+    "image_url": "https://limbuscompany.wiki.gg/images/thumb/E.G.O_Ardor_Blossom_Star_Faust_Teaser.png/1280px-E.G.O_Ardor_Blossom_Star_Faust_Teaser.png?c14cb5",
+    "image_url_normal": "https://limbuscompany.wiki.gg/images/thumb/LCE_E.G.O_Ardor_Blossom_Star_Faust_Idle_Animation.gif/275px-LCE_E.G.O_Ardor_Blossom_Star_Faust_Idle_Animation.gif?f459bf",
+    "corrosion_name": "Ardor Blossom Star",
+    "corrosion_max_hp": 500,
+    "extra": {
+      "corrosion_skill_text": "**Ardor Blossom Star** \u2014 \u2694\uFE0F ?? (??\u002B2) Atk Weight | \uD83D\uDD25 S\u1EE9c M\u1EA1nh 10 (\u002B5)\n**[Tr\u01B0\u1EDBc Khi \u0110\u00E1nh]** Uy l\u1EF1c \u002B1 m\u1ED7i 10 (\uD83D\uDD25 B\u1ECFng tr\u00EAn to\u00E0n b\u1ED9 m\u1EE5c ti\u00EAu \u002B \uD83D\uDD25 B\u1ECFng tr\u00EAn b\u1EA3n th\u00E2n) (t\u1ED1i \u0111a 2)\n**[K\u1EBFt Th\u00FAc \u0110\u00F2n]** Nh\u1EADn 10 \uD83D\uDD25 B\u1ECFng v\u00E0 \u002B1 S\u1ED1 \u0110\u1EBFm B\u1ECFng\n**[K\u1EBFt Th\u00FAc \u0110\u00F2n]** N\u1EBFu B\u1ECFng b\u1EA3n th\u00E2n \u226515, nh\u1EADn 1 **Wrath DMG Up** v\u00E0o l\u01B0\u1EE3t sau (1 l\u1EA7n/l\u01B0\u1EE3t)\n\u24BE **[Khi Tr\u00FAng \u0110\u00F2n]** G\u00E2y 1 \uD83D\uDD25 B\u1ECFng | G\u00E2y B\u1ECFng = (Wrath Reson. / 2) (t\u1ED1i \u0111a 3, l\u00E0m tr\u00F2n xu\u1ED1ng)\n\u24BE \u24BE **[Khi Tr\u00FAng \u0110\u00F2n]** G\u00E2y S\u1ED1 \u0110\u1EBFm B\u1ECFng = (Wrath Reson. / 3) (t\u1ED1i \u0111a 2, l\u00E0m tr\u00F2n xu\u1ED1ng)\n**[K\u1EBFt Th\u00FAc \u0110\u00F2n Coin Hi\u1EC7n T\u1EA1i]** N\u1EBFu B\u1ECFng b\u1EA3n th\u00E2n \u226515, g\u00E2y 1 \uD83D\uDD25 B\u1ECFng l\u00EAn b\u1EA3n th\u00E2n \u002B 1 Ember l\u00EAn to\u00E0n b\u1ED9 m\u1EE5c ti\u00EAu (1 l\u1EA7n/l\u01B0\u1EE3t)",
+      "corrosion_sprites": {
+        "idle_anim": "https://limbuscompany.wiki.gg/images/thumb/Corrosion_Ardor_Blossom_Star_Faust_Idle_Animation.gif/800px-Corrosion_Ardor_Blossom_Star_Faust_Idle_Animation.gif?1b816b",
+        "idle_sprite": "https://limbuscompany.wiki.gg/images/thumb/LCE_E.G.O_Ardor_Blossom_Star_Faust_Idle_Sprite.png/300px-LCE_E.G.O_Ardor_Blossom_Star_Faust_Idle_Sprite.png?4e006b",
+        "attack": "https://limbuscompany.wiki.gg/images/thumb/LCE_E.G.O_Ardor_Blossom_Star_Faust_Hurt_Sprite.png/280px-LCE_E.G.O_Ardor_Blossom_Star_Faust_Hurt_Sprite.png?325d40",
+        "evade": "https://limbuscompany.wiki.gg/images/thumb/LCE_E.G.O_Ardor_Blossom_Star_Faust_Moving_Sprite.png/395px-LCE_E.G.O_Ardor_Blossom_Star_Faust_Moving_Sprite.png?97d986",
+        "block": "https://limbuscompany.wiki.gg/images/thumb/LCE_E.G.O_Ardor_Blossom_Star_Faust_Guard_Sprite.png/321px-LCE_E.G.O_Ardor_Blossom_Star_Faust_Guard_Sprite.png?bfa87b",
+        "focus": "https://limbuscompany.wiki.gg/images/thumb/LCE_E.G.O_Ardor_Blossom_Star_Faust_Wings_Moving_Sprite.png/558px-LCE_E.G.O_Ardor_Blossom_Star_Faust_Wings_Moving_Sprite.png?2f9d45"
+      },
+      "skill_images": {
+        "E.G.O - A.B.S. Activation": "https://limbuscompany.wiki.gg/images/thumb/LCE_E.G.O_Ardor_Blossom_Star_Faust_Skill_2.gif/1375px-LCE_E.G.O_Ardor_Blossom_Star_Faust_Skill_2.gif?b48f04",
+        "Drawn by Flame": "https://limbuscompany.wiki.gg/images/thumb/LCE_E.G.O_Ardor_Blossom_Star_Faust_Skill_3.gif/727px-LCE_E.G.O_Ardor_Blossom_Star_Faust_Skill_3.gif?5550fe"
+      },
+      "corrosion_skill": {
+        "name": "Ardor Blossom Star",
+        "dice": 1,
+        "dmg_min": 450,
+        "dmg_max": 6000,
+        "cooldown": 0,
+        "image_url": "https://limbuscompany.wiki.gg/images/thumb/Corrosion_Ardor_Blossom_Star_Faust_Idle_Animation.gif/500px-Corrosion_Ardor_Blossom_Star_Faust_Idle_Animation.gif?1b816b"
+      }
+    }
+  },
+  "butler": {
+    "identity_key": "butler",
+    "name": "B\u1EEFa Ti\u1EC7c M\u00E1u",
+    "type": "Manifest",
+    "cost": 20,
+    "min": 35,
+    "max": 70,
+    "dice": 1,
+    "desc": "Phong th\u00E1i ph\u1EE5c v\u1EE5 ho\u00E0n h\u1EA3o, d\u1ECDn d\u1EB9p \u0027r\u00E1c r\u01B0\u1EDFi\u0027 b\u1EB1ng nh\u1EEFng nh\u00E1t ch\u00E9m thanh l\u1ECBch m\u00E0 ch\u1EBFt ch\u00F3c.",
+    "image_url": "https://limbuscompany.wiki.gg/images/Wuthering_Heights_Chief_Butler_Outis_Full_Uptied.png?395c45",
+    "image_url_normal": null,
+    "corrosion_name": null,
+    "corrosion_max_hp": null,
+    "extra": {
+      "manifest_passive": "M\u1ED7i l\u1EA7n Counter, **h\u1ED3i l\u1EA1i 50%** s\u00E1t th\u01B0\u01A1ng v\u1EEBa g\u00E2y ra th\u00E0nh HP (d\u1EF1 ti\u1EC7c tr\u00EAn m\u00E1u k\u1EBB \u0111\u1ECBch).",
+      "manifest_effect": "lifesteal",
+      "manifest_skill": {
+        "name": "D\u1ECDn D\u1EB9p R\u00E1c R\u01B0\u1EDFi",
+        "dice": 2,
+        "dmg_min": 30,
+        "dmg_max": 45,
+        "cooldown": 2
+      },
+      "skill_images": {
+        "Knocking": "https://limbuscompany.wiki.gg/images/thumb/Wuthering_Heights_Chief_Butler_Outis_Skill_1.gif/120px-Wuthering_Heights_Chief_Butler_Outis_Skill_1.gif?fe9517",
+        "As Mistress Commands": "https://limbuscompany.wiki.gg/images/Wuthering_Heights_Chief_Butler_Outis_Skill_3.gif"
+      }
+    }
+  },
+  "contempt awe": {
+    "identity_key": "contempt awe",
+    "name": "C\u00E1i Nh\u00ECn Khinh Mi\u1EC7t",
+    "type": "Manifest",
+    "cost": 30,
+    "min": 50,
+    "max": 100,
+    "dice": 1,
+    "desc": "\u00C1nh nh\u00ECn tr\u1ECBch th\u01B0\u1EE3ng t\u1EEB tr\u00EAn cao, to\u00E1t ra lu\u1ED3ng uy \u00E1p tuy\u1EC7t \u0111\u1ED1i nghi\u1EC1n n\u00E1t \u00FD ch\u00ED k\u1EBB th\u00F9.",
+    "image_url": "https://limbuscompany.wiki.gg/images/N_Corp._E.G.O_Contempt%2C_Awe_Ry%C5%8Dsh%C5%AB_Full_Uptied.png?e7736e",
+    "image_url_normal": null,
+    "corrosion_name": null,
+    "corrosion_max_hp": null,
+    "extra": {
+      "skill_images": {
+        "Be Awed": "https://limbuscompany.wiki.gg/images/thumb/N_Corp._E.G.O_Contempt%2C_Awe_Ry%C5%8Dsh%C5%AB_Skill_2.gif/1920px-N_Corp._E.G.O_Contempt%2C_Awe_Ry%C5%8Dsh%C5%AB_Skill_2.gif?8dcd0c",
+        "Cascading Gaze of Awe Underneath Contempt": "https://limbuscompany.wiki.gg/images/thumb/N_Corp._E.G.O_Contempt%2C_Awe_Ry%C5%8Dsh%C5%AB_Skill_3.gif/1920px-N_Corp._E.G.O_Contempt%2C_Awe_Ry%C5%8Dsh%C5%AB_Skill_3.gif?da7650"
+      },
+      "manifest_passive": "M\u1ED7i l\u1EA7n Counter s\u1EBD **Nghi\u1EC1n \u00DD Ch\u00ED** \u0111\u1ED1i th\u1EE7: gi\u1EA3m **30%** hi\u1EC7u qu\u1EA3 l\u1EA7n Block k\u1EBF ti\u1EBFp c\u1EE7a h\u1ECD.",
+      "manifest_effect": "willpower_crush",
+      "manifest_skill": {
+        "name": "\u00C1nh Nh\u00ECn Nghi\u1EC1n N\u00E1t",
+        "dice": 1,
+        "dmg_min": 55,
+        "dmg_max": 70,
+        "cooldown": 3,
+        "effect": "block_crush"
+      }
+    }
+  },
+  "heishou pack adept": {
+    "identity_key": "heishou pack adept",
+    "name": "Tr\u1EA3m Phong T\u1EADt \u1EA2nh",
+    "type": "Manifest",
+    "cost": 20,
+    "min": 45,
+    "max": 80,
+    "dice": 1,
+    "desc": "Th\u00E2n \u1EA3nh h\u00F2a v\u00E0o c\u01A1n gi\u00F3, vung ki\u1EBFm v\u1EDBi t\u1ED1c \u0111\u1ED9 c\u1EF1c h\u1EA1n tr\u1EA3m \u0111\u1EE9t m\u1ECDi ch\u01B0\u1EDBng ng\u1EA1i.",
+    "image_url": "https://media1.tenor.com/m/qthcksQ2oTIAAAAd/faust-limbus-company.gif",
+    "image_url_normal": null,
+    "corrosion_name": null,
+    "corrosion_max_hp": null,
+    "extra": {
+      "manifest_passive": "**70%** n\u00E9 ho\u00E0n to\u00E0n \u0111\u00F2n Attack/Clash th\u01B0\u1EDDng; n\u1EBFu b\u1ECB \u0111\u00E1nh b\u1EB1ng Skill/EGO th\u00EC ph\u1EA3n \u0111\u00F2n v\u1EDBi **\u002B50%** s\u00E1t th\u01B0\u01A1ng.",
+      "manifest_effect": "phantom_evade",
+      "manifest_skill": {
+        "name": "Nh\u1EA5t Tr\u1EA3m \u0110o\u1EA1n Phong",
+        "dice": 1,
+        "dmg_min": 50,
+        "dmg_max": 65,
+        "cooldown": 2
+      },
+      "skill_images": {
+        "Blinkstep": "https://limbuscompany.wiki.gg/images/thumb/Heishou_Pack_-_Mao_Branch_Adept_Faust_Skill_1.gif/1920px-Heishou_Pack_-_Mao_Branch_Adept_Faust_Skill_1.gif?55ad6d"
+      }
+    }
+  },
+  "mortenax blade": {
+    "identity_key": "mortenax blade",
+    "name": "Fornax Ex Corpore",
+    "type": "Distort",
+    "cost": 0,
+    "min": 0,
+    "max": 0,
+    "dice": 1,
+    "desc": "Tr\u1EDF th\u00E0nh Mortenax Blade \u0022Blazing Flames\u0022 \u2014 t\u0103ng gi\u1EDBi h\u1EA1n HP l\u00EAn 4444 (kh\u00F4ng h\u1ED3i, ch\u1EC9 nh\u1EADn th\u00EAm 2445 HP \u1EA3o), nh\u1EADn 50% mi\u1EC5n th\u01B0\u01A1ng. Khi HP v\u1EC1 0 s\u1EBD tho\u00E1t d\u1EA1ng, h\u1ED3i 199 HP c\u1ED1 \u0111\u1ECBnh, Sanity v\u1EC1 0.",
+    "image_url": "https://static2.klipy.com/ii/4493325008d34b7bf8cd6813cd5c1619/ba/72/AyBPAUWtXxUeD1svSi.gif",
+    "image_url_normal": null,
+    "corrosion_name": null,
+    "corrosion_max_hp": null,
+    "extra": {
+      "activation_requirement": {
+        "sanity_exact": -45,
+        "hp_below": 250
+      },
+      "skill_images": {
+        "Flame Charge": "https://static2.klipy.com/ii/4493325008d34b7bf8cd6813cd5c1619/40/25/NkYzJfbrZb2kLsP5P3.gif",
+        "Sword Dance": "https://media.discordapp.net/attachments/1537520675550535872/1540422799167070218/hsr-mortenax-blade-best-teams.png?ex=6a912646\u0026is=6a8fd4c6\u0026hm=cfbeac9cec9bdac8ba54359deb0cdd7e0443cd26598cb9bf3d7699c286e60690\u0026format=webp\u0026quality=lossless\u0026width=768\u0026height=431\u0026",
+        "Blood Feast": "https://media.discordapp.net/attachments/1537520675550535872/1540423063508885634/1b8ea1ec4405bdc0b69db51c04c6133e.png?ex=6a912686\u0026is=6a8fd506\u0026hm=da8be54d0eef0503b30de0fe2a0ec7cceca3692db62f5e062a1716e71288a61e\u0026=\u0026format=webp\u0026quality=lossless\u0026width=512\u0026height=336",
+        "A Rain of Blades Seals Fate": "https://static2.klipy.com/ii/a8ada81afc59159ea5c8927feffa2e31/eb/d8/OK9Ay7IrUKEigYvD.gif",
+        "FACE ME": "https://cdn.discordapp.com/attachments/1537520675550535872/1540423971747659806/0306cf52d0e2066e54272ec6e994477f.png?ex=6a91275e\u0026is=6a8fd5de\u0026hm=38198fa868126836dda7f4d332864bab7a95197d8960213689f9066e708536a2\u0026"
+      },
+      "phase2_ego": {
+        "name": "Tenax Per Ignem",
+        "cost": 0,
+        "min": 10000,
+        "max": 10000,
+        "dice": 1,
+        "type": "Distort",
+        "desc": "D\u1ED3n to\u00E0n b\u1ED9 ng\u1ECDn l\u1EEDa c\u00F2n s\u00F3t l\u1EA1i, chia \u0111\u1EC1u s\u00E1t th\u01B0\u01A1ng cho t\u1ED1i \u0111a 5 m\u1EE5c ti\u00EAu tr\u00EAn s\u00E2n.",
+        "image_url": "https://cdn.discordapp.com/attachments/1517544848918450191/1543365869420417106/blade-hsr-honkai-star-rail.gif?ex=6a949af9\u0026is=6a934979\u0026hm=810ca532bf5990eb745449c0a3dc6ba11123c950413497b03e7ebc0c4ad1494d\u0026",
+        "hp_cost": 50,
+        "cooldown": 5,
+        "max_targets": 5,
+        "requires_transformed": true
+      },
+      "passive_text": "\uD83D\uDD25 **Huy\u1EBFt H\u1ECFa** \u2014 m\u1ED7i 1 HP m\u1EA5t \u0111i = \u002B1 t\u1EA7ng Huy\u1EBFt H\u1ECFa. C\u00F3 th\u1EC3 d\u00F9ng Huy\u1EBFt H\u1ECFa thay HP khi cast Skill; \u1EDF d\u1EA1ng Mortenax Blade n\u1EBFu \u0103n s\u00E1t th\u01B0\u01A1ng ch\u00ED t\u1EED s\u1EBD ti\u00EAu Huy\u1EBFt H\u1ECFa nh\u01B0 1 thanh m\u00E1u s\u1ED1 2, gi\u1EEF HP \u1EDF m\u1EE9c 1.\n\uD83D\uDEE1\uFE0F **Nh\u1EE5c Th\u00E2n B\u1EA5t Ho\u1EA1i** \u2014 m\u1ED7i 5% HP \u0111\u00E3 m\u1EA5t = \u002B2.5% mi\u1EC5n th\u01B0\u01A1ng, t\u1ED1i \u0111a 40%. Kh\u00F4ng th\u1EC3 \u0060/block\u0060, d\u00F9ng \u0111\u01B0\u1EE3c M\u1ECCI Skill k\u1EC3 c\u1EA3 khi Sanity \u1EDF m\u1EE9c -45.\n\u2694\uFE0F **Karma** \u2014 \u002B1 t\u1EA7ng m\u1ED7i l\u1EA7n d\u00EDnh s\u00E1t th\u01B0\u01A1ng (n\u1EBFu b\u1ECB nhi\u1EC1u m\u1EE5c ti\u00EAu \u0111\u00E1nh c\u00F9ng l\u01B0\u1EE3t th\u00EC \u002B1 t\u1EA7ng CHO M\u1ED6I m\u1EE5c ti\u00EAu). Skill 4 t\u1ED1n 7 t\u1EA7ng Karma \u0111\u1EC3 k\u00EDch ho\u1EA1t b\u1ECB \u0111\u1ED9ng ri\u00EAng.\n\uD83D\uDD00 **Infinite Fury** *(ch\u1EC9 khi \u0111ang Blazing Flames)* \u2014 s\u00E1t th\u01B0\u01A1ng m\u1EE5c ti\u00EAu kh\u00E1c (kh\u00F4ng ph\u1EA3i b\u1EA3n th\u00E2n/\u0111\u1ED3ng minh) nh\u1EADn v\u00E0o \u002B30%; 50% t\u1EC9 l\u1EC7 \u0111\u00F2n nh\u1EAFm \u0111\u1ED3ng minh nh\u1EA3y sang nh\u1EAFm b\u1EA3n th\u00E2n."
+    }
+  },
+  "priest": {
+    "identity_key": "priest",
+    "name": "Th\u00E1nh Gi\u00E1 Ph\u00E1n X\u00E9t",
+    "type": "Distort",
+    "cost": 20,
+    "min": 180,
+    "max": 240,
+    "dice": 1,
+    "desc": "Tri\u1EC7u h\u1ED3i quy\u1EC1n n\u0103ng t\u1EEB \u0111\u1EE9c tin m\u00E9o m\u00F3, gi\u00E1ng \u0111\u00F2n ph\u00E1n x\u00E9t n\u1EB7ng n\u1EC1 l\u00EAn nh\u1EEFng k\u1EBB ngo\u1EA1i \u0111\u1EA1o.",
+    "image_url": "https://limbuscompany.wiki.gg/images/The_Priest_of_La_Manchaland_Gregor_Full_Uptied.png?3e8cb6",
+    "image_url_normal": null,
+    "corrosion_name": null,
+    "corrosion_max_hp": null,
+    "extra": {
+      "skill_images": {
+        "Sacrifice for the Family": "https://limbuscompany.wiki.gg/images/The_Priest_of_La_Manchaland_Gregor_Skill_1.gif",
+        "Suffocating Guilt": "https://limbuscompany.wiki.gg/images/The_Priest_of_La_Manchaland_Gregor_Skill_2.gif",
+        "The Unforgivable Sin": "https://limbuscompany.wiki.gg/images/The_Priest_of_La_Manchaland_Gregor_Skill_3.gif"
+      },
+      "bloodied_hand": {
+        "tier2_hp_percent": 50,
+        "tier3_hp_percent": 20,
+        "tier2_name": "Bloodied Hand II",
+        "tier3_name": "Bloodied Hand III",
+        "tier2_dmg_bonus": 5,
+        "tier3_dmg_bonus": 10,
+        "tier2_idle_image": "https://limbuscompany.wiki.gg/images/The_Priest_of_La_Manchaland_Gregor_II_Idle_Animation.gif",
+        "tier3_idle_image": "https://limbuscompany.wiki.gg/images/The_Priest_of_La_Manchaland_Gregor_III_Idle_Animation.gif",
+        "tier3_skill_images": {
+          "Sacrifice for the Family": "https://limbuscompany.wiki.gg/images/The_Priest_of_La_Manchaland_Gregor_III_Skill_1.gif",
+          "Suffocating Guilt": "https://limbuscompany.wiki.gg/images/The_Priest_of_La_Manchaland_Gregor_III_Skill_2.gif",
+          "The Unforgivable Sin": "https://limbuscompany.wiki.gg/images/thumb/The_Priest_of_La_Manchaland_Gregor_III_Skill_3.gif/1920px-The_Priest_of_La_Manchaland_Gregor_III_Skill_3.gif?d92418"
+        },
+        "tier2_skills_text": "**Sacrifice for the Family:** 1 Dice, 7-18 DMG, 2 CD (\u002B5 nh\u1EDD Bloodied Hand II)\n**Suffocating Guilt:** 2 Dice, 10-20 DMG, 3 CD (\u002B5 nh\u1EDD Bloodied Hand II)\n**The Unforgivable Sin:** 4 Dice, 28-30 DMG, 5 CD (\u002B5 nh\u1EDD Bloodied Hand II)",
+        "tier3_skills_text": "**Sacrifice for the Family:** 1 Dice, 7-18 DMG, 2 CD (\u002B10 nh\u1EDD Bloodied Hand III)\n**Suffocating Guilt:** 2 Dice, 10-20 DMG, 3 CD (\u002B10 nh\u1EDD Bloodied Hand III)\n**The Unforgivable Sin:** 4 Dice, 28-30 DMG, 5 CD (\u002B10 nh\u1EDD Bloodied Hand III)\n\u2623\uFE0F *Skill th\u01B0\u1EDDng tr\u00FAng \u0111\u00EDch c\u00F2n g\u00E2y th\u00EAm R\u00E1ch Da (Rupture) \u002B Ch\u1EA3y M\u00E1u l\u00EAn m\u1EE5c ti\u00EAu.*",
+        "tier3_rupture_bleed_on_hit": true
+      }
+    }
+  },
+  "ryoshu blade": {
+    "identity_key": "ryoshu blade",
+    "name": "Great Trichiliocosm",
+    "type": "s\u1EED d\u1EE5ng",
+    "cost": 20,
+    "min": 45,
+    "max": 1960,
+    "dice": 3,
+    "desc": "V\u00F4 s\u1ED1 s\u1EE3i t\u01A1 kh\u00F4ng-th\u1EDDi-gian h\u1ED9i t\u1EE5 th\u00E0nh m\u1ED9t nh\u00E1t ch\u00E9m xuy\u00EAn th\u1EA5u v\u1EA1n ki\u1EBFp.",
+    "image_url": "https://cdn.discordapp.com/attachments/1517544848918450191/1539541847771193397/great_ultimate.gif?ex=6a86b193\u0026is=6a856013\u0026hm=75a702d7290f9978af4387e6a97246770bdded8342a205b379a23c46bfc65d7c\u0026",
+    "image_url_normal": null,
+    "corrosion_name": null,
+    "corrosion_max_hp": null,
+    "extra": {
+      "skill_images": {
+        "Tripleslash": "https://limbuscompany.wiki.gg/images/Blade_of_the_House_of_Spiders_Ry%C5%8Dsh%C5%AB_Skill_1.gif",
+        "Slay the Heavens - Tiansha": "https://cdn.discordapp.com/attachments/1517544848918450191/1541830847290806303/ryoshu_sakai.gif?ex=6a8f055f\u0026is=6a8db3df\u0026hm=5edeccd5c32049737d2572c6cfe4931cc26460987107be5dcf18f408c77bd9ac\u0026",
+        "Inevitable Termination": "https://limbuscompany.wiki.gg/images/Blade_of_the_House_of_Spiders_Ry%C5%8Dsh%C5%AB_Skill_2_-_2.gif",
+        "Tripleslash - Echoshear": "https://limbuscompany.wiki.gg/images/Blade_of_the_House_of_Spiders_Ry%C5%8Dsh%C5%AB_Skill_1.gif",
+        "Rend Space": "https://cdn.discordapp.com/attachments/1517544848918450191/1542075540012400680/v6JcS2HAiuxTCIRnj.gif?ex=6a8fe943\u0026is=6a8e97c3\u0026hm=6e53a3edf64bd8cce385692f2f4f72713c0aefbf1d57f78e34345dd90edbde53\u0026",
+        "Rend Space - Echoshear": "https://cdn.discordapp.com/attachments/1517544848918450191/1542075540012400680/v6JcS2HAiuxTCIRnj.gif?ex=6a8fe943\u0026is=6a8e97c3\u0026hm=6e53a3edf64bd8cce385692f2f4f72713c0aefbf1d57f78e34345dd90edbde53\u0026",
+        "Rend Space - String Connection": "https://cdn.discordapp.com/attachments/1536991600377602098/1539295187321487441/ryoshu-limbus-company_2.gif?ex=6a86749b\u0026is=6a85231b\u0026hm=cb6b2bf2f1b7055fb7aecf16f72c935a1ae0e305626ba7cb24e159993097674d\u0026"
+      },
+      "corrosion_skill": {
+        "name": "Great Trichiliocosm (\u0102n M\u00F2n)",
+        "dice": 3,
+        "dmg_min": 83,
+        "dmg_max": 2000,
+        "cooldown": 0,
+        "image_url": "https://cdn.discordapp.com/attachments/1517544848918450191/1539541651985539112/great_ultimate_2.gif?ex=6a86b165\u0026is=6a855fe5\u0026hm=ef570bd1ea61e1ab086979a595f05a220189e65a3249aaa7f7e17a25c89f6d6e\u0026",
+        "corrosion_poise_overflow": {
+          "threshold": 20,
+          "max_consume": 20,
+          "heal_percent_per_point": 0.01,
+          "dmg_percent_per_point": 0.01
+        }
+      },
+      "poise": {
+        "max_stack": 30,
+        "gain_per_action": 2,
+        "gain_per_coin_by_skill": {
+          "Tripleslash": [
+            1,
+            2,
+            2
+          ],
+          "Tripleslash - Echoshear": [
+            2,
+            2
+          ]
+        },
+        "crit_chance_per_stack": 0.05,
+        "crit_chance_cap": 0.8,
+        "crit_dmg_multiplier": 1.8,
+        "ego_dmg_bonus_per_stack": 10,
+        "decay_per_turn": 1,
+        "reverberation_threshold": 20,
+        "reverberation_bonus_per_point": 0.01,
+        "reverberation_bonus_cap": 0.1
+      },
+      "entanglement": {
+        "base_cap": 4,
+        "max_cap": 9,
+        "severance_cap": 4,
+        "dmg_percent_per_stack": 0.05
+      },
+      "entangled_life": {
+        "gain_per_use": 33,
+        "dmg_percent_per_5_stack": 0.01,
+        "dmg_bonus_cap": 0.3
+      }
+    }
+  },
+  "sancho": {
+    "identity_key": "sancho",
+    "name": "Huy\u1EBFt Nguy\u1EC7t",
+    "type": "Effloresce",
+    "cost": 20,
+    "min": 150,
+    "max": 210,
+    "dice": 1,
+    "desc": "Khao kh\u00E1t nguy\u00EAn th\u1EE7y tr\u1ED7i d\u1EADy, nhu\u1ED9m \u0111\u1ECF chi\u1EBFn tr\u01B0\u1EDDng b\u1EB1ng \u0111\u00F2n \u0111\u00E2m xuy\u00EAn th\u1EA5u sinh m\u1EA1ng.",
+    "image_url": "https://limbuscompany.wiki.gg/images/The_Manager_of_La_Manchaland_Don_Quixote_Full_Uptied.png?1e93cb",
+    "image_url_normal": null,
+    "corrosion_name": null,
+    "corrosion_max_hp": null,
+    "extra": {
+      "skill_images": {
+        "Let All Blossom Free": "https://limbuscompany.wiki.gg/images/The_Manager_of_La_Manchaland_Don_Quixote_Skill_2.gif",
+        "Laughters Will Subside": "https://limbuscompany.wiki.gg/images/The_Manager_of_La_Manchaland_Don_Quixote_Skill_1.gif",
+        "I Shall Impale": "https://limbuscompany.wiki.gg/images/Sancho_La_Aventura_Ha_Terminado.gif"
+      },
+      "hardblood": {
+        "max_stack": 30,
+        "tier2_threshold": 10,
+        "tier3_threshold": 20,
+        "gain_per_action": 5,
+        "decay_per_turn": 3,
+        "variants": {
+          "Let All Blossom Free": {
+            "name": "Variant Sancho Hardblood Arts 8 - Split Apart",
+            "dmg_bonus_tier2": 10,
+            "dmg_bonus_tier3": 20,
+            "image_url": "https://limbuscompany.wiki.gg/images/The_Manager_of_La_Manchaland_Don_Quixote_Skill_2_Enhanced.gif"
+          },
+          "Laughters Will Subside": {
+            "name": "Variant Sancho Hardblood Arts 15 - Buildup to Finale",
+            "dmg_bonus_tier2": 8,
+            "dmg_bonus_tier3": 16,
+            "image_url": "https://limbuscompany.wiki.gg/images/The_Manager_of_La_Manchaland_Don_Quixote_Skill_1_Enhanced.gif"
+          },
+          "I Shall Impale": {
+            "name": "Ascendant Sancho Hardblood Arts - La Sangre",
+            "dmg_bonus_tier2": 15,
+            "dmg_bonus_tier3": 30,
+            "image_url": "https://limbuscompany.wiki.gg/images/The_Manager_of_La_Manchaland_Don_Quixote_Skill_Clashable_Counter_Enchanced.gif"
+          }
+        }
+      }
+    }
+  },
+  "shi faust": {
+    "identity_key": "shi faust",
+    "name": "Shi Faust: \u0110o\u1EA1n Tr\u01B0\u1EDDng Ch\u00EDch",
+    "type": "s\u1EED d\u1EE5ng",
+    "cost": 20,
+    "min": 300,
+    "max": 600,
+    "dice": 1,
+    "desc": "L\u01B0\u1EE1i cung t\u1EA9m \u0111\u1ED9c rung l\u00EAn m\u1ED9t nh\u1ECBp cu\u1ED1i, xuy\u00EAn th\u1EA5u \u0111\u1ED1i ph\u01B0\u01A1ng b\u1EB1ng to\u00E0n b\u1ED9 Poise t\u00EDch l\u0169y.",
+    "image_url": "https://limbuscompany.wiki.gg/images/Shi_Assoc._East_Section_3_Faust_Full_Uptied.png?3cdcd6",
+    "image_url_normal": "https://cdn.discordapp.com/attachments/1517544848918450191/1527907979901276240/shi_faust_ego.gif?ex=6a5c5eb1\u0026is=6a5b0d31\u0026hm=fd37f11447cca7cec8120deada1212b39931248bb555064a0c03616391193166\u0026",
+    "corrosion_name": null,
+    "corrosion_max_hp": null,
+    "extra": {
+      "skill_images": {
+        "Cleave": "https://limbuscompany.wiki.gg/images/Shi_Assoc._East_Section_3_Faust_Skill_1.gif",
+        "Positioning Maneuver": "https://limbuscompany.wiki.gg/images/Shi_Assoc._East_Section_3_Faust_Skill_2.gif",
+        "Glimmering Bow": "https://limbuscompany.wiki.gg/images/Shi_Assoc._East_Section_3_Faust_Skill_3.gif",
+        "Bow\u0027s Glimmer [\u9583\u5F13]": "https://limbuscompany.wiki.gg/images/thumb/Shi_Assoc._East_Section_3_Faust_Skill_4.gif/800px-Shi_Assoc._East_Section_3_Faust_Skill_4.gif?6e34fe"
+      },
+      "poise": {
+        "max_stack": 10,
+        "requires_ranged_form": true,
+        "gain_per_action": 2,
+        "crit_chance_per_stack": 0.08,
+        "crit_chance_cap": 0.8,
+        "crit_dmg_multiplier": 1.8,
+        "ego_dmg_bonus_per_stack": 10,
+        "decay_per_turn": 1
+      },
+      "gacha_offrate_teaser_image": "https://limbuscompany.wiki.gg/images/thumb/ID_Shi_Assoc._East_Faust_Teaser.jpg/1280px-ID_Shi_Assoc._East_Faust_Teaser.jpg?ab8bb7"
+    }
+  },
+  "solemn lament": {
+    "identity_key": "solemn lament",
+    "name": "\u0110i\u1EC7u \u0110\u01B0a Tang",
+    "type": "s\u1EED d\u1EE5ng",
+    "cost": 30,
+    "min": 35,
+    "max": 85,
+    "dice": 6,
+    "desc": "\u0110i\u1EC7p kh\u00FAc ti\u1EBFc th\u01B0\u01A1ng vang l\u00EAn, x\u1EA3 c\u01A1n m\u01B0a \u0111\u1EA1n \u0111\u1EC3 ti\u1EC5n \u0111\u01B0a nh\u1EEFng linh h\u1ED3n t\u1ED9i l\u1ED7i.",
+    "image_url": "https://limbuscompany.wiki.gg/images/Lobotomy_E.G.O_Solemn_Lament_Yi_Sang_Full_Uptied.png?741d31",
+    "image_url_normal": null,
+    "corrosion_name": null,
+    "corrosion_max_hp": null,
+    "extra": {
+      "skill_images": {
+        "Solemn Lament for the Living": "https://limbuscompany.wiki.gg/images/thumb/Lobotomy_E.G.O_Solemn_Lament_Yi_Sang_Skill_2.gif/645px-Lobotomy_E.G.O_Solemn_Lament_Yi_Sang_Skill_2.gif?e9537c",
+        "Goodbye Now, A Sorrow In You": "https://limbuscompany.wiki.gg/images/thumb/Lobotomy_E.G.O_Solemn_Lament_Yi_Sang_Skill_3.gif/525px-Lobotomy_E.G.O_Solemn_Lament_Yi_Sang_Skill_3.gif?bb93a1"
+      }
+    }
+  },
+  "talisman": {
+    "identity_key": "talisman",
+    "name": "B\u00F9a Ch\u00FA C\u1EA5m K\u1EF5",
+    "type": "s\u1EED d\u1EE5ng",
+    "cost": 15,
+    "min": 35,
+    "max": 70,
+    "dice": 1,
+    "desc": "D\u00E1n l\u00E1 b\u00F9a nguy\u1EC1n r\u1EE7a l\u00EAn m\u1EE5c ti\u00EAu, k\u00EDch n\u1ED5 s\u00E1t th\u01B0\u01A1ng t\u1EEB nh\u1EEFng o\u00E1n h\u1EADn b\u1ECB phong \u1EA5n.",
+    "image_url": "https://limbuscompany.wiki.gg/images/Lobotomy_E.G.O_Red_Sheet_Sinclair_Full_Uptied.png?31f3cd",
+    "image_url_normal": null,
+    "corrosion_name": null,
+    "corrosion_max_hp": null,
+    "extra": {
+      "skill_images": {
+        "Magnify Wound": "https://limbuscompany.wiki.gg/images/thumb/Lobotomy_E.G.O_Red_Sheet_Sinclair_Skill_1.gif/795px-Lobotomy_E.G.O_Red_Sheet_Sinclair_Skill_1.gif?be152b",
+        "Rupturing Talisman": "https://limbuscompany.wiki.gg/images/thumb/Lobotomy_E.G.O_Red_Sheet_Sinclair_Skill_3.gif/855px-Lobotomy_E.G.O_Red_Sheet_Sinclair_Skill_3.gif?530275"
+      }
+    }
+  },
+  "the black silence": {
+    "identity_key": "the black silence",
+    "name": "The Black Silence: Distortion",
+    "type": "Distort",
+    "cost": 25,
+    "min": 280,
+    "max": 3800,
+    "dice": 1,
+    "desc": "\u00DD th\u1EE9c b\u1ECB nghi\u1EC1n n\u00E1t b\u1EDFi ti\u1EBFng v\u1ECDng B\u00F3ng T\u1ED1i C\u00E2m L\u1EB7ng, nh\u01B0\u1EDDng ch\u1ED7 cho m\u1ED9t s\u1EF1 t\u1ED3n t\u1EA1i kh\u00F4ng c\u00F2n l\u00E0 con ng\u01B0\u1EDDi.",
+    "image_url": "https://static.wikia.nocookie.net/library-of-ruina/images/c/cf/BossBlackSilenceP5EnemySprite.png/revision/latest?cb=20210415123249",
+    "image_url_normal": "https://media.discordapp.net/attachments/1360112307962904720/1424616727492427858/roland_attack.png?ex=6a55bd37\u0026is=6a546bb7\u0026hm=12fbf8bcf418d41e6dacb7cef935e94ae4cf4deddd540c367c6378d90b79f7f6\u0026=\u0026format=webp\u0026quality=lossless\u0026width=1280\u0026height=640",
+    "corrosion_name": "The Black Silence: Distortion",
+    "corrosion_max_hp": 6666,
+    "extra": {
+      "skill_images": {
+        "Crystal Atelier": "https://static.wikia.nocookie.net/library-of-ruina/images/5/54/CardCrystalAtelierArt.png/revision/latest?cb=20210510043841",
+        "Ranga Workshop": "https://static.wikia.nocookie.net/library-of-ruina/images/d/db/CardRangaWorkshopArt.png/revision/latest?cb=20210510044336",
+        "Allas Workshop": [
+          "https://static.wikia.nocookie.net/library-of-ruina/images/c/cc/VigilantStand_Roland%27sComboPages.png/revision/latest?cb=20210510152414",
+          "https://static.wikia.nocookie.net/library-of-ruina/images/2/23/Angelica_AllasWorkshop-AtelierLogic.png/revision/latest?cb=20210510134852",
+          "https://static.wikia.nocookie.net/library-of-ruina/images/4/45/AllasWorkshop.png/revision/latest?cb=20250411011234"
+        ],
+        "Atelier Logic": [
+          "https://static.wikia.nocookie.net/library-of-ruina/images/c/cc/VigilantStand_Roland%27sComboPages.png/revision/latest?cb=20210510152414",
+          "https://static.wikia.nocookie.net/library-of-ruina/images/2/23/Angelica_AllasWorkshop-AtelierLogic.png/revision/latest?cb=20210510134852",
+          "https://static.wikia.nocookie.net/library-of-ruina/images/0/08/CardAtelierLogicArt.png/revision/latest?cb=20210510044050"
+        ],
+        "Wheels Industry": [
+          "https://static.wikia.nocookie.net/library-of-ruina/images/a/a0/Angelica_WheelsIndustry.png/revision/latest?cb=20210510152328",
+          "https://static.wikia.nocookie.net/library-of-ruina/images/6/6d/CardWheelsIndustryArt.png/revision/latest?cb=20210510044406"
+        ],
+        "Durandal": "https://static.wikia.nocookie.net/library-of-ruina/images/a/af/CardDurandalArt.png/revision/latest?cb=20210510043252",
+        "Old Boys Workshop": "https://static.wikia.nocookie.net/library-of-ruina/images/0/01/CardOldBoysWorkshopArt.png/revision/latest?cb=20210510044314",
+        "Mook Workshop": "https://static.wikia.nocookie.net/library-of-ruina/images/0/04/CardMookWorkshopArt.png/revision/latest?cb=20210510044229",
+        "Furioso": [
+          "https://static.wikia.nocookie.net/library-of-ruina/images/3/34/Furioso_Fury_Scream.png/revision/latest?cb=20210510144140",
+          "https://static.wikia.nocookie.net/library-of-ruina/images/d/db/CardFuriosoArt.png/revision/latest?cb=20210510044204",
+          "https://media1.tenor.com/m/PdTmNreJ-W0AAAAd/roland-furioso.gif",
+          "https://media1.tenor.com/m/kzfw6WBDZRsAAAAd/roland-furioso-roland.gif",
+          "https://static2.klipy.com/ii/4e7bea9f7a3371424e6c16ebc93252fe/b7/6c/ReUwSqjffwi11.gif"
+        ]
+      },
+      "corrosion_sprites": {
+        "idle_anim": "https://static.wikia.nocookie.net/library-of-ruina/images/0/0b/BossBlackSilenceP4EnemySprite.png/revision/latest?cb=20210415123240",
+        "idle_sprite": "https://static.wikia.nocookie.net/library-of-ruina/images/0/0b/BossBlackSilenceP4EnemySprite.png/revision/latest?cb=20210415123240",
+        "attack": "https://static.wikia.nocookie.net/library-of-ruina/images/0/0b/BossBlackSilenceP4EnemySprite.png/revision/latest?cb=20210415123240",
+        "evade": "https://static.wikia.nocookie.net/library-of-ruina/images/0/0b/BossBlackSilenceP4EnemySprite.png/revision/latest?cb=20210415123240",
+        "block": "https://static.wikia.nocookie.net/library-of-ruina/images/0/0b/BossBlackSilenceP4EnemySprite.png/revision/latest?cb=20210415123240"
+      },
+      "corrosion_skill_text": "**Combo: Zelkova Workshop:** 3 Dice, 60-2600 DMG, 2 CD\n**Combo: Allas Workshop:** 2 Dice, 80-2600 DMG, 2 CD\n**Combo: Atelier Logic:** 1 Dice, 70-2100 DMG, 2 CD\n**Frenzy:** 3 Dice, 130-1600 DMG, 2 CD\n**Fury:** 3 Dice, 40-1700 DMG, 2 CD\n**Waltz In Black:** 3 Dice, 180-2100 DMG, 2 CD\n**Dark Bond:** 3 Dice, 120-1500 DMG, 2 CD\n**Ashen Bond:** 2 Dice, 120-1700 DMG, 2 CD\n**Unstable Bond:** 3 Dice, 90-1500 DMG, 2 CD\n**Vigilant Stand:** 4 Dice, 90-1500 DMG, 2 CD\n**Rage:** 4 Dice, 180-900 DMG, 2 CD\n**Sorrow:** 3 Dice, 150-1360 DMG, 2 CD\n**Void:** 3 Dice, 150-1300 DMG, 2 CD\n**Scream:** 2 Dice, 240-1800 DMG, 2 CD\n**Conflict:** 4 Dice, 100-950 DMG, 2 CD\n**Agony:** 2 Dice, 40-1500 DMG, 2 CD",
+      "corrosion_skills": [
+        {
+          "name": "Combo: Zelkova Workshop",
+          "dice": 3,
+          "dmg_min": 60,
+          "dmg_max": 2600,
+          "cooldown": 2
+        },
+        {
+          "name": "Combo: Allas Workshop",
+          "dice": 2,
+          "dmg_min": 80,
+          "dmg_max": 2600,
+          "cooldown": 2
+        },
+        {
+          "name": "Combo: Atelier Logic",
+          "dice": 1,
+          "dmg_min": 70,
+          "dmg_max": 2100,
+          "cooldown": 2
+        },
+        {
+          "name": "Frenzy",
+          "dice": 3,
+          "dmg_min": 130,
+          "dmg_max": 1600,
+          "cooldown": 2
+        },
+        {
+          "name": "Fury",
+          "dice": 3,
+          "dmg_min": 40,
+          "dmg_max": 1700,
+          "cooldown": 2
+        },
+        {
+          "name": "Waltz In Black",
+          "dice": 3,
+          "dmg_min": 180,
+          "dmg_max": 2100,
+          "cooldown": 2
+        },
+        {
+          "name": "Dark Bond",
+          "dice": 3,
+          "dmg_min": 120,
+          "dmg_max": 1600,
+          "cooldown": 2
+        },
+        {
+          "name": "Ashen Bond",
+          "dice": 2,
+          "dmg_min": 120,
+          "dmg_max": 1700,
+          "cooldown": 2
+        },
+        {
+          "name": "Unstable Bond",
+          "dice": 3,
+          "dmg_min": 90,
+          "dmg_max": 1500,
+          "cooldown": 2
+        },
+        {
+          "name": "Rage",
+          "dice": 4,
+          "dmg_min": 180,
+          "dmg_max": 900,
+          "cooldown": 2
+        },
+        {
+          "name": "Sorrow",
+          "dice": 3,
+          "dmg_min": 150,
+          "dmg_max": 1360,
+          "cooldown": 2
+        },
+        {
+          "name": "Void",
+          "dice": 3,
+          "dmg_min": 150,
+          "dmg_max": 1300,
+          "cooldown": 2
+        },
+        {
+          "name": "Scream",
+          "dice": 2,
+          "dmg_min": 240,
+          "dmg_max": 1800,
+          "cooldown": 2
+        },
+        {
+          "name": "Conflict",
+          "dice": 4,
+          "dmg_min": 100,
+          "dmg_max": 950,
+          "cooldown": 2
+        },
+        {
+          "name": "Agony",
+          "dice": 2,
+          "dmg_min": 40,
+          "dmg_max": 1500,
+          "cooldown": 2
+        }
+      ],
+      "corrosion_skill_images": {
+        "Combo: Zelkova Workshop": "https://static.wikia.nocookie.net/library-of-ruina/images/c/cc/VigilantStand_Roland%27sComboPages.png/revision/latest?cb=20210510152414",
+        "Combo: Allas Workshop": "https://static.wikia.nocookie.net/library-of-ruina/images/c/cc/VigilantStand_Roland%27sComboPages.png/revision/latest?cb=20210510152414",
+        "Combo: Atelier Logic": "https://static.wikia.nocookie.net/library-of-ruina/images/c/cc/VigilantStand_Roland%27sComboPages.png/revision/latest?cb=20210510152414",
+        "Frenzy": "https://static.wikia.nocookie.net/library-of-ruina/images/8/8a/Frenzy_Rage_Sorrow_Void.png/revision/latest?cb=20210510144120",
+        "Fury": "https://static.wikia.nocookie.net/library-of-ruina/images/8/8a/Frenzy_Rage_Sorrow_Void.png/revision/latest?cb=20210510144120",
+        "Waltz In Black": "https://static.wikia.nocookie.net/library-of-ruina/images/a/ac/WaltzInBlack-White.png/revision/latest?cb=20210510152532",
+        "Dark Bond": "https://static.wikia.nocookie.net/library-of-ruina/images/2/22/DarkBond.png/revision/latest?cb=20210510134958",
+        "Ashen Bond": "https://static.wikia.nocookie.net/library-of-ruina/images/1/10/AshenBond.png/revision/latest?cb=20210510134911",
+        "Unstable Bond": "https://static.wikia.nocookie.net/library-of-ruina/images/3/33/UnstableBond.png/revision/latest?cb=20210510152548",
+        "Vigilant Stand": "https://static.wikia.nocookie.net/library-of-ruina/images/c/cc/VigilantStand_Roland%27sComboPages.png/revision/latest?cb=20210510152414",
+        "Rage": "https://static.wikia.nocookie.net/library-of-ruina/images/8/8a/Frenzy_Rage_Sorrow_Void.png/revision/latest?cb=20210510144120",
+        "Sorrow": "https://static.wikia.nocookie.net/library-of-ruina/images/8/8a/Frenzy_Rage_Sorrow_Void.png/revision/latest?cb=20210510144120",
+        "Void": "https://static.wikia.nocookie.net/library-of-ruina/images/8/8a/Frenzy_Rage_Sorrow_Void.png/revision/latest?cb=20210510144120",
+        "Scream": "https://static.wikia.nocookie.net/library-of-ruina/images/3/34/Furioso_Fury_Scream.png/revision/latest?cb=20210510144140",
+        "Conflict": "https://static.wikia.nocookie.net/library-of-ruina/images/b/be/Agony.png/revision/latest?cb=20210510134612",
+        "Agony": "https://static.wikia.nocookie.net/library-of-ruina/images/b/be/Agony.png/revision/latest?cb=20210510134612"
+      },
+      "combo_pairs": {
+        "Combo: Zelkova Workshop": {
+          "partner_skill": "Zelkova Workshop",
+          "effect": "stagger_resist",
+          "effect_desc": "H\u1ED3i Kh\u00E1ng Cho\u00E1ng (Stagger Resist) cho c\u1EA3 team"
+        },
+        "Combo: Allas Workshop": {
+          "partner_skill": "Allas Workshop",
+          "effect": "feeble",
+          "effect_desc": "Suy Nh\u01B0\u1EE3c (Feeble)"
+        },
+        "Combo: Atelier Logic": {
+          "partner_skill": "Atelier Logic",
+          "effect": "bind_paralysis",
+          "effect_desc": "Tr\u00F3i Bu\u1ED9c (Bind) \u002B T\u00EA Li\u1EC7t (Paralysis)"
+        }
+      }
+    }
+  },
+  "the index nursefather - rien": {
+    "identity_key": "the index nursefather - rien",
+    "name": "Ngh\u1ECB \u0110\u1ECBnh C\u1EE7a The Index",
+    "type": "s\u1EED d\u1EE5ng",
+    "cost": 25,
+    "min": 60,
+    "max": 130,
+    "dice": 1,
+    "desc": "Th\u1EF1c thi b\u1EA3n \u00E1n t\u1EED h\u00ECnh tuy\u1EC7t \u0111\u1ED1i theo \u00FD ch\u00ED v\u00E0 s\u1EF1 d\u1EABn d\u1EAFt c\u1EE7a The Index.",
+    "image_url": "https://static2.klipy.com/ii/4493325008d34b7bf8cd6813cd5c1619/9b/64/n5heaGpdRHENFstlJeS.gif",
+    "image_url_normal": null,
+    "corrosion_name": null,
+    "corrosion_max_hp": null,
+    "extra": {
+      "skill_images": {
+        "Stab the Silence\u0027s Heart": "https://preview.redd.it/while-i-am-comparing-nursefather-yi-sang-to-rien-i-found-v0-7eyfkldwd95h1.png?width=551\u0026format=png\u0026auto=webp\u0026s=63f792f4ef4066dc4164a6e0d6b2ab2d61596fab",
+        "Destroy the Sound": "https://preview.redd.it/while-i-am-comparing-nursefather-yi-sang-to-rien-i-found-v0-0l2fh9krc95h1.png?width=685\u0026format=png\u0026auto=webp\u0026s=56b6e3192be82ae961041bcfbcdb48c95854bac1",
+        "Furioso-Replica": "https://static2.klipy.com/ii/4493325008d34b7bf8cd6813cd5c1619/38/fb/80kfOPuULQ8BJFIcDlJh.gif",
+        "Destroy the Sound, Crush Flat the Thought": "https://preview.redd.it/while-i-am-comparing-nursefather-yi-sang-to-rien-i-found-v0-0l2fh9krc95h1.png?width=685\u0026format=png\u0026auto=webp\u0026s=56b6e3192be82ae961041bcfbcdb48c95854bac1",
+        "Stab the Heart of Silence, Penetrate the Memory": "https://preview.redd.it/while-i-am-comparing-nursefather-yi-sang-to-rien-i-found-v0-7eyfkldwd95h1.png?width=551\u0026format=png\u0026auto=webp\u0026s=63f792f4ef4066dc4164a6e0d6b2ab2d61596fab",
+        "With Tempered Secret, Cut the Form": "https://preview.redd.it/while-i-am-comparing-nursefather-yi-sang-to-rien-i-found-v0-7fl28tu1e95h1.png?width=492\u0026format=png\u0026auto=webp\u0026s=1adce21d9e06c46f922d1b5e10875ab79f787078",
+        "Furioso [Crescendo]": "https://static2.klipy.com/ii/4493325008d34b7bf8cd6813cd5c1619/38/fb/80kfOPuULQ8BJFIcDlJh.gif",
+        "Furioso [Lacrimosa-Crescendo]": "https://static2.klipy.com/ii/4493325008d34b7bf8cd6813cd5c1619/38/fb/80kfOPuULQ8BJFIcDlJh.gif"
+      }
+    }
+  },
+  "the thumb nursefather - rodion": {
+    "identity_key": "the thumb nursefather - rodion",
+    "name": "the thumb nursefather - rodion",
+    "type": "s\u1EED d\u1EE5ng",
+    "cost": 0,
+    "min": 0,
+    "max": 0,
+    "dice": 1,
+    "desc": "",
+    "image_url": null,
+    "image_url_normal": null,
+    "corrosion_name": null,
+    "corrosion_max_hp": null,
+    "extra": {
+      "ego_disabled": true,
+      "skill_images": {
+        "Colpi di Taglio": "https://cdn.discordapp.com/attachments/1517544848918450191/1558425551373340752/The_House_of_Spiders_The_Thumb_Nursefather_Rodion_Skill_1-1.gif?ex=6acb6465\u0026is=6aca12e5\u0026hm=1669d7f5b18ed63e03c984ce4cc244670ef50c06a29abf45c14248e6f0c04ee6\u0026",
+        "Sezionatura di Coniglio": "https://cdn.discordapp.com/attachments/1517544848918450191/1558429471655329802/The_House_of_Spiders_The_Thumb_Nursefather_Rodion_Skill_1-2.gif?ex=6acb680c\u0026is=6aca168c\u0026hm=75eafd9c0d3b0033ab2cd3ac61a3de80f8f0f4e2dfe0baf4ac369c3c984afaa5\u0026",
+        "I\u0027ll Gladly Blast a Hole Through Ya": "https://cdn.discordapp.com/attachments/1517544848918450191/1558488275465797742/The_House_of_Spiders_The_Thumb_Nursefather_Rodion_Skill_2-1.gif?ex=6acb9ed0\u0026is=6aca4d50\u0026hm=72c63fb0c72cb8c7292dc22b7ed6f64462b2b11bec9e825acd8a1ea2ff78a99b\u0026",
+        "Sezionatura di Cervo": "https://cdn.discordapp.com/attachments/1517544848918450191/1558494625474547834/The_House_of_Spiders_The_Thumb_Nursefather_Rodion_Skill_2-2.gif?ex=6acba4ba\u0026is=6aca533a\u0026hm=d4a51533a5ce4b3d5a29a61fd1c2e2dcd9358e4d5b56d548455b50e99b59abc6\u0026",
+        "Sezionatura di Elefante": "https://cdn.discordapp.com/attachments/1517544848918450191/1558499208988860547/The_House_of_Spiders_The_Thumb_Nursefather_Rodion_Skill_3-1.gif?ex=6acba8fe\u0026is=6aca577e\u0026hm=9227b9dc3f99a3d01c331c10d522b2851751703f050232ca19f5eec629d2eb66\u0026",
+        "Disposal": "https://cdn.discordapp.com/attachments/1517544848918450191/1558501819234386031/The_House_of_Spiders_The_Thumb_Nursefather_Rodion_Skill_3-2a.gif?ex=6acbab6d\u0026is=6aca59ed\u0026hm=da85e53970f2a59dc0886a3ec36142b4985b55cdafa4fdcfaf1d39960152e265\u0026"
+      },
+      "poise": {
+        "max_stack": 30,
+        "gain_per_action": 2,
+        "gain_per_coin_by_skill": {
+          "Sezionatura di Cervo": [
+            5,
+            0,
+            0
+          ]
+        },
+        "crit_chance_per_stack": 0.05,
+        "crit_chance_cap": 0.8,
+        "crit_dmg_multiplier": 1.8,
+        "ego_dmg_bonus_per_stack": 0,
+        "decay_per_turn": 1
+      }
+    }
+  }
+}

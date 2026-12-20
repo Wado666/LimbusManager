@@ -1,0 +1,524 @@
+{
+  "quan_an_lien_chung": {
+    "display_name": "\uD83C\uDF57 Qu\u00E1n \u0102n Li\u00EAn Ch\u1EE7ng",
+    "items": {
+      "udon_lon_rung": {
+        "name": "\uD83C\uDF5C Udon L\u1EE3n R\u1EEBng (100k)",
+        "type": "food",
+        "hunger": 30,
+        "thirst": 0,
+        "alcohol": false,
+        "category": "\uD83C\uDF5C M\u00F3n Ch\u00EDnh"
+      },
+      "hamburger_nhan_dwarf": {
+        "name": "\uD83C\uDF54 Hamburger Nh\u00E2n Dwarf (80k)",
+        "type": "food",
+        "hunger": 26,
+        "thirst": 0,
+        "alcohol": false,
+        "category": "\uD83C\uDF5C M\u00F3n Ch\u00EDnh"
+      },
+      "com_chien_trung_harpy": {
+        "name": "\uD83C\uDF73 C\u01A1m Chi\u00EAn Tr\u1EE9ng Harpy (70k)",
+        "type": "food",
+        "hunger": 24,
+        "thirst": 0,
+        "alcohol": false,
+        "category": "\uD83C\uDF5C M\u00F3n Ch\u00EDnh"
+      },
+      "duoi_dragonborn": {
+        "name": "\uD83C\uDF56 \u0110u\u00F4i Dragonborn (500k)",
+        "type": "food",
+        "hunger": 65,
+        "thirst": 0,
+        "alcohol": false,
+        "category": "\uD83C\uDF56 BBQ"
+      },
+      "chan_lizardfolk": {
+        "name": "\uD83C\uDF56 Ch\u00E2n Lizardfolk (350k)",
+        "type": "food",
+        "hunger": 50,
+        "thirst": 0,
+        "alcohol": false,
+        "category": "\uD83C\uDF56 BBQ"
+      },
+      "than_siren": {
+        "name": "\uD83C\uDF56 Th\u00E2n Siren (300k)",
+        "type": "food",
+        "hunger": 46,
+        "thirst": 0,
+        "alcohol": false,
+        "category": "\uD83C\uDF56 BBQ"
+      },
+      "suon_gnome": {
+        "name": "\uD83C\uDF56 S\u01B0\u1EDDn Gnome (250k)",
+        "type": "food",
+        "hunger": 40,
+        "thirst": 0,
+        "alcohol": false,
+        "category": "\uD83C\uDF56 BBQ"
+      },
+      "orc_thai_soi": {
+        "name": "\uD83C\uDF72 Orc Th\u00E1i S\u1EE3i (90k)",
+        "type": "food",
+        "hunger": 26,
+        "thirst": 0,
+        "alcohol": false,
+        "category": "\uD83C\uDF72 S\u00FAp"
+      },
+      "rau_cu_human_vien": {
+        "name": "\uD83C\uDF72 Rau C\u1EE7 Human Vi\u00EAn (70k)",
+        "type": "food",
+        "hunger": 22,
+        "thirst": 0,
+        "alcohol": false,
+        "category": "\uD83C\uDF72 S\u00FAp"
+      },
+      "beastfolk_bam_nho": {
+        "name": "\uD83C\uDF72 Beastfolk B\u0103m Nh\u1ECF (80k)",
+        "type": "food",
+        "hunger": 24,
+        "thirst": 0,
+        "alcohol": false,
+        "category": "\uD83C\uDF72 S\u00FAp"
+      },
+      "bi_do": {
+        "name": "\uD83C\uDF83 B\u00ED \u0110\u1ECF (35k)",
+        "type": "food",
+        "hunger": 14,
+        "thirst": 0,
+        "alcohol": false,
+        "category": "\uD83C\uDF72 S\u00FAp"
+      },
+      "uc_tengu": {
+        "name": "\uD83E\uDD57 \u1EE8c Tengu (60k)",
+        "type": "food",
+        "hunger": 18,
+        "thirst": 0,
+        "alcohol": false,
+        "category": "\uD83E\uDD57 Salad"
+      },
+      "rau_nhiet_doi": {
+        "name": "\uD83E\uDD57 Rau Nhi\u1EC7t \u0110\u1EDBi (55k)",
+        "type": "food",
+        "hunger": 16,
+        "thirst": 0,
+        "alcohol": false,
+        "category": "\uD83E\uDD57 Salad"
+      },
+      "merfolk": {
+        "name": "\uD83E\uDD57 Merfolk (60k)",
+        "type": "food",
+        "hunger": 18,
+        "thirst": 0,
+        "alcohol": false,
+        "category": "\uD83E\uDD57 Salad"
+      },
+      "nuoc_phao_hoa": {
+        "name": "\uD83E\uDD64 N\u01B0\u1EDBc Ph\u00E1o Hoa (50k)",
+        "type": "drink",
+        "hunger": 0,
+        "thirst": 20,
+        "alcohol": false,
+        "category": "\uD83E\uDD64 \u0110\u1ED3 U\u1ED1ng"
+      },
+      "nuoc_lua_mach_len_men": {
+        "name": "\uD83C\uDF7A N\u01B0\u1EDBc L\u00FAa M\u1EA1ch L\u00EAn Men (30k)",
+        "type": "drink",
+        "hunger": 0,
+        "thirst": 16,
+        "alcohol": true,
+        "category": "\uD83E\uDD64 \u0110\u1ED3 U\u1ED1ng"
+      },
+      "nuoc_gao_tuoi": {
+        "name": "\uD83E\uDD64 N\u01B0\u1EDBc G\u1EA1o T\u01B0\u01A1i (25k)",
+        "type": "drink",
+        "hunger": 0,
+        "thirst": 12,
+        "alcohol": false,
+        "category": "\uD83E\uDD64 \u0110\u1ED3 U\u1ED1ng"
+      },
+      "nuoc_hoi_carbon": {
+        "name": "\uD83E\uDD64 N\u01B0\u1EDBc H\u01A1i Carbon (15k)",
+        "type": "drink",
+        "hunger": 0,
+        "thirst": 8,
+        "alcohol": false,
+        "category": "\uD83E\uDD64 \u0110\u1ED3 U\u1ED1ng"
+      }
+    }
+  },
+  "quan_ruou_ven_duong": {
+    "display_name": "\uD83C\uDF77 Qu\u00E1n R\u01B0\u1EE3u Ven \u0110\u01B0\u1EDDng",
+    "items": {
+      "nuoc_pha_che_bartender": {
+        "name": "\uD83C\uDF79 N\u01B0\u1EDBc Pha Ch\u1EBF C\u1EE7a Bartender (500k)",
+        "type": "drink",
+        "hunger": 0,
+        "thirst": 45,
+        "alcohol": false,
+        "category": "\uD83E\uDD42 B\u00E0n Tay B\u1EA1c"
+      },
+      "ruou_bi_truyen": {
+        "name": "\uD83C\uDF76 R\u01B0\u1EE3u B\u00ED Truy\u1EC1n C\u1EE7a Qu\u00E1n (999k)",
+        "type": "drink",
+        "hunger": 0,
+        "thirst": 55,
+        "alcohol": true,
+        "category": "\uD83E\uDD42 B\u00E0n Tay B\u1EA1c"
+      },
+      "nuoc_khoang_tinh_khiet": {
+        "name": "\uD83D\uDCA7 N\u01B0\u1EDBc Kho\u00E1ng Tinh Khi\u1EBFt (10k)",
+        "type": "drink",
+        "hunger": 0,
+        "thirst": 8,
+        "alcohol": false,
+        "category": "\uD83E\uDD42 B\u00E0n Tay B\u1EA1c"
+      },
+      "nuoc_co_ga": {
+        "name": "\uD83E\uDD64 C\u00F3 Ga (25k)",
+        "type": "drink",
+        "hunger": 0,
+        "thirst": 12,
+        "alcohol": false,
+        "category": "\uD83E\uDD42 B\u00E0n Tay B\u1EA1c"
+      },
+      "tra_xanh_da_lanh": {
+        "name": "\uD83C\uDF75 Tr\u00E0 Xanh \u0110\u00E1 L\u1EA1nh (20k)",
+        "type": "drink",
+        "hunger": 0,
+        "thirst": 10,
+        "alcohol": false,
+        "category": "\uD83E\uDD42 B\u00E0n Tay B\u1EA1c"
+      },
+      "tra_thao_moc_giai_ruou": {
+        "name": "\uD83C\uDF3F Tr\u00E0 Th\u1EA3o M\u1ED9c Gi\u1EA3i R\u01B0\u1EE3u (50k)",
+        "type": "drink",
+        "hunger": 0,
+        "thirst": 20,
+        "alcohol": false,
+        "category": "\uD83E\uDD42 B\u00E0n Tay B\u1EA1c"
+      },
+      "nuoc_ep_trai_cay": {
+        "name": "\uD83C\uDF4A N\u01B0\u1EDBc \u00C9p Tr\u00E1i C\u00E2y T\u01B0\u01A1i (40k)",
+        "type": "drink",
+        "hunger": 0,
+        "thirst": 18,
+        "alcohol": false,
+        "category": "\uD83E\uDD42 B\u00E0n Tay B\u1EA1c"
+      },
+      "nuoc_dua_tuoi": {
+        "name": "\uD83E\uDD65 N\u01B0\u1EDBc D\u1EEBa T\u01B0\u01A1i (45k)",
+        "type": "drink",
+        "hunger": 0,
+        "thirst": 20,
+        "alcohol": false,
+        "category": "\uD83E\uDD42 B\u00E0n Tay B\u1EA1c"
+      },
+      "nuoc_tang_luc": {
+        "name": "\u26A1 N\u01B0\u1EDBc T\u0103ng L\u1EF1c (30k)",
+        "type": "drink",
+        "hunger": 0,
+        "thirst": 14,
+        "alcohol": false,
+        "category": "\uD83E\uDD42 B\u00E0n Tay B\u1EA1c"
+      },
+      "soda_chanh_duong": {
+        "name": "\uD83C\uDF4B Soda Chanh \u0110\u01B0\u1EDDng (35k)",
+        "type": "drink",
+        "hunger": 0,
+        "thirst": 15,
+        "alcohol": false,
+        "category": "\uD83E\uDD42 B\u00E0n Tay B\u1EA1c"
+      },
+      "mocktail_binh_minh": {
+        "name": "\uD83C\uDF05 Mocktail \u0022B\u00ECnh Minh\u0022 - Kh\u00F4ng c\u1ED3n (60k)",
+        "type": "drink",
+        "hunger": 0,
+        "thirst": 24,
+        "alcohol": false,
+        "category": "\uD83E\uDD42 B\u00E0n Tay B\u1EA1c"
+      },
+      "sinh_to_nang_luong_sach": {
+        "name": "\uD83E\uDD64 Sinh T\u1ED1 \u0022N\u0103ng L\u01B0\u1EE3ng S\u1EA1ch\u0022 (75k)",
+        "type": "drink",
+        "hunger": 0,
+        "thirst": 28,
+        "alcohol": false,
+        "category": "\uD83E\uDD42 B\u00E0n Tay B\u1EA1c"
+      },
+      "ca_phe_den_tinh_tao": {
+        "name": "\u2615 C\u00E0 Ph\u00EA \u0110en \u0022T\u1EC9nh T\u00E1o\u0022 (30k)",
+        "type": "drink",
+        "hunger": 0,
+        "thirst": 12,
+        "alcohol": false,
+        "category": "\uD83E\uDD42 B\u00E0n Tay B\u1EA1c"
+      },
+      "ca_phe_sua_dam_da": {
+        "name": "\u2615 C\u00E0 Ph\u00EA S\u1EEFa \u0022\u0110\u1EADm \u0110\u00E0\u0022 (40k)",
+        "type": "drink",
+        "hunger": 0,
+        "thirst": 16,
+        "alcohol": false,
+        "category": "\uD83E\uDD42 B\u00E0n Tay B\u1EA1c"
+      },
+      "martini_co_dien": {
+        "name": "\uD83C\uDF78 Martini \u0022C\u1ED5 \u0110i\u1EC3n\u0022 (150k)",
+        "type": "drink",
+        "hunger": 0,
+        "thirst": 30,
+        "alcohol": true,
+        "category": "\uD83C\uDF78 Pha Ch\u1EBF"
+      },
+      "mojito_bac_ha_dem": {
+        "name": "\uD83C\uDF78 Mojito \u0022B\u1EA1c H\u00E0 \u0110\u00EAm\u0022 (120k)",
+        "type": "drink",
+        "hunger": 0,
+        "thirst": 26,
+        "alcohol": true,
+        "category": "\uD83C\uDF78 Pha Ch\u1EBF"
+      },
+      "long_island_toi_pham": {
+        "name": "\uD83C\uDF78 Long Island \u0022T\u1ED9i Ph\u1EA1m\u0022 (200k)",
+        "type": "drink",
+        "hunger": 0,
+        "thirst": 34,
+        "alcohol": true,
+        "category": "\uD83C\uDF78 Pha Ch\u1EBF"
+      },
+      "cosmopolitan_sanh_dieu": {
+        "name": "\uD83C\uDF78 Cosmopolitan \u0022S\u00E0nh \u0110i\u1EC7u\u0022 (180k)",
+        "type": "drink",
+        "hunger": 0,
+        "thirst": 32,
+        "alcohol": true,
+        "category": "\uD83C\uDF78 Pha Ch\u1EBF"
+      },
+      "margarita_muoi_bien": {
+        "name": "\uD83C\uDF78 Margarita \u0022Mu\u1ED1i Bi\u1EC3n\u0022 (160k)",
+        "type": "drink",
+        "hunger": 0,
+        "thirst": 30,
+        "alcohol": true,
+        "category": "\uD83C\uDF78 Pha Ch\u1EBF"
+      },
+      "old_fashioned_bui_bam": {
+        "name": "\uD83E\uDD43 Old Fashioned \u0022B\u1EE5i B\u1EB7m\u0022 (220k)",
+        "type": "drink",
+        "hunger": 0,
+        "thirst": 36,
+        "alcohol": true,
+        "category": "\uD83C\uDF78 Pha Ch\u1EBF"
+      },
+      "bloody_mary_bao_thu": {
+        "name": "\uD83C\uDF79 Bloody Mary \u0022B\u00E1o Th\u00F9\u0022 (250k)",
+        "type": "drink",
+        "hunger": 0,
+        "thirst": 38,
+        "alcohol": true,
+        "category": "\uD83C\uDF78 Pha Ch\u1EBF"
+      },
+      "negroni_pho_vang": {
+        "name": "\uD83C\uDF78 Negroni \u0022Ph\u1ED1 V\u1EAFng\u0022 (240k)",
+        "type": "drink",
+        "hunger": 0,
+        "thirst": 37,
+        "alcohol": true,
+        "category": "\uD83C\uDF78 Pha Ch\u1EBF"
+      },
+      "tra_da_via_he": {
+        "name": "\uD83E\uDDCA Tr\u00E0 \u0110\u00E1 \u0022V\u1EC9a H\u00E8\u0022 (20k)",
+        "type": "drink",
+        "hunger": 0,
+        "thirst": 10,
+        "alcohol": false,
+        "category": "\uD83C\uDF7A B\u00ECnh D\u00E2n"
+      },
+      "bia_hoi_pho_cu": {
+        "name": "\uD83C\uDF7A Bia H\u01A1i Ph\u1ED1 C\u0169 (30k)",
+        "type": "drink",
+        "hunger": 0,
+        "thirst": 16,
+        "alcohol": true,
+        "category": "\uD83C\uDF7A B\u00ECnh D\u00E2n"
+      },
+      "cocktail_khoi_nghiep": {
+        "name": "\uD83C\uDF79 Cocktail \u0022Kh\u1EDFi Nghi\u1EC7p\u0022 (50k)",
+        "type": "drink",
+        "hunger": 0,
+        "thirst": 20,
+        "alcohol": true,
+        "category": "\uD83C\uDF7A B\u00ECnh D\u00E2n"
+      },
+      "ruou_gao_truyen_thong": {
+        "name": "\uD83C\uDF76 R\u01B0\u1EE3u G\u1EA1o Truy\u1EC1n Th\u1ED1ng (80k)",
+        "type": "drink",
+        "hunger": 0,
+        "thirst": 26,
+        "alcohol": true,
+        "category": "\uD83C\uDF7A B\u00ECnh D\u00E2n"
+      },
+      "bia_lon_dai_chung": {
+        "name": "\uD83C\uDF7A Bia Lon \u0022\u0110\u1EA1i Ch\u00FAng\u0022 (40k)",
+        "type": "drink",
+        "hunger": 0,
+        "thirst": 18,
+        "alcohol": true,
+        "category": "\uD83C\uDF7A B\u00ECnh D\u00E2n"
+      },
+      "vodka_tau_thoat": {
+        "name": "\uD83E\uDD43 Vodka \u0022T\u1EA9u Tho\u00E1t\u0022 (250k)",
+        "type": "drink",
+        "hunger": 0,
+        "thirst": 34,
+        "alcohol": true,
+        "category": "\uD83E\uDD43 M\u1EA1nh"
+      },
+      "whiskey_vao_tu_ra_toi": {
+        "name": "\uD83E\uDD43 Whiskey \u0022V\u00E0o T\u00F9 Ra T\u1ED9i\u0022 (350k)",
+        "type": "drink",
+        "hunger": 0,
+        "thirst": 40,
+        "alcohol": true,
+        "category": "\uD83E\uDD43 M\u1EA1nh"
+      },
+      "tequila_duoi_bat": {
+        "name": "\uD83E\uDD43 Tequila \u0022\u0110u\u1ED5i B\u1EAFt\u0022 (450k)",
+        "type": "drink",
+        "hunger": 0,
+        "thirst": 44,
+        "alcohol": true,
+        "category": "\uD83E\uDD43 M\u1EA1nh"
+      },
+      "gin_pha_ket": {
+        "name": "\uD83E\uDD43 Gin \u0022Ph\u00E1 K\u00E9t\u0022 (400k)",
+        "type": "drink",
+        "hunger": 0,
+        "thirst": 42,
+        "alcohol": true,
+        "category": "\uD83E\uDD43 M\u1EA1nh"
+      },
+      "ruou_manh_dac_biet": {
+        "name": "\uD83E\uDD43 R\u01B0\u1EE3u M\u1EA1nh \u0022\u0110\u1EB7c Bi\u1EC7t\u0022 (500k)",
+        "type": "drink",
+        "hunger": 0,
+        "thirst": 46,
+        "alcohol": true,
+        "category": "\uD83E\uDD43 M\u1EA1nh"
+      },
+      "champagne_quyen_ru": {
+        "name": "\uD83E\uDD42 Champagne \u0022Quy\u1EBFn R\u0169\u0022 (300k)",
+        "type": "drink",
+        "hunger": 0,
+        "thirst": 38,
+        "alcohol": true,
+        "category": "\uD83C\uDF7E Th\u01B0\u1EE3ng L\u01B0u"
+      },
+      "vang_do_dem_khong_ngu": {
+        "name": "\uD83C\uDF77 Vang \u0110\u1ECF \u0022\u0110\u00EAm Kh\u00F4ng Ng\u1EE7\u0022 (500k)",
+        "type": "drink",
+        "hunger": 0,
+        "thirst": 45,
+        "alcohol": true,
+        "category": "\uD83C\uDF7E Th\u01B0\u1EE3ng L\u01B0u"
+      },
+      "ruou_mo_say_dam": {
+        "name": "\uD83C\uDF77 R\u01B0\u1EE3u M\u01A1 \u0022Say \u0110\u1EAFm\u0022 (700k)",
+        "type": "drink",
+        "hunger": 0,
+        "thirst": 50,
+        "alcohol": true,
+        "category": "\uD83C\uDF7E Th\u01B0\u1EE3ng L\u01B0u"
+      },
+      "cognac_doc_quyen": {
+        "name": "\uD83E\uDD43 Cognac \u0022\u0110\u1ED9c Quy\u1EC1n\u0022 (1.000k)",
+        "type": "drink",
+        "hunger": 0,
+        "thirst": 58,
+        "alcohol": true,
+        "category": "\uD83C\uDF7E Th\u01B0\u1EE3ng L\u01B0u"
+      },
+      "vang_bac_cao_cap": {
+        "name": "\uD83C\uDF77 Vang B\u1EA1c Cao C\u1EA5p (1.500k)",
+        "type": "drink",
+        "hunger": 0,
+        "thirst": 65,
+        "alcohol": true,
+        "category": "\uD83C\uDF7E Th\u01B0\u1EE3ng L\u01B0u"
+      },
+      "dau_phong_luoc": {
+        "name": "\uD83E\uDD5C \u0110\u1EADu Ph\u1ED9ng Lu\u1ED9c (20k)",
+        "type": "food",
+        "hunger": 10,
+        "thirst": 0,
+        "alcohol": false,
+        "category": "\uD83C\uDF7F \u0110\u1ED3 \u0102n Nh\u1EA5m"
+      },
+      "kho_muc_nuong": {
+        "name": "\uD83E\uDD91 Kh\u00F4 M\u1EF1c N\u01B0\u1EDBng (80k)",
+        "type": "food",
+        "hunger": 22,
+        "thirst": 0,
+        "alcohol": false,
+        "category": "\uD83C\uDF7F \u0110\u1ED3 \u0102n Nh\u1EA5m"
+      },
+      "kho_bo_cay": {
+        "name": "\uD83E\uDD69 Kh\u00F4 B\u00F2 Cay (120k)",
+        "type": "food",
+        "hunger": 28,
+        "thirst": 0,
+        "alcohol": false,
+        "category": "\uD83C\uDF7F \u0110\u1ED3 \u0102n Nh\u1EA5m"
+      },
+      "pho_mai_va_trai_cay": {
+        "name": "\uD83E\uDDC0 Ph\u00F4 Mai \u0026 Tr\u00E1i C\u00E2y (250k)",
+        "type": "food",
+        "hunger": 40,
+        "thirst": 0,
+        "alcohol": false,
+        "category": "\uD83C\uDF7F \u0110\u1ED3 \u0102n Nh\u1EA5m"
+      },
+      "canh_ga_chien_mam": {
+        "name": "\uD83C\uDF57 C\u00E1nh G\u00E0 Chi\u00EAn M\u1EAFm (150k)",
+        "type": "food",
+        "hunger": 32,
+        "thirst": 0,
+        "alcohol": false,
+        "category": "\uD83C\uDF7F \u0110\u1ED3 \u0102n Nh\u1EA5m"
+      },
+      "khoai_tay_chien": {
+        "name": "\uD83C\uDF5F Khoai T\u00E2y Chi\u00EAn (80k)",
+        "type": "food",
+        "hunger": 22,
+        "thirst": 0,
+        "alcohol": false,
+        "category": "\uD83C\uDF7F \u0110\u1ED3 \u0102n Nh\u1EA5m"
+      },
+      "combo_tuu_quan": {
+        "name": "\uD83C\uDF7D\uFE0F Combo \u0022T\u1EEDu Qu\u00E1n\u0022 (300k)",
+        "type": "combo",
+        "hunger": 45,
+        "thirst": 20,
+        "alcohol": false,
+        "category": "\uD83C\uDF7F \u0110\u1ED3 \u0102n Nh\u1EA5m"
+      },
+      "set_dai_gia": {
+        "name": "\uD83D\uDC51 Set \u0022\u0110\u1EA1i Gia\u0022 (600k)",
+        "type": "combo",
+        "hunger": 70,
+        "thirst": 40,
+        "alcohol": false,
+        "category": "\uD83C\uDF7F \u0110\u1ED3 \u0102n Nh\u1EA5m"
+      },
+      "tu_chon_nuoc_coctail_ruou_bia": {
+        "name": "\uD83C\uDFB2 N\u01B0\u1EDBc/Cocktail/R\u01B0\u1EE3u/Bia T\u1EF1 Ch\u1ECDn (100k)",
+        "type": "drink",
+        "hunger": 0,
+        "thirst": 25,
+        "alcohol": false,
+        "category": "\uD83C\uDFB2 T\u1EF1 Ch\u1ECDn"
+      }
+    }
+  }
+}

@@ -1,0 +1,24 @@
+[
+  {
+    "Slug": "bat-dau-voi-limbus-bot",
+    "Title": "H\u01B0\u1EDBng D\u1EABn Nh\u1EADp M\u00F4n Limbus Discord Bot",
+    "Category": "Nh\u1EADp M\u00F4n",
+    "Summary": "T\u1ED5ng quan trang b\u1ECB Identity, E.G.O, ti\u1EC1n t\u1EC7 Lunacy/V\u00E9 Quay/Goll v\u00E0 c\u00E1c ch\u1EBF \u0111\u1ED9 PvP/Dungeon.",
+    "ContentMarkdown": "# Nh\u1EADp M\u00F4n H\u1EC7 Th\u1ED1ng Limbus Bot\n\n1. **Trang b\u1ECB Danh T\u00EDnh (Identity)**: D\u00F9ng \u0060/equip \u003Ct\u00EAn id\u003E\u0060 tr\u01B0\u1EDBc khi tham chi\u1EBFn PvP ho\u1EB7c Dungeon. D\u00F9ng \u0060/id_info \u003Ct\u00EAn id\u003E\u0060 \u0111\u1EC3 xem tr\u01B0\u1EDBc ch\u1EC9 s\u1ED1 v\u00E0 Skill.\n2. **Kinh t\u1EBF \u0026 Gacha**: Ki\u1EC3m tra v\u00ED qua \u0060/balance\u0060 (Lunacy, V\u00E9 Quay, EnkE) v\u00E0 d\u00F9ng \u0060/gacha\u0060 tr\u00EAn c\u00E1c banner \u0111ang m\u1EDF.\n3. **H\u1ED9i M\u1EA1o Hi\u1EC3m Gi\u1EA3 \u0026 Qu\u00E1n \u0102n**: Theo d\u00F5i \u0110\u00F3i/Kh\u00E1t, nh\u1EADn nhi\u1EC7m v\u1EE5 t\u1EEB b\u1EA3ng \u0110\u1ED3ng \u2192 B\u1EA1c \u2192 V\u00E0ng \u2192 B\u1EA1ch Kim v\u00E0 mua v\u1EADt ph\u1EA9m h\u1ED3i ph\u1EE5c t\u1EA1i c\u00E1c qu\u00E1n.\n4. **Th\u00E1p Zenith \u0026 Dungeon**: T\u1ED5 \u0111\u1ED9i kh\u00F4ng gi\u1EDBi h\u1EA1n b\u1EB1ng \u0060/dungeon teammates:@A @B\u0060, thu th\u1EADp E.G.O Gift v\u00E0 nguy\u00EAn li\u1EC7u ch\u1EBF t\u1EA1o.",
+    "RelatedEntityType": null,
+    "RelatedEntityKey": null,
+    "AuthorUsername": "Wado",
+    "UpdatedAtUtc": "2026-12-20T07:26:22.6920056"
+  },
+  {
+    "Slug": "quy-trinh-dong-bo-va-sao-luu",
+    "Title": "Quy Tr\u00ECnh \u0110\u1ED3ng B\u1ED9 D\u1EEF Li\u1EC7u \u0026 Sao L\u01B0u Nh\u1EB9 Cho Admin",
+    "Category": "V\u1EADn H\u00E0nh Admin",
+    "Summary": "C\u00E1ch c\u1EADp nh\u1EADt bot Discord t\u1EEB EF Core Database thay v\u00EC s\u1EEDa tay c\u00E1c file Python d\u00E0i.",
+    "ContentMarkdown": "# Quy Tr\u00ECnh V\u1EADn H\u00E0nh Chu\u1EA9n Cho Admin\n\n- **B\u01B0\u1EDBc 1 (Import)**: K\u00E9o d\u1EEF li\u1EC7u hi\u1EC7n t\u1EA1i t\u1EEB th\u01B0 m\u1EE5c bot (\u0060data/*.py\u0060, \u0060save_state.json\u0060, \u0060cogs/*.py\u0060) v\u00E0o SQLite qua EF Core.\n- **B\u01B0\u1EDBc 2 (Ch\u1EC9nh s\u1EEDa tr\u00EAn Data Studio)**: S\u1EEDa ch\u1EC9 s\u1ED1 Identity, gi\u00E1 Shop, Banner Gacha, Quest, Wiki ho\u1EB7c s\u1ED1 d\u01B0 ng\u01B0\u1EDDi ch\u01A1i tr\u1EF1c ti\u1EBFp tr\u00EAn b\u1EA3ng.\n- **B\u01B0\u1EDBc 3 (Sync to Bot)**: H\u1EC7 th\u1ED1ng t\u1EF1 t\u1EA1o b\u1EA3n sao l\u01B0u \u0060.zip\u0060 an to\u00E0n tr\u01B0\u1EDBc khi xu\u1EA5t bundle JSON s\u1EA1ch sang \u0060data/synced/\u0060 \u002B \u0060sync_loader.py\u0060.\n- **B\u01B0\u1EDBc 4 (Backup g\u1ECDn nh\u1EB9)**: Ch\u1EC9 sao l\u01B0u Database \u002B c\u1EA5u h\u00ECnh \u002B \u0060save_state.json\u0060 (v\u00E0i tr\u0103m KB thay v\u00EC 300MB\u002B nh\u1EA1c/venv).",
+    "RelatedEntityType": null,
+    "RelatedEntityKey": null,
+    "AuthorUsername": "Wado",
+    "UpdatedAtUtc": "2026-12-20T07:26:22.6922525"
+  }
+]
