@@ -964,3 +964,62 @@ EGO_DB = {
         ),
     },
 }
+
+# 💗 Đăng ký E.G.O Awakening (Phase 1) + Corrosion (Phase 2) cho QoH Don từ data/qoh_don_kit.py
+try:
+    from data import qoh_don_kit as _qoh_kit
+    if _qoh_kit.QOH_KEY not in EGO_DB:
+        _qoh_aw = _qoh_kit.EGO["awaken"]
+        _qoh_co = _qoh_kit.EGO["corrosion"]
+        EGO_DB[_qoh_kit.QOH_KEY] = {
+            "name": _qoh_aw["name"],
+            "cost": _qoh_kit.EGO_COST,
+            "min": _qoh_aw["base"],
+            "max": _qoh_aw["base"] + _qoh_aw["coin"] * len(_qoh_aw["coins"]),
+            "dice": len(_qoh_aw["coins"]),
+            "type": "sử dụng",
+            "desc": _qoh_kit.EGO_QUOTES.get("awaken", ""),
+            "image_url_normal": _qoh_kit.IMG.get("ego_awaken_idle") or "",
+            "image_url": _qoh_kit.IMG.get("ego_awaken") or _qoh_kit.IMG.get("ego_awaken_idle") or "",
+            "corrosion_name": _qoh_co["name"],
+            "corrosion_skill_text": _qoh_kit.EGO_QUOTES.get("corrosion", ""),
+            "corrosion_skill": {
+                "name": _qoh_co["name"],
+                "dice": len(_qoh_co["coins"]),
+                "dmg_min": _qoh_co["base"] + _qoh_co["coin"] * len(_qoh_co["coins"]),
+                "dmg_max": _qoh_co["base"],
+                "cooldown": _qoh_kit.EGO_COOLDOWN,
+                "image_url": _qoh_kit.IMG.get("ego_corrosion") or _qoh_kit.IMG.get("ego_corrosion_idle") or "",
+                "idle_image_url": _qoh_kit.IMG.get("ego_corrosion_idle") or "",
+            },
+            "skill_images": {
+                _qoh_kit.NAMES["1-1"]: _qoh_kit.IMG.get("plus_skill1") or "",
+                _qoh_kit.NAMES["2-1"]: _qoh_kit.IMG.get("plus_skill2") or "",
+                _qoh_kit.NAMES["3-1"]: _qoh_kit.IMG.get("plus_skill3") or "",
+                _qoh_kit.NAMES["1-2"]: _qoh_kit.IMG.get("minus_skill1") or "",
+                _qoh_kit.NAMES["2-2"]: _qoh_kit.IMG.get("minus_skill2") or "",
+                _qoh_kit.NAMES["3-2"]: _qoh_kit.IMG.get("minus_skill3") or "",
+            },
+        }
+except Exception as _exc:
+    print(f"[egos] Bỏ qua QoH Don: {_exc}")
+
+# 🗡️ Đăng ký KoD / Sword Rodion (chưa có E.G.O riêng, giữ ảnh thẻ skill từ data/sword_rodion_kit.py)
+try:
+    from data import sword_rodion_kit as _sword_kit
+    if _sword_kit.SWORD_KEY not in EGO_DB:
+        EGO_DB[_sword_kit.SWORD_KEY] = {
+            "ego_disabled": True,
+            "skill_images": {
+                _sword_kit.NAMES["1-1"]: _sword_kit.IMG.get("blessing_skill1") or "",
+                _sword_kit.NAMES["2-1"]: _sword_kit.IMG.get("blessing_skill2") or "",
+                _sword_kit.NAMES["3-1"]: _sword_kit.IMG.get("blessing_skill3") or "",
+                _sword_kit.NAMES["D1"]: _sword_kit.IMG.get("blessing_defense") or "",
+                _sword_kit.NAMES["1-2"]: _sword_kit.IMG.get("despair_skill1") or "",
+                _sword_kit.NAMES["2-2"]: _sword_kit.IMG.get("despair_skill2") or "",
+                _sword_kit.NAMES["3-2"]: _sword_kit.IMG.get("despair_skill3") or "",
+                _sword_kit.NAMES["D2"]: _sword_kit.IMG.get("despair_defense") or "",
+            },
+        }
+except Exception as _exc:
+    print(f"[egos] Bỏ qua KoD Rodion: {_exc}")

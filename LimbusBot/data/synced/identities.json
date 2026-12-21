@@ -280,22 +280,22 @@
     "skills": "**By Manager Esquire\u0027s Orders, I Am Here!:** 2 Dice, 3-11 DMG, 0 CD\n**With Love! Hyah!:** 2 Dice, 6-16 DMG, 0 CD\n**Arcana Beats!! / Minor Arcana Slave!!!:** 3 Dice, 5-17 DMG, 0 CD\n**Rapid Chant:** 1 Dice, 2-12 DMG, 0 CD",
     "is_restricted_boss": true,
     "can_burn": false,
-    "image_url": "https://cdn.discordapp.com/attachments/1517544848918450191/1577815275997503519/Lobotomy_E.G.O_In_the_Name_of_Love_and_Hate_Don_Quixote_Acquisition_Video.gif?ex=6b29a97c\u0026is=6b2857fc\u0026hm=e2c4fba6fcab8a05278cd805576bbe03e7eee2403f41ad0c454f6bd77508a61e\u0026",
-    "attack_image_url": "https://cdn.discordapp.com/attachments/1517544848918450191/1577787625685647360/Lobotomy_E.G.O_In_the_Name_of_Love_and_Hate_Don_Quixote_Skill_1-1.gif?ex=6b11d4bb\u0026is=6b10833b\u0026hm=4f5d50e0515e3f64c3fa0cc7dca6194d8e4672130cb16355d5da598e4e5b8210\u0026",
+    "image_url": "https://limbuscompany.wiki.gg/images/Lobotomy_E.G.O_In_the_Name_of_Love_and_Hate_Don_Quixote_Idle_Animation.gif",
+    "attack_image_url": "https://limbuscompany.wiki.gg/images/Lobotomy_E.G.O_In_the_Name_of_Love_and_Hate_Don_Quixote_Moving_Sprite.png",
     "evade_image_url": "https://limbuscompany.wiki.gg/images/Lobotomy_E.G.O_In_the_Name_of_Love_and_Hate_Don_Quixote_Evade_Sprite.png",
     "block_image_url": "https://limbuscompany.wiki.gg/images/Lobotomy_E.G.O_In_the_Name_of_Love_and_Hate_Don_Quixote_Guard_Sprite.png",
     "extra": {
-      "secondary_attack_image_url": "https://cdn.discordapp.com/attachments/1517544848918450191/1577787774768254996/Lobotomy_E.G.O_In_the_Name_of_Love_and_Hate_Don_Quixote_Skill_3-1a.gif?ex=6b11d4df\u0026is=6b10835f\u0026hm=f79ffdf3788f0b122931449d3350b822f373155ad9131775c9284218b18c69f8\u0026",
+      "secondary_attack_image_url": "https://limbuscompany.wiki.gg/images/Lobotomy_E.G.O_In_the_Name_of_Love_and_Hate_Don_Quixote_Moving_Sprite.png",
       "phase2_skills": "**Where are\u2026 the villains\u2026?:** 2 Dice, 4-12 DMG, 0 CD\n**Get out of my head\u2026:** 2 Dice, 3-15 DMG, 0 CD\n**Reversed Beats / Reversed Arcana Slave:** 3 Dice, 2-20 DMG, 0 CD\n**Rapid Chant:** 1 Dice, 2-12 DMG, 0 CD",
       "phase2_image_urls": {
-        "idle": "https://cdn.discordapp.com/attachments/1517544848918450191/1577790864342777916/Lobotomy_E.G.O_In_the_Name_of_Love_and_Hate_Don_Quixote_Skill_1-2.gif?ex=6b11d7bf\u0026is=6b10863f\u0026hm=57324b902bca87e17f5f7c00f1c8ca492e96cba35e5ff129ba84e532c6fb3297\u0026",
-        "attack": "https://cdn.discordapp.com/attachments/1517544848918450191/1577790902284460102/Lobotomy_E.G.O_In_the_Name_of_Love_and_Hate_Don_Quixote_Skill_2-2.gif?ex=6b11d7c9\u0026is=6b108649\u0026hm=722fb8869adf89464d4d6e9f309ec539509fd05ebeb4c00bcf340b97a2bfd04d\u0026",
-        "focus": "https://cdn.discordapp.com/attachments/1517544848918450191/1577790994999410688/Lobotomy_E.G.O_In_the_Name_of_Love_and_Hate_Don_Quixote_Skill_3-2a.gif?ex=6b11d7df\u0026is=6b10865f\u0026hm=070027f10ee8ac72a715fd6881b172621e3b63fc489f8e2612b112a652c7f447\u0026",
+        "idle": "https://limbuscompany.wiki.gg/images/Lobotomy_E.G.O_In_the_Name_of_Love_and_Hate_Don_Quixote_Reversed_Idle_Animation.gif",
+        "attack": "https://limbuscompany.wiki.gg/images/Lobotomy_E.G.O_In_the_Name_of_Love_and_Hate_Don_Quixote_Reversed_Moving_Sprite.png",
+        "focus": "https://limbuscompany.wiki.gg/images/Lobotomy_E.G.O_In_the_Name_of_Love_and_Hate_Don_Quixote_Reversed_Moving_Sprite.png",
         "evade": "https://limbuscompany.wiki.gg/images/Lobotomy_E.G.O_In_the_Name_of_Love_and_Hate_Don_Quixote_Reversed_Evade_Sprite.png",
         "block": "https://limbuscompany.wiki.gg/images/Lobotomy_E.G.O_In_the_Name_of_Love_and_Hate_Don_Quixote_Reversed_Guard_Sprite.png",
         "transition": "https://cdn.discordapp.com/attachments/1517544848918450191/1577815275997503519/Lobotomy_E.G.O_In_the_Name_of_Love_and_Hate_Don_Quixote_Acquisition_Video.gif?ex=6b29a97c\u0026is=6b2857fc\u0026hm=e2c4fba6fcab8a05278cd805576bbe03e7eee2403f41ad0c454f6bd77508a61e\u0026"
       },
-      "attack_image_url": "https://cdn.discordapp.com/attachments/1517544848918450191/1577787625685647360/Lobotomy_E.G.O_In_the_Name_of_Love_and_Hate_Don_Quixote_Skill_1-1.gif?ex=6b11d4bb\u0026is=6b10833b\u0026hm=4f5d50e0515e3f64c3fa0cc7dca6194d8e4672130cb16355d5da598e4e5b8210\u0026"
+      "attack_image_url": "https://limbuscompany.wiki.gg/images/Lobotomy_E.G.O_In_the_Name_of_Love_and_Hate_Don_Quixote_Moving_Sprite.png"
     }
   },
   "mortenax blade": {
@@ -837,22 +837,22 @@
     "skills": "**The Knight\u0027s Sanctuary:** 2 Dice, 4-12 DMG, 0 CD\n**With the Power of Justice:** 3 Dice, 4-16 DMG, 0 CD\n**Arcana Pierce:** 3 Dice, 5-17 DMG, 0 CD\n**The Knight\u0027s Faith:** 1 Dice, 3-13 DMG, 0 CD",
     "is_restricted_boss": false,
     "can_burn": false,
-    "image_url": "https://cdn.discordapp.com/attachments/1517544848918450191/1578148923837517824/Lobotomy_E.G.O_The_Sword_Sharpened_with_Tears_Rodion_Acquisition_Video.gif?ex=6b298eb8\u0026is=6b283d38\u0026hm=999f3362b2192ce85048bca719718f9fe8907c6d5133aba1e446a6e7b96fcc72\u0026",
-    "attack_image_url": "https://cdn.discordapp.com/attachments/1517544848918450191/1578144242381889577/Lobotomy_E.G.O_The_Sword_Sharpened_with_Tears_Rodion_Skill_1-1.gif?ex=6b298a5b\u0026is=6b2838db\u0026hm=c11b64d1c72c1bf7270e77e1b3f8c04dcdd119c6bf718a2392409d73bde6a572\u0026",
+    "image_url": "https://limbuscompany.wiki.gg/images/Lobotomy_E.G.O_The_Sword_Sharpened_with_Tears_Rodion_Idle_Animation.gif",
+    "attack_image_url": "https://limbuscompany.wiki.gg/images/Lobotomy_E.G.O_The_Sword_Sharpened_with_Tears_Rodion_Moving_Sprite.png",
     "evade_image_url": "https://limbuscompany.wiki.gg/images/Lobotomy_E.G.O_The_Sword_Sharpened_with_Tears_Rodion_Evade_Sprite.png",
-    "block_image_url": "https://cdn.discordapp.com/attachments/1517544848918450191/1578144495428440104/Lobotomy_E.G.O_The_Sword_Sharpened_with_Tears_Rodion_Defense_1.gif?ex=6b298a98\u0026is=6b283918\u0026hm=dff14ee8d8b7cb8087175296d82cc231073327ee5b635cc7dc64faa763161c86\u0026",
+    "block_image_url": "https://limbuscompany.wiki.gg/images/Lobotomy_E.G.O_The_Sword_Sharpened_with_Tears_Rodion_Guard_Sprite.png",
     "extra": {
-      "secondary_attack_image_url": "https://cdn.discordapp.com/attachments/1517544848918450191/1578144391397113876/Lobotomy_E.G.O_The_Sword_Sharpened_with_Tears_Rodion_Skill_3-1.gif?ex=6b298a7f\u0026is=6b2838ff\u0026hm=01cc9658ee19cd620e9c761e76ce06962f3d6f228d0dd83008f2d2b4750980be\u0026",
+      "secondary_attack_image_url": "https://limbuscompany.wiki.gg/images/Lobotomy_E.G.O_The_Sword_Sharpened_with_Tears_Rodion_Moving_Sprite.png",
       "phase2_skills": "**Faded Faith:** 2 Dice, 2-10 DMG, 0 CD\n**With the Tear-sharpened Sword:** 3 Dice, 4-16 DMG, 0 CD\n**Arcana: Tear and Pierce:** 3 Dice, 5-20 DMG, 0 CD\n**Weathered Pride:** 2 Dice, 4-12 DMG, 0 CD",
       "phase2_image_urls": {
-        "idle": "https://cdn.discordapp.com/attachments/1517544848918450191/1578146678110945280/Lobotomy_E.G.O_The_Sword_Sharpened_with_Tears_Rodion_Skill_1-2.gif?ex=6b298ca0\u0026is=6b283b20\u0026hm=90dc52ebf2e32157a36aaf323956dfee62473720dec7796553d7d2c51884585f\u0026",
-        "attack": "https://cdn.discordapp.com/attachments/1517544848918450191/1578146708636962856/Lobotomy_E.G.O_The_Sword_Sharpened_with_Tears_Rodion_Skill_2-2.gif?ex=6b298ca7\u0026is=6b283b27\u0026hm=1d084674f67008f5b87f0474b64975709f593dbf6ee1ab8acc08902151b9fad0\u0026",
-        "focus": "https://cdn.discordapp.com/attachments/1517544848918450191/1578146866200191198/Lobotomy_E.G.O_The_Sword_Sharpened_with_Tears_Rodion_Skill_3-2.gif?ex=6b298ccd\u0026is=6b283b4d\u0026hm=ae6109d6207c0d941129a29787fdd78ec5989bd36338957765f663121253435d\u0026",
+        "idle": "https://limbuscompany.wiki.gg/images/thumb/Lobotomy_EGO_The_Sword_Sharpened_with_Tears_Rodion_Idle_Animation_Despair.gif/1024px-Lobotomy_EGO_The_Sword_Sharpened_with_Tears_Rodion_Idle_Animation_Despair.gif?988e88",
+        "attack": "https://limbuscompany.wiki.gg/images/Lobotomy_E.G.O_The_Sword_Sharpened_with_Tears_Rodion_Moving_Sprite.png",
+        "focus": "https://limbuscompany.wiki.gg/images/Lobotomy_E.G.O_The_Sword_Sharpened_with_Tears_Rodion_Moving_Sprite.png",
         "evade": "https://limbuscompany.wiki.gg/images/Lobotomy_E.G.O_The_Sword_Sharpened_with_Tears_Rodion_Evade_Sprite.png",
-        "block": "https://cdn.discordapp.com/attachments/1517544848918450191/1578146935171453128/Lobotomy_E.G.O_The_Sword_Sharpened_with_Tears_Rodion_Defense_2.gif?ex=6b298cdd\u0026is=6b283b5d\u0026hm=e30901e17f4f30a6418133e90bfdb4019a21ccafaf55b71c9bf8b68b5d6c497c\u0026",
+        "block": "https://limbuscompany.wiki.gg/images/Lobotomy_E.G.O_The_Sword_Sharpened_with_Tears_Rodion_Guard_Sprite.png",
         "transition": "https://cdn.discordapp.com/attachments/1517544848918450191/1578148923837517824/Lobotomy_E.G.O_The_Sword_Sharpened_with_Tears_Rodion_Acquisition_Video.gif?ex=6b298eb8\u0026is=6b283d38\u0026hm=999f3362b2192ce85048bca719718f9fe8907c6d5133aba1e446a6e7b96fcc72\u0026"
       },
-      "attack_image_url": "https://cdn.discordapp.com/attachments/1517544848918450191/1578144242381889577/Lobotomy_E.G.O_The_Sword_Sharpened_with_Tears_Rodion_Skill_1-1.gif?ex=6b298a5b\u0026is=6b2838db\u0026hm=c11b64d1c72c1bf7270e77e1b3f8c04dcdd119c6bf718a2392409d73bde6a572\u0026"
+      "attack_image_url": "https://limbuscompany.wiki.gg/images/Lobotomy_E.G.O_The_Sword_Sharpened_with_Tears_Rodion_Moving_Sprite.png"
     }
   },
   "the thumb nursefather - rodion": {
