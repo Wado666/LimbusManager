@@ -95,10 +95,31 @@ _QOH_BANNER_KEYS = (
     "plus_idle", "plus_skill1", "plus_skill2", "plus_skill3", "plus_skill3_pot",
     "minus_idle", "minus_skill1", "minus_skill2", "minus_skill3", "minus_skill3_hyst",
 )
-BANNER_IMAGES_QOH: list[str] = list(dict.fromkeys(u for u in (_QOH_IMG.get(k) for k in _QOH_BANNER_KEYS) if u))
-# 🗡️ Ảnh banner Rodion Sword — lấy mọi GIF trong IMG của data/sword_rodion_kit.py (đổi URL ở kit là banner tự theo); [] = tự xoay ảnh của id.
+_QOH_EXTRA_BANNER_URLS: tuple[str, ...] = (
+    "https://cdn.discordapp.com/attachments/1517544848918450191/1577815275997503519/Lobotomy_E.G.O_In_the_Name_of_Love_and_Hate_Don_Quixote_Acquisition_Video.gif?ex=6b29a97c&is=6b2857fc&hm=e2c4fba6fcab8a05278cd805576bbe03e7eee2403f41ad0c454f6bd77508a61e&",
+    "https://cdn.discordapp.com/attachments/1517544848918450191/1577815320536686674/Lobotomy_E.G.O_In_the_Name_of_Love_and_Hate_Don_Quixote_Uptie_III_Animation.gif?ex=6b29a986&is=6b285806&hm=d3ff9da8f80d4b50baf548890183151dcb8dbaab828f95e514bd9902bffb76c6&",
+    "https://media.discordapp.net/attachments/1517544848918450191/1577815221723078686/In_the_Name_of_Love_and_Hate_Don_Quixote_Acquisition_Video.gif?ex=6b29a96f&is=6b2857ef&hm=455a076525a0d1392cc23ee819bfe549db097d5d00b395087a8df30bc70dfb96",
+)
+BANNER_IMAGES_QOH: list[str] = list(dict.fromkeys([
+    *_QOH_EXTRA_BANNER_URLS,
+    *sorted(
+        (u for u in (_QOH_IMG.get(k) for k in _QOH_BANNER_KEYS) if u),
+        key=lambda u: 0 if "cdn.discordapp.com" in u.lower() else 1,
+    ),
+]))
+# 🗡️ Ảnh banner Rodion Sword — ưu tiên GIF từ Discord CDN (Acquisition Video đầu tiên) rồi tới wiki.gg để tránh lỗi chặn hotlink.
+_SWORD_BANNER_KEYS = (
+    "transition",
+    "blessing_skill3", "despair_skill3",
+    "blessing_skill2", "despair_skill2",
+    "blessing_skill1", "despair_skill1",
+    "blessing_defense", "despair_defense",
+    "blessing_idle", "despair_idle",
+)
 BANNER_IMAGES_SWORD: list[str] = list(dict.fromkeys(
-    u for u in _SWORD_IMG.values() if isinstance(u, str) and u.startswith("http") and ".gif" in u.lower()))
+    u for u in (_SWORD_IMG.get(k) for k in _SWORD_BANNER_KEYS)
+    if isinstance(u, str) and u.startswith("http") and ".gif" in u.lower()
+))
 # Standard cũng điền được nhiều URL như trên. Để TRỐNG [] = tự xoay qua mọi id trong pool (mỗi id 1 ảnh, đều nhau).
 BANNER_IMAGES_STANDARD: list[str] = [
      "https://cdn.discordapp.com/attachments/1517544848918450191/1574066328258486312/LCE_E.G.O_Ardor_Blossom_Star_Faust_Acquisition_Video.gif?ex=6b044b01&is=6b02f981&hm=ee35b05507df238a322217889cdaaeb5de7d8f2ec3d5440986a21ea955cc864d&",

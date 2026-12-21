@@ -490,6 +490,66 @@ IDENTITY_DB = {
     ),
 }
 
+# 💗 Đăng ký QoH Don từ data/qoh_don_kit.py (một nguồn dữ liệu duy nhất)
+try:
+    from data import qoh_don_kit as _qoh_kit
+    if _qoh_kit.QOH_KEY not in IDENTITY_DB:
+        IDENTITY_DB[_qoh_kit.QOH_KEY] = Identity(
+            name="Lobotomy E.G.O::In the Name of Love and Hate Don Quixote",
+            hp=str(_qoh_kit.HP),
+            atk=_qoh_kit.atk_range_text(),
+            df=str(_qoh_kit.DEFENSE_LEVEL),
+            resists=_qoh_kit.RESISTS_TEXT,
+            skills=_qoh_kit.identity_skills_text("plus"),
+            phase2_skills=_qoh_kit.identity_skills_text("minus"),
+            speed=f"{_qoh_kit.SPEED[0]}~{_qoh_kit.SPEED[1]}",
+            image_url=_qoh_kit.IMG.get("transition") or _qoh_kit.IMG.get("plus_skill1") or _qoh_kit.IMG.get("plus_idle") or "",
+            attack_image_url=_qoh_kit.IMG.get("plus_skill1") or _qoh_kit.IMG.get("plus_attack") or "",
+            secondary_attack_image_url=_qoh_kit.IMG.get("plus_skill3") or _qoh_kit.IMG.get("plus_focus") or "",
+            evade_image_url=_qoh_kit.IMG.get("plus_evade") or "",
+            block_image_url=_qoh_kit.IMG.get("plus_block") or "",
+            phase2_image_urls={
+                "idle": _qoh_kit.IMG.get("minus_skill1") or _qoh_kit.IMG.get("minus_idle") or "",
+                "attack": _qoh_kit.IMG.get("minus_skill2") or _qoh_kit.IMG.get("minus_attack") or "",
+                "focus": _qoh_kit.IMG.get("minus_skill3") or _qoh_kit.IMG.get("minus_focus") or "",
+                "evade": _qoh_kit.IMG.get("minus_evade") or "",
+                "block": _qoh_kit.IMG.get("minus_block") or "",
+                "transition": _qoh_kit.IMG.get("transition") or "",
+            },
+        )
+except Exception as _exc:
+    print(f"[identities] Bỏ qua QoH Don: {_exc}")
+
+# 🗡️ Đăng ký KoD / Sword Rodion từ data/sword_rodion_kit.py (một nguồn dữ liệu duy nhất)
+try:
+    from data import sword_rodion_kit as _sword_kit
+    if _sword_kit.SWORD_KEY not in IDENTITY_DB:
+        IDENTITY_DB[_sword_kit.SWORD_KEY] = Identity(
+            name="Lobotomy E.G.O::The Sword Sharpened with Tears Rodion",
+            hp=str(_sword_kit.HP),
+            atk=_sword_kit.atk_range_text(),
+            df=str(_sword_kit.DEFENSE_LEVEL),
+            resists=_sword_kit.RESISTS_TEXT,
+            skills=_sword_kit.identity_skills_text("blessing"),
+            phase2_skills=_sword_kit.identity_skills_text("despair"),
+            speed=f"{_sword_kit.SPEED[0]}~{_sword_kit.SPEED[1]}",
+            image_url=_sword_kit.IMG.get("transition") or _sword_kit.IMG.get("blessing_skill1") or _sword_kit.IMG.get("blessing_idle") or "",
+            attack_image_url=_sword_kit.IMG.get("blessing_skill1") or _sword_kit.IMG.get("blessing_attack") or "",
+            secondary_attack_image_url=_sword_kit.IMG.get("blessing_skill3") or _sword_kit.IMG.get("blessing_focus") or "",
+            evade_image_url=_sword_kit.IMG.get("blessing_evade") or "",
+            block_image_url=_sword_kit.IMG.get("blessing_defense") or _sword_kit.IMG.get("blessing_block") or "",
+            phase2_image_urls={
+                "idle": _sword_kit.IMG.get("despair_skill1") or _sword_kit.IMG.get("despair_idle") or "",
+                "attack": _sword_kit.IMG.get("despair_skill2") or _sword_kit.IMG.get("despair_attack") or "",
+                "focus": _sword_kit.IMG.get("despair_skill3") or _sword_kit.IMG.get("despair_focus") or "",
+                "evade": _sword_kit.IMG.get("despair_evade") or "",
+                "block": _sword_kit.IMG.get("despair_defense") or _sword_kit.IMG.get("despair_block") or "",
+                "transition": _sword_kit.IMG.get("transition") or "",
+            },
+        )
+except Exception as _exc:
+    print(f"[identities] Bỏ qua KoD Rodion: {_exc}")
+
 # 🪙 Gán Coin Type (Normal/Unbreakable/Counter/Follow-Up/Lucky/AOE — xem
 # core/coin_types.py) lên từng Skill vừa parse ở trên, theo bản DRAFT trong
 # data/coin_kit.py. Đặt Ở CUỐI file, SAU khi IDENTITY_DB đã build xong toàn bộ —
