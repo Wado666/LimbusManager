@@ -1,6 +1,6 @@
 ﻿{
   "bundleVersion": 1,
-  "generatedAtUtc": "2026-12-21T01:20:58.0098087Z",
+  "generatedAtUtc": "2026-12-21T02:21:17.8387659Z",
   "sinners": [
     {
       "key": "yi sang",
@@ -15753,12 +15753,12 @@
       "description": "C\u01A1 h\u1ED9i nh\u1EADn Danh T\u00EDnh gi\u1EDBi h\u1EA1n **The Index Proxy - Effloresced E.G.O::Procuration Don Quixote**.\nM\u1ED7i l\u01B0\u1EE3t tr\u00FAng Gold (\u2B50) c\u00F3 \u0111\u00FAng 50% r\u01A1i v\u00E0o Rate-Up (Don Quixote), 50% c\u00F2n l\u1EA1i r\u01A1i v\u00E0o 1 id L\u1EC7ch ng\u1EABu nhi\u00EAn trong to\u00E0n b\u1ED9 danh s\u00E1ch hi\u1EC7n c\u00F3.",
       "bannerImageUrl": "https://cdn.discordapp.com/attachments/1517544848918450191/1574061515265540187/The_Index_Proxy_-_Effloresced_E.G.O_Procuration_Don_Quixote_Acquisition_Video.gif?ex=6b044685\u0026is=6b02f505\u0026hm=56514256e43ac8110a1acaaec1f004c4374242a15a11f353b07ad0b2d8d1d38e\u0026",
       "costPerPull": 130,
-      "isLocked": false,
+      "isLocked": true,
       "startsAtUtc": "2026-11-21T17:00:00",
       "endsAtUtc": "2026-12-19T17:00:00",
       "rateUpKeysJson": "[\u0022the index proxy - don quixote\u0022]",
       "offRatePoolJson": "[\u0022solemn lament\u0022, \u0022ardor blossom\u0022, \u0022heishou pack adept\u0022, \u0022talisman\u0022, \u0022butler\u0022, \u0022contempt awe\u0022, \u0022priest\u0022, \u0022sancho\u0022, \u0022shi faust\u0022]",
-      "updatedAtUtc": "2026-12-20T08:11:57.631427"
+      "updatedAtUtc": "2026-12-21T02:13:57.2101559"
     },
     {
       "bannerKey": "limbus_rateup_qoh",

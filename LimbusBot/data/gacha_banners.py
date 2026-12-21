@@ -13,7 +13,7 @@ giá mỗi lượt roll, pool Rate-Up (3-sao được đẩy tỷ lệ) và pool
   banner nào nữa (những ai đã roll trúng nó từ trước vẫn giữ nguyên trong
   player_collection/player_equips, không bị thu hồi) — muốn mở lại banner Boss
   cũ thì đổi `rate_up` bên dưới về BOSS_IDENTITY_KEY như trước.
-- Banner "limbus_standard" (index 3) là "Standard Extraction" — banner THƯỜNG
+- Banner "limbus_standard" (index 5, cuối danh sách) là "Standard Extraction" — banner THƯỜNG
   TRỰC, KHÔNG có Rate-Up, chỉ roll ra toàn bộ id có sẵn: Solemn Lament, Ardor
   Blossom, Heishou Pack Adept, Talisman, Butler, Contempt AWE, Priest, Sancho.
 - Banner "arknights_kaltist" đã bị XOÁ (rate_up trỏ tới id "the old hag" không tồn tại
@@ -65,10 +65,13 @@ DON_IDENTITY_KEY = "the index proxy - don quixote"
 # 💗 "in the name of love and hate - don quixote" (Lobotomy E.G.O::In the Name of Love and Hate Don Quixote, QoH) — id GIỚI HẠN,
 # có banner Rate-Up riêng (limbus_rateup_qoh, mở sau 2 tuần = NEXT_BANNER_START). Loại khỏi pool Lệch/Standard; khoá /equip ở cogs/identity.py.
 QOH_IDENTITY_KEY = "in the name of love and hate - don quixote"
+# 🗡️ "Lobotomy E.G.O::The Sword Sharpened with Tears Rodion" (Blessing / Despair) — id GIỚI HẠN, banner Rate-Up riêng (limbus_rateup_sword).
+# Loại khỏi pool Lệch/Standard để chỉ roll ra từ đúng banner của nó; khoá /equip ở cogs/identity.py::RESTRICTED_IDENTITY_KEYS.
+from data.sword_rodion_kit import SWORD_KEY as SWORD_IDENTITY_KEY, IMG as _SWORD_IMG
 LIMBUS_OFFRATE_POOL_NO_BOSS = [
     k for k in LIMBUS_OFFRATE_POOL
     if k not in (BOSS_IDENTITY_KEY, ANGELICA_IDENTITY_KEY, RYOSHU_IDENTITY_KEY, MORTENAX_IDENTITY_KEY, RODION_IDENTITY_KEY,
-                 RIEN_IDENTITY_KEY, DON_IDENTITY_KEY, QOH_IDENTITY_KEY)
+                 RIEN_IDENTITY_KEY, DON_IDENTITY_KEY, QOH_IDENTITY_KEY, SWORD_IDENTITY_KEY)
 ]
 
 # 🖼️ ẢNH BANNER RIÊNG — ĐIỀN NHIỀU URL GIF/ẢNH VÀO 2 DANH SÁCH DƯỚI, embed /gacha sẽ xoay lần lượt từng cái
@@ -93,6 +96,9 @@ _QOH_BANNER_KEYS = (
     "minus_idle", "minus_skill1", "minus_skill2", "minus_skill3", "minus_skill3_hyst",
 )
 BANNER_IMAGES_QOH: list[str] = list(dict.fromkeys(u for u in (_QOH_IMG.get(k) for k in _QOH_BANNER_KEYS) if u))
+# 🗡️ Ảnh banner Rodion Sword — lấy mọi GIF trong IMG của data/sword_rodion_kit.py (đổi URL ở kit là banner tự theo); [] = tự xoay ảnh của id.
+BANNER_IMAGES_SWORD: list[str] = list(dict.fromkeys(
+    u for u in _SWORD_IMG.values() if isinstance(u, str) and u.startswith("http") and ".gif" in u.lower()))
 # Standard cũng điền được nhiều URL như trên. Để TRỐNG [] = tự xoay qua mọi id trong pool (mỗi id 1 ảnh, đều nhau).
 BANNER_IMAGES_STANDARD: list[str] = [
      "https://cdn.discordapp.com/attachments/1517544848918450191/1574066328258486312/LCE_E.G.O_Ardor_Blossom_Star_Faust_Acquisition_Video.gif?ex=6b044b01&is=6b02f981&hm=ee35b05507df238a322217889cdaaeb5de7d8f2ec3d5440986a21ea955cc864d&",
@@ -119,8 +125,8 @@ NEXT_BANNER_START = BANNERS_START + timedelta(weeks=2)           # banner mới 
 
 BANNERS = {
     "limbus_standard": {
-        "index": 4,   # không có starts_at/ends_at + "permanent" = luôn mở, không bị tự khóa
-        "permanent": True,
+        "index": 5,   # không có starts_at/ends_at = luôn mở
+        "permanent": True,   # thường trực: không bị tự khoá dù không có thời hạn
         "source": "Limbus Company",
         "title": "Standard Extraction",
         "description": "Trích Xuất Tiêu Chuẩn — KHÔNG có Rate-Up, luôn có sẵn toàn bộ Danh Tính hiện có.",
@@ -185,10 +191,27 @@ BANNERS = {
         "rate_up": [QOH_IDENTITY_KEY],
         "off_rate": LIMBUS_OFFRATE_POOL_NO_BOSS,
     },
-    # 🆕 PHASE 2 = 1 HOẶC 2 banner mới, mở sau 2 tuần, mỗi banner chạy 4 tuần. Có 2 banner thì COPY mẫu 2 lần (index 3 và 4, đẩy Standard xuống cuối).
-    # 🆕 MẪU cho banner mới (mở sau 2 tuần) — bỏ dấu # rồi điền: index 3 trở đi (đẩy Standard xuống), rate_up = key id mới.
+    "limbus_rateup_sword": {
+        "index": 4,
+        "starts_at": NEXT_BANNER_START, "ends_at": NEXT_BANNER_START + BANNER_DURATION,
+        "source": "Limbus Company",
+        "title": "Target Extraction: Lobotomy E.G.O::The Sword Sharpened with Tears Rodion",
+        "description": (
+            "Cơ hội nhận Danh Tính giới hạn **Lobotomy E.G.O::The Sword Sharpened with Tears Rodion**.\n"
+            "Mỗi lượt trúng Gold (⭐) có đúng 50% rơi vào Rate-Up (Rodion), 50% còn lại rơi vào 1 id "
+            "Lệch ngẫu nhiên trong toàn bộ danh sách hiện có."
+        ),
+        "banner_image": BANNER_IMAGES_SWORD[0] if BANNER_IMAGES_SWORD else _PLACEHOLDER_BANNER,
+        "showcase_images": BANNER_IMAGES_SWORD,
+        "cost_per_pull": 130,
+        "currency": "idea",
+        "rate_up": [SWORD_IDENTITY_KEY],
+        "off_rate": LIMBUS_OFFRATE_POOL_NO_BOSS,
+    },
+    # 🆕 PHASE 2 = 1 HOẶC 2 banner mới, mở sau 2 tuần, mỗi banner chạy 4 tuần. Banner mới đặt index 5 trở đi và đẩy Standard xuống cuối (hiện: Rien 1, Don 2, QoH 3, Rodion Sword 4, Standard 5).
+    # 🆕 MẪU cho banner mới (mở sau 2 tuần) — bỏ dấu # rồi điền: index 5 trở đi (đẩy Standard xuống, nhớ đổi index Standard), rate_up = key id mới.
     # "limbus_rateup_moi": {
-    #     "index": 3, "source": "Limbus Company", "title": "Target Extraction: ...", "description": "...",
+    #     "index": 5, "source": "Limbus Company", "title": "Target Extraction: ...", "description": "...",
     #     "banner_image": "", "cost_per_pull": 130, "currency": "idea",
     #     "starts_at": NEXT_BANNER_START, "ends_at": NEXT_BANNER_START + BANNER_DURATION,
     #     "rate_up": ["key_id_moi"], "off_rate": LIMBUS_OFFRATE_POOL_NO_BOSS,
@@ -244,40 +267,133 @@ def get_banner_showcase(key: str, shuffle: bool = False) -> list[str]:
     return out
 
 
-def is_banner_active(key: str, now: datetime | None = None) -> bool:
-    """Banner đang mở? Không khai starts_at/ends_at = luôn mở (Standard)."""
+# =====================================================================================
+# 🔒 KHOÁ / GHI ĐÈ LỊCH BANNER (do `!banneradmin` của Owner điều khiển — xem cogs/banner_admin.py)
+#   • Mỗi banner có cờ b["locked"]. Mặc định: banner KHÔNG có starts_at/ends_at và không "permanent" -> tự khoá
+#     (banner tạo sẵn, chưa đặt hạn). Banner khoá / chưa mở / ... vẫn HIỆN trong /gacha để xem nhưng không roll được
+#     (economy.py::roll_block_reason chặn). Banner đã hết hạn thì ẩn.
+#   • Owner chỉnh tay (khoá/mở/đặt hạn) -> lưu vào BANNER_OVERRIDES + file data/banner_overrides.json (sống qua lần khởi động lại);
+#     "Reset lịch gốc" xoá override, trả về lịch viết trong BANNERS.
+# =====================================================================================
+import json
+from pathlib import Path
+
+_OVERRIDE_FILE = Path(__file__).with_name("banner_overrides.json")
+BANNER_OVERRIDES: dict[str, dict] = {}   # key -> {"locked": bool, "starts_at": dt|None, "ends_at": dt|None} (chỉ gồm field đã chỉnh tay)
+_BASE: dict[str, dict] = {k: {"starts_at": b.get("starts_at"), "ends_at": b.get("ends_at")} for k, b in BANNERS.items()}
+_OVERRIDE_FIELDS = ("locked", "starts_at", "ends_at")
+
+
+def _aware(dt):
+    return dt if dt is None or dt.tzinfo is not None else dt.replace(tzinfo=VN_TZ)
+
+
+def _default_locked(key: str) -> bool:
+    base = _BASE[key]
+    return not base["starts_at"] and not base["ends_at"] and not BANNERS[key].get("permanent")
+
+
+def _apply_overrides() -> None:
+    """Dựng lại starts_at/ends_at/locked của mọi banner = lịch gốc + override."""
+    for k, b in BANNERS.items():
+        o = BANNER_OVERRIDES.get(k, {})
+        for f in ("starts_at", "ends_at"):
+            b[f] = o[f] if f in o else _BASE[k][f]
+        b["locked"] = bool(o["locked"]) if "locked" in o else _default_locked(k)
+
+
+def _save_overrides() -> None:
+    data = {k: {f: (v.isoformat() if hasattr(v, "isoformat") else v) for f, v in o.items()} for k, o in BANNER_OVERRIDES.items() if o}
+    try:
+        _OVERRIDE_FILE.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
+    except OSError:
+        pass   # không ghi được file thì override chỉ sống tới lúc bot tắt
+
+
+def _load_overrides() -> None:
+    try:
+        data = json.loads(_OVERRIDE_FILE.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return
+    for k, o in (data or {}).items():
+        if k not in BANNERS or not isinstance(o, dict):
+            continue
+        out = {}
+        for f in _OVERRIDE_FIELDS:
+            if f not in o:
+                continue
+            if f == "locked":
+                out[f] = bool(o[f])
+            else:
+                try:
+                    out[f] = _aware(datetime.fromisoformat(o[f])) if o[f] else None
+                except (TypeError, ValueError):
+                    continue
+        if out:
+            BANNER_OVERRIDES[k] = out
+
+
+def set_banner_override(key: str, **kw) -> None:
+    """Chỉnh tay 1 banner: locked=True/False, starts_at=datetime|None, ends_at=datetime|None (None = bỏ giới hạn)."""
+    if key not in BANNERS:
+        raise KeyError(key)
+    o = BANNER_OVERRIDES.setdefault(key, {})
+    for f, v in kw.items():
+        if f not in _OVERRIDE_FIELDS:
+            raise TypeError(f"Trường không hợp lệ: {f}")
+        o[f] = bool(v) if f == "locked" else _aware(v)
+    _save_overrides()
+    _apply_overrides()
+
+
+def clear_banner_override(key: str) -> None:
+    BANNER_OVERRIDES.pop(key, None)
+    _save_overrides()
+    _apply_overrides()
+
+
+def has_override(key: str) -> bool:
+    return bool(BANNER_OVERRIDES.get(key))
+
+
+def banner_status(key: str, now: datetime | None = None) -> str:
+    """'locked' | 'upcoming' | 'ended' | 'open' | 'always' (luôn mở, không thời hạn)."""
     b = BANNERS.get(key)
     if b is None:
-        return False
-    if b.get("locked"):   # 🔒 Owner khóa tay (!banner) -> đóng bất kể lịch
-        return False
+        return "ended"
+    if b.get("locked"):
+        return "locked"
     now = now or datetime.now(VN_TZ)
     start, end = b.get("starts_at"), b.get("ends_at")
-    return (start is None or now >= start) and (end is None or now < end)
+    if start is None and end is None:
+        return "always"
+    if start is not None and now < start:
+        return "upcoming"
+    if end is not None and now >= end:
+        return "ended"
+    return "open"
+
+
+def is_banner_active(key: str, now: datetime | None = None) -> bool:
+    """Banner đang mở để roll? (không khoá, trong khoảng starts_at/ends_at; không thời hạn = luôn mở)."""
+    return banner_status(key, now) in ("open", "always")
 
 
 def get_banner_time_text(key: str, now: datetime | None = None) -> str:
     """Chữ hiển thị thời gian banner cho embed. Dùng timestamp Discord (<t:...>) nên đồng hồ tự đếm ngược
-    và tự đổi theo múi giờ của từng người xem. Không có ends_at (Standard) -> 'Vô hạn'.
-    Banner đang KHÓA (xem được, chưa roll được): nói rõ + hiện thời hạn dự kiến nếu có."""
+    và tự đổi theo múi giờ của từng người xem. Không có ends_at (Standard) -> 'Vô hạn'."""
     b = BANNERS.get(key)
     if b is None:
         return "—"
     now = now or datetime.now(VN_TZ)
     start, end = b.get("starts_at"), b.get("ends_at")
     if b.get("locked"):
-        lines = ["🔒 **Đang khóa** — xem được nhưng chưa thể roll."]
-        if start is not None:
-            lines.append(f"Dự kiến mở: <t:{int(start.timestamp())}:f> (<t:{int(start.timestamp())}:R>)")
-        if end is not None:
-            lines.append(f"Dự kiến hết: <t:{int(end.timestamp())}:f>")
-        if start is None and end is None:
-            lines.append("Chưa có thời hạn.")
-        return "\n".join(lines)
+        extra = f"\n⏳ Dự kiến mở <t:{int(start.timestamp())}:f>" if start is not None and now < start else ""
+        return "🔒 Đang khoá — chỉ xem, chưa roll được" + extra
     if start is None and end is None:
         return "♾️ Vô hạn — luôn mở"
     if start is not None and now < start:
-        return f"⏳ Mở <t:{int(start.timestamp())}:R> (<t:{int(start.timestamp())}:f>) — xem được, chưa roll được"
+        return f"⏳ Mở <t:{int(start.timestamp())}:R> (<t:{int(start.timestamp())}:f>)"
     if end is not None and now >= end:
         return "⌛ Đã kết thúc"
     parts = []
@@ -289,16 +405,11 @@ def get_banner_time_text(key: str, now: datetime | None = None) -> str:
 
 
 def get_banner_keys(active_only: bool = True, now: datetime | None = None) -> list[str]:
-    """Danh sách key banner sắp theo `index`. Mặc định = banner HIỂN THỊ trong /gacha: mọi banner CHƯA KẾT THÚC, kể cả banner
-    đang khóa / chưa tới giờ mở / chưa đặt thời hạn (xem được, còn roll bị roll_block_reason chặn qua is_banner_active).
-    active_only=False: mọi banner kể cả đã kết thúc."""
+    """Danh sách key banner sắp theo `index` (thứ tự Next Banner).
+    active_only=True (mặc định, dùng cho /gacha): mọi banner CÒN HIỆN — đang mở, luôn mở, ĐANG KHOÁ hoặc SẮP MỞ (xem được nhưng
+    chưa roll được); chỉ ẩn banner đã hết hạn. active_only=False: toàn bộ (cho !banneradmin)."""
     keys = [k for k, _ in sorted(BANNERS.items(), key=lambda item: item[1]["index"])]
     return [k for k in keys if banner_status(k, now) != "ended"] if active_only else keys
-
-
-def get_rollable_banner_keys(now: datetime | None = None) -> list[str]:
-    """Banner ROLL ĐƯỢC ngay bây giờ (mở khóa + trong thời hạn)."""
-    return [k for k in get_banner_keys(False) if is_banner_active(k, now)]
 
 
 def get_rateup_identity_keys() -> set[str]:
@@ -318,111 +429,5 @@ def get_rateup_identity_keys() -> set[str]:
     return keys
 
 
-# ======================================================================================================
-# 🔧 OWNER GHI ĐÈ LỊCH / KHÓA (điều khiển bằng `!banner`, cogs/banner_admin.py)
-# Lưu ở data/banner_overrides.json, nạp lại mỗi lần khởi động. Lịch gốc (BANNERS_START...) KHÔNG bị sửa:
-# xoá override (nút "Reset") là về đúng lịch gốc. Ghi đè bằng cách đổi thẳng BANNERS[k]["starts_at"/"ends_at"/"locked"]
-# nên mọi nơi đọc BANNERS trực tiếp (cog gacha) cũng thấy giá trị mới.
-#   entry = {"locked": bool, "starts_at": iso|null, "ends_at": iso|null}; thiếu khoá = dùng lịch gốc; null = bỏ giới hạn.
-# ⚠️ File JSON nằm cạnh module: nếu host xoá ổ đĩa mỗi lần deploy (Railway/Heroku...) thì phải trỏ _OVERRIDE_PATH
-# sang volume bền hoặc DB.
-# ======================================================================================================
-import json as _json
-import os as _os
-
-_OVERRIDE_PATH = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "banner_overrides.json")
-_BASE_SCHEDULE = {k: {"starts_at": b.get("starts_at"), "ends_at": b.get("ends_at")} for k, b in BANNERS.items()}
-BANNER_OVERRIDES: dict[str, dict] = {}
-
-
-def _dt(v):
-    return None if not v else datetime.fromisoformat(v).astimezone(VN_TZ)
-
-
-def _default_locked(key: str) -> bool:
-    """Banner TẠO SẴN mà chưa đặt thời hạn (không starts_at/ends_at gốc, không "permanent") -> mặc định KHÓA: hiện trong /gacha
-    để xem nhưng chưa roll được, tới khi Owner mở khóa hoặc đặt thời hạn. Có thể ép thêm bằng "default_locked": True."""
-    b, base = BANNERS[key], _BASE_SCHEDULE[key]
-    if b.get("default_locked"):
-        return True
-    return base["starts_at"] is None and base["ends_at"] is None and not b.get("permanent")
-
-
-def apply_overrides() -> None:
-    """Áp BANNER_OVERRIDES lên BANNERS (idempotent: luôn tính lại từ lịch gốc)."""
-    for k, b in BANNERS.items():
-        ov, base = BANNER_OVERRIDES.get(k, {}), _BASE_SCHEDULE[k]
-        for f in ("starts_at", "ends_at"):
-            val = _dt(ov[f]) if f in ov else base[f]
-            if val is None:
-                b.pop(f, None)
-            else:
-                b[f] = val
-        b["locked"] = bool(ov["locked"]) if "locked" in ov else _default_locked(k)
-
-
-def load_overrides() -> None:
-    BANNER_OVERRIDES.clear()
-    try:
-        with open(_OVERRIDE_PATH, encoding="utf-8") as f:
-            data = _json.load(f)
-        for k, v in data.items():
-            if k in BANNERS and isinstance(v, dict):
-                BANNER_OVERRIDES[k] = v
-    except (FileNotFoundError, ValueError, OSError):
-        pass
-    apply_overrides()
-
-
-def save_overrides() -> None:
-    tmp = _OVERRIDE_PATH + ".tmp"
-    with open(tmp, "w", encoding="utf-8") as f:
-        _json.dump(BANNER_OVERRIDES, f, ensure_ascii=False, indent=2)
-    _os.replace(tmp, _OVERRIDE_PATH)
-
-
-_UNSET = object()
-
-
-def set_banner_override(key: str, *, locked=_UNSET, starts_at=_UNSET, ends_at=_UNSET) -> None:
-    """Đặt ghi đè cho banner `key`. Trường nào để _UNSET thì giữ nguyên; starts_at/ends_at = None -> bỏ giới hạn."""
-    if key not in BANNERS:
-        raise KeyError(key)
-    ov = BANNER_OVERRIDES.setdefault(key, {})
-    if locked is not _UNSET:
-        ov["locked"] = bool(locked)
-    if starts_at is not _UNSET:
-        ov["starts_at"] = starts_at.isoformat() if starts_at else None
-    if ends_at is not _UNSET:
-        ov["ends_at"] = ends_at.isoformat() if ends_at else None
-    apply_overrides()
-    save_overrides()
-
-
-def clear_banner_override(key: str) -> None:
-    BANNER_OVERRIDES.pop(key, None)
-    apply_overrides()
-    save_overrides()
-
-
-def has_override(key: str) -> bool:
-    return bool(BANNER_OVERRIDES.get(key))
-
-
-def banner_status(key: str, now: datetime | None = None) -> str:
-    """"locked" | "always" | "upcoming" | "open" | "ended" — dùng cho bảng điều khiển !banner."""
-    b = BANNERS[key]
-    now = now or datetime.now(VN_TZ)
-    start, end = b.get("starts_at"), b.get("ends_at")
-    if end is not None and now >= end:
-        return "ended"
-    if b.get("locked"):
-        return "locked"
-    if start is None and end is None:
-        return "always"
-    if start is not None and now < start:
-        return "upcoming"
-    return "open"
-
-
-load_overrides()
+_load_overrides()
+_apply_overrides()
