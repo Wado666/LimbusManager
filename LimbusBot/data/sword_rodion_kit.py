@@ -82,15 +82,31 @@ TYPE_OVERRIDE: dict[str, str] = {}        # {"Tên skill": "blunt"} khi biết �
 IMG = {
     "profile": "https://limbuscompany.wiki.gg/images/Lobotomy_E.G.O_The_Sword_Sharpened_with_Tears_Rodion_Profile.png",   # og:image của trang wiki
     # --- Blessing ---
-    "blessing_idle": "", "blessing_idle_sprite": "", "blessing_attack": "", "blessing_focus": "",
-    "blessing_evade": "", "blessing_block": "", "blessing_hurt": "",
+    "blessing_idle": "https://limbuscompany.wiki.gg/images/Lobotomy_E.G.O_The_Sword_Sharpened_with_Tears_Rodion_Idle_Animation.gif",
+    "blessing_idle_sprite": "https://limbuscompany.wiki.gg/images/Lobotomy_E.G.O_The_Sword_Sharpened_with_Tears_Rodion_Idle_Sprite.png",
+    "blessing_attack": "https://limbuscompany.wiki.gg/images/Lobotomy_E.G.O_The_Sword_Sharpened_with_Tears_Rodion_Moving_Sprite.png",
+    "blessing_focus": "https://limbuscompany.wiki.gg/images/Lobotomy_E.G.O_The_Sword_Sharpened_with_Tears_Rodion_Moving_Sprite.png",
+    "blessing_evade": "https://limbuscompany.wiki.gg/images/Lobotomy_E.G.O_The_Sword_Sharpened_with_Tears_Rodion_Evade_Sprite.png",
+    "blessing_block": "https://limbuscompany.wiki.gg/images/Lobotomy_E.G.O_The_Sword_Sharpened_with_Tears_Rodion_Guard_Sprite.png",
+    "blessing_hurt": "https://limbuscompany.wiki.gg/images/Lobotomy_E.G.O_The_Sword_Sharpened_with_Tears_Rodion_Hurt_Sprite.png",
     # --- Despair (thiếu -> rơi về Blessing) ---
-    "despair_idle": "", "despair_idle_sprite": "", "despair_attack": "", "despair_focus": "",
-    "despair_evade": "", "despair_block": "", "despair_hurt": "",
+    "despair_idle": "https://limbuscompany.wiki.gg/images/thumb/Lobotomy_EGO_The_Sword_Sharpened_with_Tears_Rodion_Idle_Animation_Despair.gif/1024px-Lobotomy_EGO_The_Sword_Sharpened_with_Tears_Rodion_Idle_Animation_Despair.gif?988e88",
+    "despair_idle_sprite": "https://limbuscompany.wiki.gg/images/thumb/Lobotomy_EGO_The_Sword_Sharpened_with_Tears_Rodion_Idle_Sprite_Despair.png/1024px-Lobotomy_EGO_The_Sword_Sharpened_with_Tears_Rodion_Idle_Sprite_Despair.png?fa56a2",
+    "despair_attack": "https://limbuscompany.wiki.gg/images/Lobotomy_E.G.O_The_Sword_Sharpened_with_Tears_Rodion_Moving_Sprite.png",
+    "despair_focus": "https://limbuscompany.wiki.gg/images/Lobotomy_E.G.O_The_Sword_Sharpened_with_Tears_Rodion_Moving_Sprite.png",
+    "despair_evade": "https://limbuscompany.wiki.gg/images/Lobotomy_E.G.O_The_Sword_Sharpened_with_Tears_Rodion_Evade_Sprite.png",
+    "despair_block": "https://limbuscompany.wiki.gg/images/Lobotomy_E.G.O_The_Sword_Sharpened_with_Tears_Rodion_Guard_Sprite.png",
+    "despair_hurt": "https://limbuscompany.wiki.gg/images/Lobotomy_E.G.O_The_Sword_Sharpened_with_Tears_Rodion_Hurt_Sprite.png",
     # --- ảnh/clip thẻ skill ---
-    "blessing_skill1": "", "blessing_skill2": "", "blessing_skill3": "", "blessing_defense": "",
-    "despair_skill1": "", "despair_skill2": "", "despair_skill3": "", "despair_defense": "",
-    "transition": "",   # cutscene đổi dạng (nếu có)
+    "blessing_skill1": "https://cdn.discordapp.com/attachments/1517544848918450191/1578144242381889577/Lobotomy_E.G.O_The_Sword_Sharpened_with_Tears_Rodion_Skill_1-1.gif?ex=6b298a5b&is=6b2838db&hm=c11b64d1c72c1bf7270e77e1b3f8c04dcdd119c6bf718a2392409d73bde6a572&",
+    "blessing_skill2": "https://cdn.discordapp.com/attachments/1517544848918450191/1578144365271060490/Lobotomy_E.G.O_The_Sword_Sharpened_with_Tears_Rodion_Skill_2-1.gif?ex=6b298a79&is=6b2838f9&hm=807f21af68ad33605fce49b286923303e19b92f17a8f24cc94eec7f717aadf20&",
+    "blessing_skill3": "https://cdn.discordapp.com/attachments/1517544848918450191/1578144391397113876/Lobotomy_E.G.O_The_Sword_Sharpened_with_Tears_Rodion_Skill_3-1.gif?ex=6b298a7f&is=6b2838ff&hm=01cc9658ee19cd620e9c761e76ce06962f3d6f228d0dd83008f2d2b4750980be&",
+    "blessing_defense": "https://cdn.discordapp.com/attachments/1517544848918450191/1578144495428440104/Lobotomy_E.G.O_The_Sword_Sharpened_with_Tears_Rodion_Defense_1.gif?ex=6b298a98&is=6b283918&hm=dff14ee8d8b7cb8087175296d82cc231073327ee5b635cc7dc64faa763161c86&",
+    "despair_skill1": "https://cdn.discordapp.com/attachments/1517544848918450191/1578146678110945280/Lobotomy_E.G.O_The_Sword_Sharpened_with_Tears_Rodion_Skill_1-2.gif?ex=6b298ca0&is=6b283b20&hm=90dc52ebf2e32157a36aaf323956dfee62473720dec7796553d7d2c51884585f&",
+    "despair_skill2": "https://cdn.discordapp.com/attachments/1517544848918450191/1578146708636962856/Lobotomy_E.G.O_The_Sword_Sharpened_with_Tears_Rodion_Skill_2-2.gif?ex=6b298ca7&is=6b283b27&hm=1d084674f67008f5b87f0474b64975709f593dbf6ee1ab8acc08902151b9fad0&",
+    "despair_skill3": "https://cdn.discordapp.com/attachments/1517544848918450191/1578146866200191198/Lobotomy_E.G.O_The_Sword_Sharpened_with_Tears_Rodion_Skill_3-2.gif?ex=6b298ccd&is=6b283b4d&hm=ae6109d6207c0d941129a29787fdd78ec5989bd36338957765f663121253435d&",
+    "despair_defense": "https://cdn.discordapp.com/attachments/1517544848918450191/1578146935171453128/Lobotomy_E.G.O_The_Sword_Sharpened_with_Tears_Rodion_Defense_2.gif?ex=6b298cdd&is=6b283b5d&hm=e30901e17f4f30a6418133e90bfdb4019a21ccafaf55b71c9bf8b68b5d6c497c&",
+    "transition": "https://cdn.discordapp.com/attachments/1517544848918450191/1578148923837517824/Lobotomy_E.G.O_The_Sword_Sharpened_with_Tears_Rodion_Acquisition_Video.gif?ex=6b298eb8&is=6b283d38&hm=999f3362b2192ce85048bca719718f9fe8907c6d5133aba1e446a6e7b96fcc72&",   # cutscene đổi dạng (nếu có)
 }
 
 

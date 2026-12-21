@@ -401,83 +401,6 @@ def on_combat_start(run, logs: list | None = None) -> None:
         st["nda_carrier_uid"] = None
         st["nda_stacks"] = 0
 
-    _apply_dynamic_gift_rules(run, "on_combat_start", logs)
-
-
-def _apply_dynamic_gift_rules(run, hook_name: str, logs: list) -> None:
-    """Thực thi các Gift Rule được cấu hình trực quan hoặc biên dịch từ LimbusManager."""
-    try:
-        from core import synced_compiler
-        rules = getattr(synced_compiler, "CUSTOM_GIFT_RULES", None) or {}
-    except Exception:
-        return
-    if not rules:
-        return
-
-    for gift_key in getattr(run, "team_gifts", []):
-        rule = rules.get(gift_key)
-        if not isinstance(rule, dict) or rule.get("hook") != hook_name:
-            continue
-        action = str(rule.get("action") or "").strip().lower()
-        amt = max(1, int(rule.get("amount", 1) or 1))
-        meta = DUNGEON_GIFTS.get(gift_key, {})
-        gift_title = meta.get("name", gift_key)
-        custom_log = str(rule.get("log_message") or "").strip()
-
-        if action == "power_all":
-            players = _alive_players(run)
-            for p in players:
-                gain_power(ensure_status(p), amt)
-            if players:
-                logs.append(custom_log or f"{gift_title}: cả đội +{amt} Power!")
-        elif action == "heal_all_pct":
-            players = _alive_players(run)
-            total_healed = sum(_heal_flat_percent(p, min(100, amt) / 100.0) for p in players)
-            if total_healed > 0:
-                logs.append(custom_log or f"{gift_title}: cả đội hồi {amt}% Max HP!")
-        elif action == "burn_all_enemies":
-            enemies = list(_alive_enemies(run).values())
-            for e in enemies:
-                gain_burn(ensure_status(e), amt)
-            if enemies:
-                logs.append(custom_log or f"{gift_title}: toàn bộ Quái +{amt} Burn!")
-        elif action == "bleed_all_enemies":
-            enemies = list(_alive_enemies(run).values())
-            for e in enemies:
-                gain_bleed(ensure_status(e), amt)
-            if enemies:
-                logs.append(custom_log or f"{gift_title}: toàn bộ Quái +{amt} Bleed!")
-        elif action == "rupture_all_enemies":
-            enemies = list(_alive_enemies(run).values())
-            for e in enemies:
-                gain_rupture(ensure_status(e), amt)
-            if enemies:
-                logs.append(custom_log or f"{gift_title}: toàn bộ Quái +{amt} Rupture!")
-        elif action == "tremor_all_enemies":
-            enemies = list(_alive_enemies(run).values())
-            for e in enemies:
-                gain_tremor(ensure_status(e), amt)
-            if enemies:
-                logs.append(custom_log or f"{gift_title}: toàn bộ Quái +{amt} Tremor!")
-        elif action == "sink_all_enemies":
-            enemies = list(_alive_enemies(run).values())
-            for e in enemies:
-                gain_sink(ensure_status(e), amt)
-            if enemies:
-                logs.append(custom_log or f"{gift_title}: toàn bộ Quái +{amt} Sink!")
-        elif action == "fragile_all_enemies":
-            enemies = list(_alive_enemies(run).values())
-            for e in enemies:
-                apply_fragile(ensure_status(e), turns=amt)
-            if enemies:
-                logs.append(custom_log or f"{gift_title}: toàn bộ Quái Dễ Vỡ {amt} lượt!")
-        elif action == "flat_dmg_all_enemies":
-            enemies = list(_alive_enemies(run).values())
-            for e in enemies:
-                _flat_damage_enemy(e, amt)
-            if enemies:
-                logs.append(custom_log or f"{gift_title}: gây {amt} sát thương cố định lên toàn bộ Quái!")
-
 
 # =================================================================
 # HOOK 2 — TURN START (TRƯỚC khi tick DOT mỗi lượt)
@@ -564,8 +487,6 @@ def on_turn_start(run, logs: list) -> None:
                 e["stagger_turns"] = 0
                 gain_bleed(ensure_status(e), lvl * 6)
                 logs.append(f"🌾 **White Gossypium**: gột Choáng {e['name']}, gây {lvl * 6} Bleed!")
-
-    _apply_dynamic_gift_rules(run, "on_turn_start", logs)
 
 
 # =================================================================
@@ -811,8 +732,6 @@ def on_pre_action_reset(run, logs: list) -> None:
             logs.append(f"📜 **Special Contract**: {target['name']} chịu thêm {bonus} sát thương + Dễ Vỡ 2 lượt!")
             break
 
-    _apply_dynamic_gift_rules(run, "on_pre_action_reset", logs)
-
 
 # =================================================================
 # HOOK 4 — TURN END (SAU khi player["action"] đã reset, cooldown/tick buff-debuff đã
@@ -936,8 +855,6 @@ def on_turn_end(run, logs: list) -> None:
                 logs.append(f"🤐 **Non-disclosure Agreement**: {new_carrier['name']} nhận buff mới (+Power, hồi 49% Max HP)!")
 
         st["nda_hp_snapshot"] = {uid: p["hp"] for uid, p in run.players.items() if p.get("hp", 0) > 0}
-
-    _apply_dynamic_gift_rules(run, "on_turn_end", logs)
 
     # 🎡 (giữ tương thích ngược tên cũ nếu save_state.json cũ còn "wheel_of_fate" —
     # gift_key này KHÔNG còn tồn tại trong DUNGEON_GIFTS mới, has_gift() tự trả False,
