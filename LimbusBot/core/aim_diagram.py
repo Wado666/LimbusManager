@@ -101,7 +101,7 @@ def render_png(ov: dict, plan: dict | None = None, title: str = "") -> bytes | N
     S = 2                                   # siêu lấy mẫu cho nét mượt
     W, BH, GAP, HH = 940, 50, 12, 26
     LX, LW, RX, RW = 30, 270, 640, 270
-    top = 54 if title else 20
+    top = 74 if title else 40
     pos_l, pos_r, boxes_r = {}, {}, []
     y = top
     for s in mine:
@@ -135,6 +135,7 @@ def render_png(ov: dict, plan: dict | None = None, title: str = "") -> bytes | N
 
     if title:
         text((LX, 14), title, f_t)
+    text((LX, top - 24), "Thu tu ra don: tren -> duoi (spd cao truoc)", f_s, (170, 174, 184))
     # hộp bên trái
     for s in mine:
         cx, cy = pos_l[s["slot"]]
@@ -142,7 +143,7 @@ def render_png(ov: dict, plan: dict | None = None, title: str = "") -> bytes | N
         ak = ((plan or {}).get(s["slot"], {}).get("kind") if plan is not None else s.get("plan_kind"))
         acol, alab = ACTION.get(ak, ((88, 101, 242), ""))
         d.rounded_rectangle(sc(LX, y0, LX + LW, y0 + BH), radius=8 * S, fill=(47, 49, 54), outline=acol, width=2 * S)
-        text((LX + 10, y0 + 6), f"Slot {s['slot'] + 1}   spd {s.get('speed', '?')}", f_b)
+        text((LX + 10, y0 + 6), f"#{mine.index(s) + 1}  Slot {s['slot'] + 1}   spd {s.get('speed', '?')}", f_b)
         if alab:   # nhan loai hanh dong o goc phai hop
             tw = d.textlength(alab, font=f_s) / S
             text((LX + LW - tw - 10, y0 + 8), alab, f_s, acol)
@@ -207,7 +208,8 @@ def render_png(ov: dict, plan: dict | None = None, title: str = "") -> bytes | N
             arrow(p2, q2, col, 4)
             if both:
                 arrow(q2, p2, col, 4)
-        labels.append(((p[0] + q[0]) / 2, (p[1] + q[1]) / 2, lab, col))
+        t = (0.3, 0.5, 0.7)[len(labels) % 3]   # so le nhãn cho đỡ chồng nhau
+        labels.append((p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t, lab, col))
     for mx, my, lab, col in labels:
         tw = d.textlength(lab, font=f_s) / S
         d.rounded_rectangle(sc(mx - tw / 2 - 6, my - 10, mx + tw / 2 + 6, my + 10), radius=6 * S, fill=(30, 31, 34), outline=col, width=S)

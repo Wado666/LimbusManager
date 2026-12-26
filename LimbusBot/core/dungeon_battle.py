@@ -420,6 +420,7 @@ BOSS_ID_WEIGHTS: dict = {
     RIEN_BOSS_KEY: 0.35,        # hiếm: ~5% mỗi Tầng Boss (0.35 / 7.35)
 }
 BOSS_ID_EXCLUDED_KEYS = ("the black silence", "angelica")   # Roland + Angelica: không bao giờ xuất hiện trong Dungeon
+BOSS_ID_MAX_BASE_HP = 1000  # HP gốc (chưa nhân) từ mức này trở lên = Boss Id chưa remake -> không vào Dungeon
 RIEN_BOSS_LUNACY = 2000     # thưởng thêm khi hạ Rien (mỗi người còn sống)
 RIEN_BOSS_TICKETS = 10      # số Vé Quay khi hạ Rien (thay cho roll_boss_ticket_reward(); vẫn tính vào trần 3 lần/tuần)
 
@@ -745,6 +746,7 @@ class DungeonRun:
             # đúng ngay ở on_combat_start()/on_turn_start() kế tiếp, lưu thêm chỉ tổ cồng
             # kềnh mà không cần thiết.
             "team_gifts": getattr(self, "team_gifts", []),
+            "gift_pack": getattr(self, "gift_pack", None),
         }
 
     @classmethod
@@ -792,6 +794,7 @@ class DungeonRun:
         # 🎁 team_gifts — khôi phục Gift đã ban cho cả đội (xem core/dungeon_gift_engine.py
         # + ghi chú tương ứng ở to_dict()). Mặc định [] cho save cũ chưa có field này.
         run.team_gifts = data.get("team_gifts", [])
+        run.gift_pack = data.get("gift_pack")
 
         # 🎰 FIX (28/08/2026): giống hệt bug coin_trigger_events/team_gifts ở trên —
         # action_slots.py (slots_enabled/slot_state/slots_used/slot_rounds_resolved/
@@ -1049,8 +1052,8 @@ class DungeonRun:
         # ở Dungeon dưới BẤT KỲ hình thức nào — không làm quái thường, cũng không làm Boss. 2 id
         # này giờ nằm hẳn trong DUNGEON_EXCLUDED_KEYS bên dưới, y hệt "angelica".
         # 👑 Boss Id (xem BOSS_ID_WEIGHTS đầu file): CHỈ làm Boss ở Tầng chia hết cho 5, KHÔNG làm quái thường. Roland + Angelica bị loại hẳn.
-        BOSS_ONLY_KEYS = [k for k in BOSS_ID_WEIGHTS if k in IDENTITY_DB]
-        DUNGEON_EXCLUDED_KEYS = list(BOSS_ONLY_KEYS) + [k for k in BOSS_ID_EXCLUDED_KEYS if k in IDENTITY_DB]
+        BOSS_ONLY_KEYS = [k for k in BOSS_ID_WEIGHTS if k in IDENTITY_DB and get_max_hp(IDENTITY_DB[k]) < BOSS_ID_MAX_BASE_HP]
+        DUNGEON_EXCLUDED_KEYS = [k for k in BOSS_ID_WEIGHTS if k in IDENTITY_DB] + [k for k in BOSS_ID_EXCLUDED_KEYS if k in IDENTITY_DB]
         all_keys = [k for k in IDENTITY_DB.keys() if k not in DUNGEON_EXCLUDED_KEYS]
         # ---------------------
 
@@ -3223,9 +3226,34 @@ class DungeonRun:
 
     # --- 🎰 HAI PHA: gán hết Ô -> chạy chuỗi vòng Ô (combat.py::_run_pve_batch) ---
     def begin_batch(self) -> int:
+        self.last_speed_order = self.order_slots_by_speed()
         n = max([len(p.get("slot_queue") or []) for p in self.players.values() if p["hp"] > 0] + [1])
         self._batch_rounds = n
         return n
+
+    def order_slots_by_speed(self) -> list:
+        """Đổi chỗ các Ô ĐÃ GÁN của mỗi người: Speed cao ra trước, bằng Speed thì Ô số nhỏ trước.
+        Đổi luôn Speed, mục tiêu nhắm và Ô mà Quái đang nhắm vào, nên Clash/chặn hộ giữ nguyên cặp.
+        Trả [(speed, tên, Ô gốc)] xếp theo thứ tự ra đòn."""
+        report, done = [], set()
+        for uid, p in self.players.items():
+            queue = p.get("slot_queue") or []
+            if p["hp"] <= 0 or not queue:
+                continue
+            speeds = [self._player_slot_speed(p, k) for k in range(len(queue))]
+            order = sorted(range(len(queue)), key=lambda k: (-speeds[k], k))
+            new_of = {old: new for new, old in enumerate(order)}
+            p["slot_queue"] = [queue[k] for k in order]
+            p["slot_speeds"][:len(queue)] = [speeds[k] for k in order]
+            p["slot_aims"] = {new_of.get(k, k): v for k, v in (p.get("slot_aims") or {}).items()}
+            for e in self.enemies.values():
+                for a in list(e.get("slot_actions") or []) + [e.get("action")]:
+                    if a and id(a) not in done and a.get("target_id") == uid and a.get("target_slot") in new_of:
+                        a["target_slot"] = new_of[a["target_slot"]]
+                        done.add(id(a))
+            report += [(speeds[k], p["name"], k) for k in order]
+        report.sort(key=lambda t: (-t[0], t[2]))
+        return report
 
     def end_batch(self) -> None:
         self._batch_rounds = None
@@ -3527,7 +3555,7 @@ class DungeonRun:
                 living[eid]["slot_actions"].append(living[eid].get("action"))
         for eid, e in living.items():
             e["action"] = e["slot_actions"][0]
-            _bonus = bind_speed_bonus(ensure_status(e))
+            _bonus = bind_speed_bonus(ensure_status(e)) - dungeon_gift_engine.enemy_speed_penalty(self)
             if e.get("equip_key") == rien_kit.RIEN_KEY and rien_state.state(e)["furioso_turn"]:
                 _bonus += 25   # lượt Furioso: Min & Max Speed +25
             e["slot_speeds"] = slot_phase.roll_slot_speeds(len(e["slot_actions"]), e.get("equip_key"), e.get("identity"), bonus=_bonus)
@@ -3851,7 +3879,8 @@ class DungeonRun:
             rows[eid] = sl
         # Mô phỏng từng vòng Ô bằng ĐÚNG hàm ghép của engine (_plan_enemy_slot) để bảng xem trước khớp lúc resolve.
         used_by = {eid: set() for eid in live}
-        for r in range(max([self.slots_total(pid) for pid in self.players] + [0])):
+        _rounds = max([self.slots_total(pid) for pid in self.players] + [0])
+        for r in sorted(range(_rounds), key=lambda k: (-self._player_slot_speed(p, k), k) if k < total else (0, k)):
             for eid, e in live.items():
                 j, kind, cands = self._plan_enemy_slot(eid, e, r, used_by[eid], preview=True)
                 if j is None:
@@ -3908,13 +3937,16 @@ class DungeonRun:
                                                if self._is_player_rien(_p) and _p.get("hp", 0) > 0}
                                               | {don_state.state(_p).get("target") for _p in self.players.values()
                                                  if self._is_player_don(_p) and _p.get("hp", 0) > 0})})
+        mine.sort(key=lambda s: (-s["speed"], s["slot"]))
+        for q in enemies:
+            q["slots"] = sorted(q["slots"], key=lambda x: (-(x["speed"] or 0), x["slot"]))
         return {"mine": mine, "enemies": enemies, "prescript_on_me": [eid for eid, t in _pt_by.items() if t == uid]}
 
     def _player_slot_speed(self, p: dict, r: int) -> int:
         """Speed của Ô thứ r (0-based) của người chơi — tung lười lúc cần, reset mỗi turn."""
         sp = p.setdefault("slot_speeds", [])
         while len(sp) <= r:
-            sp.extend(slot_phase.roll_slot_speeds(1, p.get("equip_key"), p.get("identity"), bonus=bind_speed_bonus(ensure_status(p)) + (don_state.speed_bonus(p) if self._is_player_don(p) else 0)))
+            sp.extend(slot_phase.roll_slot_speeds(1, p.get("equip_key"), p.get("identity"), bonus=bind_speed_bonus(ensure_status(p)) + (don_state.speed_bonus(p) if self._is_player_don(p) else 0) + dungeon_gift_engine.speed_bonus(self)))
         return sp[r]
 
     def _enemy_slot_speed(self, e: dict, r: int):
@@ -6527,7 +6559,8 @@ class DungeonRun:
                 splash_act["_wt_plan"] = _plan   # Atk Weight: áp bằng xu thật khi engine tung; không tung được thì rơi về số roll sẵn (hậu xử lý)
 
 
-        for pid, p in self.players.items():
+        _turn_order = sorted(self.players.items(), key=lambda kv: -self._player_slot_speed(kv[1], _r)) if self.slots_enabled else list(self.players.items())
+        for pid, p in _turn_order:
             if p["hp"] <= 0 or not p["action"]: continue
             self._flush_weight_logs(logs)   # dòng Atk Weight của người trước thuộc đúng đoạn log của họ
             action_boundaries.append((p["name"], len(logs)))

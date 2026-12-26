@@ -3194,6 +3194,10 @@ class CombatCog(commands.Cog):
         try:
             if n > 1:
                 await ctx.send(f"🎰 Đã gán hết Ô — bắt đầu chuỗi **{n} vòng Ô** (Ô 1 của mọi người đối đầu trước, rồi Ô 2...).")
+            if n > 1 and getattr(game, "last_speed_order", None):
+                await ctx.send(("⚡ **Thứ tự ra đòn:** " + " → ".join(
+                    f"⚡{sp} {name} (Ô {k + 1})" for sp, name, k in game.last_speed_order))[:1900]
+                    + "\nTrong log bên dưới, Ô được đánh số lại theo thứ tự này.")
             for k in range(n):
                 _, _, g2 = self.find_battle(ctx.channel.id, ctx.author.id)
                 if g2 is not game or game.turn != turn0 or game.floor != floor0:
@@ -5733,7 +5737,20 @@ class CombatCog(commands.Cog):
                 # việc gửi thẳng embed Tầng + quái ngay lập tức như trước. `key` ở đây
                 # CHÍNH LÀ channel_id cho mode "pve" (xem DungeonCog.find_battle()) —
                 # dùng đúng key này để khớp với sảnh Room đã mở lúc /dungeon khởi động.
-                await send_floor_room_lobby(ctx, self.bot, key, game)
+                # 🎁 Chọn 1/3 Gift (theo Pack Tầng vừa xong) -> chọn Pack Tầng mới -> mở sảnh Room.
+                from core import dungeon_gift_ui
+
+                async def _open_floor():
+                    await send_floor_room_lobby(ctx, self.bot, key, game)
+
+                async def _choose_pack():
+                    try:
+                        save_state(self.bot)
+                    except Exception:
+                        logging.exception("save_state sau khi chọn Gift lỗi")
+                    await dungeon_gift_ui.send_pack_choice(ctx, game, _open_floor)
+
+                await dungeon_gift_ui.send_gift_reward(ctx, game, _choose_pack)
                     
             elif outcome["wiped"]:
                 embed.add_field(name="❌ TOÀN DIỆT!", value="Tổ đội đã gục ngã.", inline=False)

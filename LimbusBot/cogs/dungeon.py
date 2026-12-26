@@ -18,6 +18,7 @@ from core.economy import (
 from core.storage import save_state
 from core.hardcore_roles import sync_dead_role_for_member, announce_hardcore_death
 from core.dungeon_rooms_ui import send_floor_room_lobby
+from core import dungeon_gift_ui
 from core import inventory as inv
 from data.artifacts import get_artifact, DUNGEON_ARTIFACTS
 from data.dungeon_gifts_db import DUNGEON_GIFTS
@@ -657,7 +658,10 @@ class DungeonCog(commands.Cog):
         # gửi thẳng embed Tầng + quái ngay lập tức như trước. Combat của Tầng này vẫn
         # đã được DungeonRun tự sinh sẵn ở trên (run = DungeonRun(party_info)), chỉ
         # LỘ RA khi có người bấm 1 Room loại Combat hoặc bấm "Main Chamber".
-        await send_floor_room_lobby(ctx, self.bot, ctx.channel.id, run)
+        async def _open_floor():
+            await send_floor_room_lobby(ctx, self.bot, ctx.channel.id, run)
+
+        await dungeon_gift_ui.send_pack_choice(ctx, run, _open_floor)
 
     @commands.hybrid_command(name="quit", description="Bỏ phiếu thoát khỏi hầm ngục hiện tại.")
     async def quit(self, ctx: commands.Context):
@@ -1082,7 +1086,7 @@ class DungeonCog(commands.Cog):
         if not gift_keys:
             embed.description = (
                 "Tổ đội **chưa nhận được** E.G.O Gift nào trong lượt Dungeon này.\n"
-                "Gift chỉ rơi ra ngẫu nhiên từ 1 số Room Sự Kiện nhất định (VD *Bàn Thờ "
+                "Qua mỗi Tầng được chọn 1 trong 3 Gift; Gift cũng rơi từ 1 số Room Sự Kiện nhất định (VD *Bàn Thờ "
                 "Cầu Nguyện Bỏ Hoang*, *Rương Khoá Kép*, *Hộp Tiếp Tế Còn Sót Lại Từ Đợt "
                 "Tràn Trước*...) — không mua/chọn được."
             )
@@ -1102,6 +1106,8 @@ class DungeonCog(commands.Cog):
                 rarity_emoji = GIFT_RARITY_EMOJI.get(data["rarity"], "⚪")
                 lines.append(f"{rarity_emoji} **{data['name']}**\n　_{data['desc']}_")
             embed.description = "\n\n".join(lines)
+            if len(embed.description) > 4000:
+                embed.description = "\n".join(l.split("\n")[0] for l in lines)[:4000]
 
         embed.set_footer(
             text="Gift áp dụng TỰ ĐỘNG mỗi lượt, cả team dùng chung — không có lệnh nào "
