@@ -23,7 +23,7 @@ from core import dungeon_gift_engine
 from core import dungeon_shop_ui
 from core import inventory as inv
 from data.artifacts import get_artifact, DUNGEON_ARTIFACTS
-from data.dungeon_gifts_db import DUNGEON_GIFTS
+from data.dungeon_gifts_db import DUNGEON_GIFTS, TIER_ROMAN
 import data.assets as assets
 
 # Emoji hiển thị theo tier Cổ Vật ở embed /inventory — chỉ để trang trí, KHÔNG ảnh
@@ -1106,6 +1106,10 @@ class DungeonCog(commands.Cog):
 
         embed = discord.Embed(title=f"🎁 E.G.O Gift Của Tổ Đội — 💰 {getattr(run, 'cost', 0)} Cost", color=0xF1C40F)
 
+        bottles = " · ".join(f"{dungeon_gift_engine.bottle_name(r)} ×{n}" for r, n in getattr(run, "bottles", {}).items() if n)
+        if bottles:
+            embed.add_field(name="Kho Chai (bán / fusion ở Shop)", value=bottles, inline=False)
+
         if not gift_keys:
             embed.description = (
                 "Tổ đội **chưa nhận được** E.G.O Gift nào trong lượt Dungeon này.\n"
@@ -1127,7 +1131,7 @@ class DungeonCog(commands.Cog):
                     lines.append(f"❓ `{key}` — _(Gift đã ngừng hỗ trợ)_")
                     continue
                 rarity_emoji = GIFT_RARITY_EMOJI.get(data["rarity"], "⚪")
-                lines.append(f"{rarity_emoji} **{dungeon_gift_engine.gift_title(run, key)}**\n　_{dungeon_gift_engine.gift_desc(run, key)}_")
+                lines.append(f"{rarity_emoji} **{dungeon_gift_engine.gift_title(run, key)}** · Bậc {TIER_ROMAN[data['rarity']]}\n　_{dungeon_gift_engine.gift_desc(run, key)}_")
             embed.description = "\n\n".join(lines)
             if len(embed.description) > 4000:
                 embed.description = "\n".join(l.split("\n")[0] for l in lines)[:4000]

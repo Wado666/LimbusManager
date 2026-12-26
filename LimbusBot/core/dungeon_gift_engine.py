@@ -4,14 +4,17 @@
 """
 import random
 
-from data.dungeon_gifts_db import DUNGEON_GIFTS, KEYWORDS, gifts_by_rarity, describe
+from data.dungeon_gifts_db import DUNGEON_GIFTS, KEYWORDS, TIER_ROMAN, gifts_by_rarity, describe
 from core.status_effects import (
     ensure_status, gain_burn, gain_bleed, gain_rupture, gain_tremor, gain_sink, gain_power,
     apply_fragile, queue_next_turn, grant_shield_percent_hp,
 )
 from core.damage_types import get_damage_type_for_action, normalize_damage_type
 
-RARITY_WEIGHTS: dict[str, int] = {"common": 55, "rare": 32, "epic": 11, "legendary": 2}
+# Tỉ lệ ra theo BẬC (I, II, III, IV): chọn bậc trước rồi mới chọn món trong bậc.
+RARITY_WEIGHTS: dict[str, int] = {"common": 50, "rare": 32, "epic": 14, "legendary": 4}
+# Giá bán Chai (đổi từ Gift trùng). Luôn thấp hơn giá mua rẻ nhất cùng bậc để không mua-bán lấy lời.
+BOTTLE_VALUE: dict[str, int] = {"common": 120, "rare": 160, "epic": 210, "legendary": 340}
 CHOICES_PER_FLOOR = 3
 CHARGE_COST, CHARGE_BONUS = 5, 0.30
 POISE_CHANCE, POISE_BONUS, POISE_MAX = 0.05, 0.50, 20
@@ -288,35 +291,67 @@ def add_specific_gift(run, gift_key: str) -> bool:
     return True
 
 
-def _pool(run) -> list[str]:
-    """Gift chưa có, đúng hệ của Pack đang chọn (hết hệ đó thì lấy toàn bộ)."""
-    owned = set(getattr(run, "team_gifts", []))
-    left = [k for k in DUNGEON_GIFTS if k not in owned]
-    pack = getattr(run, "gift_pack", None)
-    return [k for k in left if DUNGEON_GIFTS[k].get("keyword") == pack] or left
+def droppable() -> list[str]:
+    """Gift rơi được bình thường (trừ thành phẩm chỉ Fusion)."""
+    return [k for k, d in DUNGEON_GIFTS.items() if not d.get("fusion_only")]
 
 
-def roll_choices(run, count: int = CHOICES_PER_FLOOR) -> list[str]:
-    """`count` Gift KHÁC NHAU, trọng số theo độ hiếm. Thiếu hàng trong hệ thì bù Gift hệ khác."""
-    pool = _pool(run)
-    if len(pool) < count:
-        owned = set(getattr(run, "team_gifts", []))
-        pool += [k for k in DUNGEON_GIFTS if k not in owned and k not in pool]
-    picked = []
+def pick(pool: list, count: int = 1) -> list[str]:
+    """`count` món khác nhau: chọn bậc theo RARITY_WEIGHTS, rồi chọn đều trong bậc."""
+    pool, picked = list(pool), []
     while pool and len(picked) < count:
-        k = random.choices(pool, weights=[RARITY_WEIGHTS.get(DUNGEON_GIFTS[x]["rarity"], 1) for x in pool], k=1)[0]
-        pool.remove(k)
-        picked.append(k)
+        tiers = sorted({DUNGEON_GIFTS[k]["rarity"] for k in pool})
+        tier = random.choices(tiers, weights=[RARITY_WEIGHTS.get(t, 1) for t in tiers], k=1)[0]
+        key = random.choice([k for k in pool if DUNGEON_GIFTS[k]["rarity"] == tier])
+        pool.remove(key)
+        picked.append(key)
     return picked
 
 
+def bottle_name(rarity: str) -> str:
+    return f"🧪 Chai E.G.O Bậc {TIER_ROMAN[rarity]}"
+
+
+def obtain_gift(run, key: str) -> str | None:
+    """Nhận 1 Gift: món mới -> "gift"; đã có rồi -> đổi thành Chai cùng bậc, trả "bottle"."""
+    if key not in DUNGEON_GIFTS:
+        return None
+    if add_specific_gift(run, key):
+        return "gift"
+    rarity = DUNGEON_GIFTS[key]["rarity"]
+    bottles = dict(getattr(run, "bottles", {}))
+    bottles[rarity] = bottles.get(rarity, 0) + 1
+    run.bottles = bottles
+    return "bottle"
+
+
+def received_text(key: str, result: str) -> str:
+    name = DUNGEON_GIFTS[key]["name"]
+    if result == "bottle":
+        return f"{name} (trùng → {bottle_name(DUNGEON_GIFTS[key]['rarity'])})"
+    return name
+
+
+def _pool(run) -> list[str]:
+    """Gift rơi được, đúng hệ của Pack đang chọn. Có thể gồm món đã có (nhận trùng -> Chai)."""
+    pack = getattr(run, "gift_pack", None)
+    return [k for k in droppable() if DUNGEON_GIFTS[k].get("keyword") == pack] or droppable()
+
+
+def roll_choices(run, count: int = CHOICES_PER_FLOOR) -> list[str]:
+    """`count` Gift KHÁC NHAU. Thiếu hàng trong hệ thì bù Gift hệ khác."""
+    pool = _pool(run)
+    if len(pool) < count:
+        pool += [k for k in droppable() if k not in pool]
+    return pick(pool, count)
+
+
 def give_random_gift(run, rarity: str | None = None) -> str | None:
-    """1 Gift ngẫu nhiên (Room sự kiện), ưu tiên đúng Pack đang chọn."""
+    """1 Gift ngẫu nhiên (Room sự kiện). Trả tên để hiển thị (ghi rõ nếu đã đổi thành Chai)."""
     pool = _pool(run)
     if rarity:
         pool = [k for k in pool if DUNGEON_GIFTS[k]["rarity"] == rarity] or pool
     if not pool:
         return None
-    picked = random.choices(pool, weights=[RARITY_WEIGHTS.get(DUNGEON_GIFTS[k]["rarity"], 1) for k in pool], k=1)[0]
-    add_specific_gift(run, picked)
-    return picked
+    key = pick(pool)[0]
+    return received_text(key, obtain_gift(run, key))

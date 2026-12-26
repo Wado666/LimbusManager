@@ -495,6 +495,14 @@
     "desc": "\u0110\u1EA7u T\u1EA7ng: r\u1EA3i 6 Burn ng\u1EABu nhi\u00EAn l\u00EAn Qu\u00E1i. \u0110\u00E1nh Qu\u00E1i (m\u1EE5c ti\u00EAu \u0111ang Burn): r\u1EA3i 2 Burn ng\u1EABu nhi\u00EAn l\u00EAn Qu\u00E1i.",
     "extra": {}
   },
+  "hemorrhagic_shock": {
+    "name": "Hemorrhagic Shock",
+    "emoji": "\uD83E\uDE78",
+    "rarity": "legendary",
+    "cost": 405,
+    "desc": "\u0110\u1EA7u l\u01B0\u1EE3t: g\u00E2y 3 Bleed l\u00EAn to\u00E0n b\u1ED9 Qu\u00E1i. \u0110\u00E1nh Qu\u00E1i: g\u00E2y 3 Bleed l\u00EAn m\u1EE5c ti\u00EAu.",
+    "extra": {}
+  },
   "high_tensility_shoes": {
     "name": "High-tensility Shoes",
     "emoji": "\uD83C\uDFF9",
@@ -517,6 +525,14 @@
     "rarity": "epic",
     "cost": 264,
     "desc": "\u0110\u1EA7u T\u1EA7ng (T\u1EA7ng Boss): c\u1EA3 \u0111\u1ED9i \u002B2 Damage Up. \u0110\u1EA7u l\u01B0\u1EE3t (T\u1EA7ng Boss): c\u1EA3 \u0111\u1ED9i \u002B1 Damage Up.",
+    "extra": {}
+  },
+  "interlocked_cogs": {
+    "name": "Interlocked Cogs",
+    "emoji": "\uD83C\uDF0B",
+    "rarity": "rare",
+    "cost": 200,
+    "desc": "\u0110\u00E1nh Qu\u00E1i (\u0111\u00F2n \u22652 xu): g\u00E2y 2 Tremor l\u00EAn m\u1EE5c ti\u00EAu.",
     "extra": {}
   },
   "keenbranch": {
@@ -615,6 +631,14 @@
     "desc": "\u0110\u00E1nh Qu\u00E1i: g\u00E2y 4 Sinking l\u00EAn m\u1EE5c ti\u00EAu.",
     "extra": {}
   },
+  "millarca": {
+    "name": "Millarca",
+    "emoji": "\uD83E\uDE78",
+    "rarity": "rare",
+    "cost": 200,
+    "desc": "\u0110\u00E1nh Qu\u00E1i (m\u1EE5c ti\u00EAu \u0111ang Bleed): b\u1EA1n h\u1ED3i 3% Max HP.",
+    "extra": {}
+  },
   "moment_of_sentencing": {
     "name": "Moment of Sentencing",
     "emoji": "\u2694\uFE0F",
@@ -661,6 +685,14 @@
     "rarity": "legendary",
     "cost": 395,
     "desc": "\u0110\u1EA7u T\u1EA7ng: c\u1EA3 \u0111\u1ED9i nh\u1EADn Khi\u00EAn 40% Max HP. \u0110\u1EA7u l\u01B0\u1EE3t: c\u1EA3 \u0111\u1ED9i \u002B2 Damage Up.",
+    "extra": {}
+  },
+  "octagonal_bolt": {
+    "name": "T-1B Octagonal Bolt",
+    "emoji": "\u26A1",
+    "rarity": "rare",
+    "cost": 200,
+    "desc": "\u0110\u1EA7u l\u01B0\u1EE3t: c\u1EA3 \u0111\u1ED9i \u002B1 Charge (\u0111\u1EE7 5 th\u00EC x\u1EA3 \u002B30% dmg). Cu\u1ED1i l\u01B0\u1EE3t: c\u1EA3 \u0111\u1ED9i h\u1ED3i 3% Max HP.",
     "extra": {}
   },
   "old_wooden_doll": {
@@ -807,12 +839,28 @@
     "desc": "\u0110\u00E1nh Qu\u00E1i (\u0111\u00F2n Pierce): \u002B35% s\u00E1t th\u01B0\u01A1ng. Th\u01B0\u1EDDng tr\u1EF1c: c\u1EA3 \u0111\u1ED9i \u002B1 Speed.",
     "extra": {}
   },
+  "purloined_flame": {
+    "name": "Purloined Flame",
+    "emoji": "\uD83D\uDD25",
+    "rarity": "legendary",
+    "cost": 400,
+    "desc": "\u0110\u1EA7u l\u01B0\u1EE3t: g\u00E2y 3 Burn l\u00EAn to\u00E0n b\u1ED9 Qu\u00E1i. \u0110\u00E1nh Qu\u00E1i (m\u1EE5c ti\u00EAu \u0111ang Burn): \u002B30% s\u00E1t th\u01B0\u01A1ng.",
+    "extra": {}
+  },
   "ragged_umbrella": {
     "name": "Ragged Umbrella",
     "emoji": "\uD83D\uDCA2",
     "rarity": "rare",
     "cost": 211,
     "desc": "\u0110\u00E1nh Qu\u00E1i (\u0111\u00F2n \u22652 xu): g\u00E2y 2 Rupture l\u00EAn m\u1EE5c ti\u00EAu.",
+    "extra": {}
+  },
+  "recollection": {
+    "name": "Recollection of a Certain Day",
+    "emoji": "\uD83C\uDFAF",
+    "rarity": "rare",
+    "cost": 200,
+    "desc": "\u0110\u1EA7u T\u1EA7ng: c\u1EA3 \u0111\u1ED9i \u002B6 Poise (5%/stack ra \u0111\u00F2n \u002B50% dmg).",
     "extra": {}
   },
   "red_order": {
@@ -831,6 +879,14 @@
     "desc": "\u0110\u1EA7u T\u1EA7ng: g\u00E2y 8 Bleed l\u00EAn to\u00E0n b\u1ED9 Qu\u00E1i. \u0110\u00E1nh Qu\u00E1i (m\u1EE5c ti\u00EAu \u0111ang Bleed): \u002B15% s\u00E1t th\u01B0\u01A1ng.",
     "extra": {}
   },
+  "reminiscence": {
+    "name": "Reminiscence",
+    "emoji": "\uD83C\uDFAF",
+    "rarity": "epic",
+    "cost": 260,
+    "desc": "\u0110\u1EA7u l\u01B0\u1EE3t: c\u1EA3 \u0111\u1ED9i \u002B3 Poise (5%/stack ra \u0111\u00F2n \u002B50% dmg). \u0110\u00E1nh Qu\u00E1i (\u0111\u00F2n \u22652 xu): \u002B15% s\u00E1t th\u01B0\u01A1ng.",
+    "extra": {}
+  },
   "respite": {
     "name": "Respite",
     "emoji": "\uD83E\uDE78",
@@ -845,6 +901,14 @@
     "rarity": "rare",
     "cost": 216,
     "desc": "Th\u01B0\u1EDDng tr\u1EF1c: to\u00E0n b\u1ED9 Qu\u00E1i -1 Speed. \u0110\u00E1nh Qu\u00E1i (m\u1EE5c ti\u00EAu \u0111ang Tremor): \u002B10% s\u00E1t th\u01B0\u01A1ng.",
+    "extra": {}
+  },
+  "ruptured_blood_sac": {
+    "name": "Ruptured Blood Sac",
+    "emoji": "\uD83E\uDE78",
+    "rarity": "epic",
+    "cost": 259,
+    "desc": "\u0110\u00E1nh Qu\u00E1i (m\u1EE5c ti\u00EAu \u0111ang Bleed): \u002B22% s\u00E1t th\u01B0\u01A1ng.",
     "extra": {}
   },
   "rusted_cutting_knife": {
@@ -877,6 +941,14 @@
     "rarity": "common",
     "cost": 155,
     "desc": "Th\u01B0\u1EDDng tr\u1EF1c: c\u1EA3 \u0111\u1ED9i \u002B1 Speed. \u0110\u00E1nh Qu\u00E1i (\u0111\u00F2n Slash): \u002B5% s\u00E1t th\u01B0\u01A1ng.",
+    "extra": {}
+  },
+  "secret_cookbook": {
+    "name": "Secret Cookbook",
+    "emoji": "\uD83D\uDD25",
+    "rarity": "epic",
+    "cost": 260,
+    "desc": "\u0110\u1EA7u l\u01B0\u1EE3t: g\u00E2y 2 Burn l\u00EAn to\u00E0n b\u1ED9 Qu\u00E1i.",
     "extra": {}
   },
   "shard_of_apocalypse": {
@@ -999,6 +1071,14 @@
     "desc": "\u0110\u00E1nh Qu\u00E1i (\u0111\u00F2n \u226512 dmg): g\u00E2y 1 Rupture l\u00EAn m\u1EE5c ti\u00EAu. \u0110\u00E1nh Qu\u00E1i (\u0111\u00F2n Slash): g\u00E2y 1 Rupture l\u00EAn m\u1EE5c ti\u00EAu.",
     "extra": {}
   },
+  "tangled_bones": {
+    "name": "Tangled Bones",
+    "emoji": "\uD83C\uDF0A",
+    "rarity": "rare",
+    "cost": 200,
+    "desc": "\u0110\u00E1nh Qu\u00E1i (m\u1EE5c ti\u00EAu \u0111ang Sinking): g\u00E2y 2 Sinking l\u00EAn m\u1EE5c ti\u00EAu.",
+    "extra": {}
+  },
   "tangled_bundle": {
     "name": "Tangled Bundle",
     "emoji": "\uD83E\uDE78",
@@ -1021,6 +1101,14 @@
     "rarity": "common",
     "cost": 160,
     "desc": "\u0110\u00E1nh Qu\u00E1i: g\u00E2y 2 Sinking l\u00EAn m\u1EE5c ti\u00EAu.",
+    "extra": {}
+  },
+  "thorny_rope_cuffs": {
+    "name": "Thorny Rope Cuffs",
+    "emoji": "\uD83D\uDCA2",
+    "rarity": "rare",
+    "cost": 200,
+    "desc": "\u0110\u1EA7u l\u01B0\u1EE3t: r\u1EA3i 2 Rupture ng\u1EABu nhi\u00EAn l\u00EAn Qu\u00E1i.",
     "extra": {}
   },
   "thrill": {

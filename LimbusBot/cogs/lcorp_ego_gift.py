@@ -134,7 +134,7 @@ class LCorpEgoGiftCog(commands.Cog):
             )
             return
 
-        pool = dungeon_gift_engine.gifts_by_rarity(rarity) if rarity else list(DUNGEON_GIFTS.keys())
+        pool = [k for k in dungeon_gift_engine.droppable() if not rarity or DUNGEON_GIFTS[k]["rarity"] == rarity]
         if not pool:
             await ctx.send("❌ Hiện chưa có Gift nào thuộc Cấp hiếm này trong dữ liệu.", ephemeral=True)
             return
@@ -142,8 +142,7 @@ class LCorpEgoGiftCog(commands.Cog):
         if rarity:
             gift_key = random.choice(pool)
         else:
-            weights = [dungeon_gift_engine.RARITY_WEIGHTS.get(DUNGEON_GIFTS[k]["rarity"], 1) for k in pool]
-            gift_key = random.choices(pool, weights=weights, k=1)[0]
+            gift_key = dungeon_gift_engine.pick(pool)[0]
 
         economy.deduct_currency(self.bot, ctx.author.id, ENKE_CURRENCY, cost)
         new_count = inv_add_item(self.bot, ctx.author.id, ego_gift_item_key(gift_key), 1)

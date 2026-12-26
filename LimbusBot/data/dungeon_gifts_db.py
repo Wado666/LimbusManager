@@ -14,7 +14,9 @@ KEYWORDS = {
     "general": "🎁 Không hệ",
 }
 RARITY_ORDER = ["common", "rare", "epic", "legendary"]
-RARITY_DISPLAY = {"common": "⚪ Common", "rare": "🟣 Rare", "epic": "🟠 Epic", "legendary": "🌟 Legendary"}
+TIER_ROMAN = {"common": "I", "rare": "II", "epic": "III", "legendary": "IV"}
+RARITY_DISPLAY = {"common": "⚪ Bậc I · Common", "rare": "🟣 Bậc II · Rare",
+                  "epic": "🟠 Bậc III · Epic", "legendary": "🌟 Bậc IV · Legendary"}
 
 _WHEN = {"floor": "Đầu Tầng", "turn": "Đầu lượt", "hit": "Đánh Quái", "kill": "Hạ Quái", "end": "Cuối lượt", "passive": "Thường trực"}
 _COND = {
@@ -217,6 +219,39 @@ _g("piece_of_relationship", "Piece of Relationship", "general", 4, 422, "floor p
 _g("lunar_memory", "Lunar Memory", "general", 5, 600, "floor fragile 3; turn dmgup 1")
 _g("ancient_effigy", "Ancient Effigy", "general", 4, 397, "passive haste 3")
 _g("non_disclosure_agreement", "Non-disclosure Agreement", "general", 4, 395, "floor shield 40; turn dmgup 2")
+
+# ---------------- ⚗️ NGUYÊN LIỆU & THÀNH PHẨM CHỈ FUSION MỚI CÓ ----------------
+_g("millarca", "Millarca", "bleed", 2, 200, "hit?has_bleed heal 3")
+_g("ruptured_blood_sac", "Ruptured Blood Sac", "bleed", 3, 259, "hit?has_bleed bonus 22")
+_g("interlocked_cogs", "Interlocked Cogs", "tremor", 2, 200, "hit?multicoin tremor 2")
+_g("thorny_rope_cuffs", "Thorny Rope Cuffs", "rupture", 2, 200, "turn spread_rupture 2")
+_g("tangled_bones", "Tangled Bones", "sinking", 2, 200, "hit?has_sink sink 2")
+_g("recollection", "Recollection of a Certain Day", "poise", 2, 200, "floor poise 6")
+_g("octagonal_bolt", "T-1B Octagonal Bolt", "charge", 2, 200, "turn charge 1; end heal 3")
+_g("secret_cookbook", "Secret Cookbook", "burn", 3, 260, "turn burn 2")
+_g("purloined_flame", "Purloined Flame", "burn", 4, 400, "turn burn 3; hit?has_burn bonus 30")
+_g("hemorrhagic_shock", "Hemorrhagic Shock", "bleed", 4, 405, "turn bleed 3; hit bleed 3")
+_g("reminiscence", "Reminiscence", "poise", 3, 260, "turn poise 3; hit?multicoin bonus 15")
+
+# Công thức (theo limbuscompany.tools/gift-fusion): thành phẩm -> nguyên liệu.
+# Thành phẩm KHÔNG rơi ở Shop / thưởng Tầng / Room / Fusion ngẫu nhiên.
+FUSION_RECIPES: dict[str, tuple] = {
+    "secret_cookbook": ("melted_paraffin", "stewpot"),
+    "soothe_the_dead": ("ashes_to_ashes", "dust_to_dust", "secret_cookbook"),
+    "purloined_flame": ("charred_disk", "burning_intellect", "hearthflame"),
+    "devotion": ("arrested_hymn", "millarca"),
+    "bloody_mist": ("smokes_and_wires", "rusted_muzzle", "devotion"),
+    "hemorrhagic_shock": ("grimy_iron_stake", "rusted_cutting_knife", "ruptured_blood_sac"),
+    "coupled_oscillation": ("nixie_divergence", "bell_of_truth", "interlocked_cogs"),
+    "enrapturing_trance": ("talisman_bundle", "standard_duty_battery", "thorny_rope_cuffs"),
+    "black_sheet_music": ("midwinter_nightmare", "headless_portrait", "tangled_bones"),
+    "reminiscence": ("pendant_of_nostalgia", "recollection"),
+    "lucky_pouch": ("four_leaf_clover", "ornamental_horseshoe", "reminiscence"),
+    "perpetual_motion": ("wrist_guards", "material_interference_field", "octagonal_bolt"),
+    "lunar_memory": ("sundered_memory", "punctured_memory", "crushed_memory"),
+}
+for _key in FUSION_RECIPES:
+    DUNGEON_GIFTS[_key]["fusion_only"] = True
 
 
 def gifts_by_rarity(rarity: str) -> list[str]:

@@ -750,6 +750,7 @@ class DungeonRun:
             "gift_pack": getattr(self, "gift_pack", None),
             "gift_levels": getattr(self, "gift_levels", {}),
             "cost": getattr(self, "cost", 0),
+            "bottles": getattr(self, "bottles", {}),
             "shop": getattr(self, "shop", None),
         }
 
@@ -801,6 +802,7 @@ class DungeonRun:
         run.gift_pack = data.get("gift_pack")
         run.gift_levels = data.get("gift_levels", {})
         run.cost = data.get("cost", 0)
+        run.bottles = data.get("bottles", {})
         run.shop = data.get("shop")
         run.offense_levels = {}
 

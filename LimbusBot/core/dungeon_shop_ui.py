@@ -7,7 +7,7 @@ from core import dungeon_gift_engine as engine
 from core import dungeon_shop as shop
 from core.economy import is_hardcore_hp_locked
 from core.storage import save_state
-from data.dungeon_gifts_db import DUNGEON_GIFTS, RARITY_DISPLAY
+from data.dungeon_gifts_db import DUNGEON_GIFTS, FUSION_RECIPES, KEYWORDS, RARITY_DISPLAY, TIER_ROMAN
 
 PAGE = 25
 
@@ -48,6 +48,88 @@ class _Picker(discord.ui.View):
                 self.add_item(button)
 
 
+class _FusionView(discord.ui.View):
+    """Chọn 2-3 nguyên liệu + hệ, xem trước công dụng và kết quả rồi mới ghép."""
+
+    def __init__(self, parent):
+        super().__init__(timeout=300)
+        self.parent, self.chosen, self.keyword, self.page = parent, [], None, 0
+        self._render()
+
+    def content(self) -> str:
+        run = self.parent.run
+        lines = ["⚗️ **Fusion** (miễn phí) — chọn 2 hoặc 3 nguyên liệu. Nguyên liệu và cấp nâng của chúng sẽ mất."]
+        for m in self.chosen:
+            lines.append(f"• **{shop.item_name(run, m)}** (Bậc {TIER_ROMAN[shop.item_rarity(m)]}): {shop.item_desc(run, m)}")
+        if len(self.chosen) >= 2:
+            p = shop.fusion_preview(run, self.chosen, self.keyword)
+            if "error" in p:
+                lines.append(f"❌ {p['error']}")
+            elif "recipe" in p:
+                d = DUNGEON_GIFTS[p["recipe"]]
+                dup = " (đã có → sẽ thành Chai)" if engine.has_gift(run, p["recipe"]) else ""
+                lines.append(f"✨ **Đúng công thức:** {d['name']} · {RARITY_DISPLAY[d['rarity']]}{dup}\n{d['desc']}")
+            else:
+                hint = f"ngẫu nhiên hệ {KEYWORDS[self.keyword]}" if self.keyword else "hãy chọn hệ"
+                lines.append(f"🎲 Kết quả: 1 Gift **Bậc {TIER_ROMAN[p['rarity']]}**, {hint} ({p['points']} điểm).")
+        return "\n".join(lines)[:2000]
+
+    def _render(self):
+        self.clear_items()
+        run = self.parent.run
+        items = shop.inventory_items(run)
+        self.chosen = [m for m in self.chosen if m in items]
+        pages = max(1, (len(items) - 1) // PAGE + 1)
+        self.page %= pages
+        chunk = items[self.page * PAGE:(self.page + 1) * PAGE]
+        if chunk:
+            materials = discord.ui.Select(
+                placeholder=f"Nguyên liệu (trang {self.page + 1}/{pages})", min_values=0, max_values=min(3, len(chunk)), row=0,
+                options=[discord.SelectOption(
+                    label=f"{shop.item_name(run, m)} · Bậc {TIER_ROMAN[shop.item_rarity(m)]}"[:100], value=m,
+                    description=shop.item_desc(run, m)[:100], default=m in self.chosen) for m in chunk])
+
+            async def pick_materials(interaction: discord.Interaction, select=materials, chunk=chunk):
+                kept = [m for m in self.chosen if m not in chunk]
+                self.chosen = (kept + list(select.values))[:3]
+                await self._redraw(interaction)
+
+            materials.callback = pick_materials
+            self.add_item(materials)
+        keyword = discord.ui.Select(
+            placeholder="Hệ của thành phẩm (bỏ qua nếu đúng công thức)", row=1,
+            options=[discord.SelectOption(label=label, value=k, default=k == self.keyword) for k, label in KEYWORDS.items()])
+
+        async def pick_keyword(interaction: discord.Interaction, select=keyword):
+            self.keyword = select.values[0]
+            await self._redraw(interaction)
+
+        keyword.callback = pick_keyword
+        self.add_item(keyword)
+        if pages > 1:
+            for text, step in (("◀", -1), ("▶", 1)):
+                button = discord.ui.Button(label=text, row=2)
+
+                async def turn(interaction: discord.Interaction, step=step):
+                    self.page += step
+                    await self._redraw(interaction)
+
+                button.callback = turn
+                self.add_item(button)
+        confirm = discord.ui.Button(label="⚗️ Ghép", style=discord.ButtonStyle.danger, row=2)
+
+        async def do_fuse(interaction: discord.Interaction):
+            chosen, chosen_keyword = list(self.chosen), self.keyword
+            await self.parent.apply(interaction, lambda: shop.fuse(self.parent.run, chosen, chosen_keyword))
+
+        confirm.callback = do_fuse
+        self.add_item(confirm)
+
+    async def _redraw(self, interaction: discord.Interaction):
+        self._render()
+        await interaction.response.edit_message(content=self.content(), view=self)
+
+
 class ShopView(discord.ui.View):
     def __init__(self, bot, channel_id: int, run, on_leave):
         super().__init__(timeout=None)
@@ -55,12 +137,16 @@ class ShopView(discord.ui.View):
         self.floor, self.message = run.floor, None
         for label, style, handler, row in (
             ("🛒 Mua Gift", discord.ButtonStyle.primary, self.buy, 0),
-            ("⬆️ Nâng cấp", discord.ButtonStyle.primary, self.upgrade, 0),
-            ("⚗️ Fusion", discord.ButtonStyle.primary, self.fusion, 0),
-            ("❤️ Hồi máu / SP", discord.ButtonStyle.success, self.heal, 1),
-            ("✨ Hồi sinh", discord.ButtonStyle.success, self.revive, 1),
-            ("🔁 Đổi ID", discord.ButtonStyle.secondary, self.swap, 1),
-            ("🚪 Rời Shop", discord.ButtonStyle.danger, self.leave, 2),
+            ("💰 Bán", discord.ButtonStyle.primary, self.sell, 0),
+            ("🔄 Refresh", discord.ButtonStyle.secondary, self.refresh, 0),
+            ("🎯 Refresh theo hệ", discord.ButtonStyle.secondary, self.refresh_keyword, 0),
+            ("⬆️ Nâng cấp", discord.ButtonStyle.primary, self.upgrade, 1),
+            ("⚗️ Fusion", discord.ButtonStyle.primary, self.fusion, 1),
+            ("📖 Công thức", discord.ButtonStyle.secondary, self.recipes, 1),
+            ("❤️ Hồi máu / SP", discord.ButtonStyle.success, self.heal, 2),
+            ("✨ Hồi sinh", discord.ButtonStyle.success, self.revive, 2),
+            ("🔁 Đổi ID", discord.ButtonStyle.secondary, self.swap, 2),
+            ("🚪 Rời Shop", discord.ButtonStyle.danger, self.leave, 3),
         ):
             button = discord.ui.Button(label=label, style=style, row=row)
             button.callback = handler
@@ -71,8 +157,14 @@ class ShopView(discord.ui.View):
         e = discord.Embed(title=f"🛒 Shop trước Tầng Boss {self.floor} — 💰 {run.cost} Cost", color=0x2ECC71)
         for key in (run.shop or {}).get("offers", []):
             d = DUNGEON_GIFTS[key]
-            e.add_field(name=f"{d['emoji']} {d['name']} · {RARITY_DISPLAY[d['rarity']]} · {d['cost']} Cost",
+            dup = " · ♻️ đã có → Chai" if engine.has_gift(run, key) else ""
+            e.add_field(name=f"{d['emoji']} {d['name']} · {RARITY_DISPLAY[d['rarity']]} · {d['cost']} Cost{dup}",
                         value=d["desc"][:1024], inline=False)
+        bottles = " · ".join(f"{engine.bottle_name(r)} ×{n}" for r, n in getattr(run, "bottles", {}).items() if n)
+        if bottles:
+            e.add_field(name="Kho Chai", value=bottles, inline=False)
+        e.add_field(name="🔄 Đổi hàng", value=f"Thường: {shop.refresh_price(run)} Cost · Theo hệ: {shop.refresh_price(run, True)} Cost",
+                    inline=False)
         e.add_field(name="👥 Tổ đội", value="\n".join(
             f"{p['name']} — {p['identity'].name}: " + (f"{p['hp']}/{p['max_hp']} HP · {p.get('sanity', 0)} SP" if p["hp"] > 0 else "☠️ đã gục")
             for p in run.players.values())[:1024], inline=False)
@@ -131,11 +223,57 @@ class ShopView(discord.ui.View):
         await self._ask(interaction, "⬆️ Nâng cấp", items, lambda k: shop.upgrade(self.run, k))
 
     async def fusion(self, interaction):
-        items = [(k, f"{engine.gift_title(self.run, k)} ({DUNGEON_GIFTS[k]['rarity']})", engine.gift_desc(self.run, k))
-                 for k in sorted(self.run.team_gifts, key=lambda k: DUNGEON_GIFTS.get(k, {}).get("keyword", ""))
-                 if k in DUNGEON_GIFTS]
-        await self._ask(interaction, f"⚗️ Fusion 2 Gift thành 1 Gift bậc cao hơn, phí {shop.FUSION_COST} Cost. "
-                        "Cấp nâng của 2 món sẽ mất", items, lambda a, b: shop.fuse(self.run, a, b), count=2)
+        if len(shop.inventory_items(self.run)) < 2:
+            return await interaction.response.send_message("❌ Cần ít nhất 2 Gift hoặc Chai.", ephemeral=True)
+        view = _FusionView(self)
+        await interaction.response.send_message(view.content(), view=view, ephemeral=True)
+
+    async def sell(self, interaction):
+        items = [(m, f"{shop.item_name(self.run, m)} — bán {shop.sell_price(m)} Cost", shop.item_desc(self.run, m))
+                 for m in shop.inventory_items(self.run)]
+        await self._ask(interaction, "💰 Bán", items, lambda m: shop.sell(self.run, m))
+
+    async def refresh(self, interaction):
+        await self.apply_refresh(interaction, None)
+
+    async def apply_refresh(self, interaction, keyword):
+        ok, text = shop.refresh(self.run, keyword)
+        if not ok:
+            return await interaction.response.send_message(f"❌ {text}", ephemeral=True)
+        self._save()
+        if keyword:   # bấm từ menu riêng: sửa menu đó, rồi cập nhật tin Shop
+            await interaction.response.edit_message(content="✅ " + text, view=None)
+            if self.message:
+                try:
+                    await self.message.edit(embed=self.embed(), view=self)
+                except discord.HTTPException:
+                    pass
+        else:
+            await interaction.response.edit_message(embed=self.embed(), view=self)
+
+    async def refresh_keyword(self, interaction):
+        view = discord.ui.View(timeout=300)
+        select = discord.ui.Select(placeholder="Chọn hệ",
+                                   options=[discord.SelectOption(label=label, value=k) for k, label in KEYWORDS.items()])
+
+        async def chosen(i: discord.Interaction):
+            if await self.interaction_check(i):
+                await self.apply_refresh(i, select.values[0])
+
+        select.callback = chosen
+        view.add_item(select)
+        await interaction.response.send_message(
+            f"🎯 Refresh theo hệ — {shop.refresh_price(self.run, True)} Cost", view=view, ephemeral=True)
+
+    async def recipes(self, interaction):
+        have = set(self.run.team_gifts)
+        e = discord.Embed(title="📖 Công thức Fusion (✅ = đang có)", color=0x9B59B6)
+        for result, need in FUSION_RECIPES.items():
+            d = DUNGEON_GIFTS[result]
+            parts = " + ".join(("✅ " if k in have else "") + DUNGEON_GIFTS[k]["name"] for k in need)
+            e.add_field(name=f"{d['emoji']} {d['name']} · Bậc {TIER_ROMAN[d['rarity']]}",
+                        value=f"{parts}\n_{d['desc']}_"[:1024], inline=False)
+        await interaction.response.send_message(embed=e, ephemeral=True)
 
     async def heal(self, interaction):
         items = [("team_hp", f"Cả đội +{shop.HEAL_TEAM_PCT}% HP — {shop.HEAL_TEAM_COST} Cost", ""),

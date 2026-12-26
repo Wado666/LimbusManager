@@ -74,15 +74,17 @@ async def send_gift_reward(destination, run, then):
         return await then()
 
     async def picked(key, who):
-        if engine.add_specific_gift(run, key):
-            await destination.send(f"🎁 **{who}** chọn **{DUNGEON_GIFTS[key]['name']}** cho cả đội.")
+        result = engine.obtain_gift(run, key)
+        if result:
+            await destination.send(f"🎁 **{who}** chọn **{engine.received_text(key, result)}** cho cả đội.")
         await then()
 
     view = _ChoiceView(run, picked)
     embed = discord.Embed(title="🎁 Qua Tầng! Chọn 1 E.G.O Gift", color=0xF1C40F)
     for i, key in enumerate(choices, 1):
         d = DUNGEON_GIFTS[key]
-        embed.add_field(name=f"{i}. {d['emoji']} {d['name']} · {RARITY_DISPLAY[d['rarity']]}", value=d["desc"][:1024], inline=False)
+        dup = " · ♻️ đã có, nhận sẽ thành Chai" if engine.has_gift(run, key) else ""
+        embed.add_field(name=f"{i}. {d['emoji']} {d['name']} · {RARITY_DISPLAY[d['rarity']]}{dup}", value=d["desc"][:1024], inline=False)
         view.add_choice(f"{i}. {d['name']}", key)
     view.default = choices[0]
     view.message = await destination.send(embed=embed, view=view)

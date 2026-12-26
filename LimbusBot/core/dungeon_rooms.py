@@ -67,7 +67,6 @@ from data.artifacts import DUNGEON_ARTIFACTS_BY_TIER, get_artifact
 # EVT_GIFT_BOX — Gift THUẦN, xem Sự Kiện #15) mà không phá
 # cân bằng độ hiếm. Cổ Vật (data/artifacts.py, hiệu ứng THẬT + persist qua
 # core/inventory.py) vẫn là phần thưởng nền của các Sự Kiện này như trước.
-from data.dungeon_gifts_db import DUNGEON_GIFTS
 from core.dungeon_gift_engine import give_random_gift
 
 # ---------------------------------------------------------------
@@ -215,7 +214,7 @@ def _r1_a(bot, uid, player, run=None):
     if run is not None and random.random() < GIFT_CHANCE_COMMON:
         gift_key = give_random_gift(run, rarity="common")
         if gift_key:
-            gift_name = DUNGEON_GIFTS[gift_key]["name"]
+            gift_name = gift_key
             text += f"\n✨ Bóng người còn dúi thêm cho cả đội **{gift_name}**!"
     return {"text": text}
 
@@ -270,7 +269,7 @@ def _r3_a(bot, uid, player, run=None):
         if run is not None and random.random() < 0.25:
             gift_key = give_random_gift(run, rarity="rare")
             if gift_key:
-                gift_name = DUNGEON_GIFTS[gift_key]["name"]
+                gift_name = gift_key
                 return {"text": f"Một luồng ấm áp lan khắp cơ thể. (+{healed} HP)\n"
                                  f"✨ Cả đội nhận được **{gift_name}**!"}
         return {"text": f"Một luồng ấm áp lan khắp cơ thể. (+{healed} HP)"}
@@ -303,7 +302,7 @@ def _r4_a(bot, uid, player, run=None):
         if run is not None:
             gift_key = give_random_gift(run)
             if gift_key:
-                gift_name = DUNGEON_GIFTS[gift_key]["name"]
+                gift_name = gift_key
                 return {"text": f"Ổ khoá bật ra! Cả đội nhận được **{gift_name}**!"}
         item_key = _pick_artifact("legendary")
         inv.add_item(bot, uid, item_key, 1)
@@ -455,7 +454,7 @@ def _r10_a(bot, uid, player, run=None):
     if run is not None and random.random() < GIFT_CHANCE_COMMON:
         gift_key = give_random_gift(run, rarity="common")
         if gift_key:
-            gift_name = DUNGEON_GIFTS[gift_key]["name"]
+            gift_name = gift_key
             text += f"\n✨ Cả đội còn tìm thấy **{gift_name}** phía sau cánh cửa!"
     return {"text": text}
 
@@ -509,7 +508,7 @@ def _r12_a(bot, uid, player, run=None):
     if run is not None and random.random() < GIFT_CHANCE_COMMON:
         gift_key = give_random_gift(run, rarity="common")
         if gift_key:
-            gift_name = DUNGEON_GIFTS[gift_key]["name"]
+            gift_name = gift_key
             text += f"\n✨ Trong góc hầm còn sót lại **{gift_name}**!"
     return {"text": text}
 
@@ -583,7 +582,7 @@ def _r15_a(bot, uid, player, run=None):
     if run is not None:
         gift_key = give_random_gift(run)
         if gift_key:
-            gift_name = DUNGEON_GIFTS[gift_key]["name"]
+            gift_name = gift_key
             return {"text": f"Nắp hộp bật mở, một luồng sáng hiện ra! Cả đội nhận được **{gift_name}**!"}
     # `run` là None (Cog chưa truyền) HOẶC team đã sở hữu sạch mọi Gift hiện có -> vẫn
     # phải trả về 1 kết quả có ý nghĩa, không được "hụt" hoàn toàn phần thưởng của Sự
