@@ -19,6 +19,8 @@ from core.storage import save_state
 from core.hardcore_roles import sync_dead_role_for_member, announce_hardcore_death
 from core.dungeon_rooms_ui import send_floor_room_lobby
 from core import dungeon_gift_ui
+from core import dungeon_gift_engine
+from core import dungeon_shop_ui
 from core import inventory as inv
 from data.artifacts import get_artifact, DUNGEON_ARTIFACTS
 from data.dungeon_gifts_db import DUNGEON_GIFTS
@@ -658,7 +660,10 @@ class DungeonCog(commands.Cog):
         # gửi thẳng embed Tầng + quái ngay lập tức như trước. Combat của Tầng này vẫn
         # đã được DungeonRun tự sinh sẵn ở trên (run = DungeonRun(party_info)), chỉ
         # LỘ RA khi có người bấm 1 Room loại Combat hoặc bấm "Main Chamber".
+        run.interlude = True
+
         async def _open_floor():
+            run.interlude = False
             await send_floor_room_lobby(ctx, self.bot, ctx.channel.id, run)
 
         await dungeon_gift_ui.send_pack_choice(ctx, run, _open_floor)
@@ -719,11 +724,29 @@ class DungeonCog(commands.Cog):
         if ctx.author.id not in run.players:
             return await ctx.send("❌ Bạn không nằm trong tổ đội này!", ephemeral=True)
 
+        if getattr(run, "shop", None):
+            return await ctx.send("🛒 Shop đang mở — gõ `!dshop` để lấy lại nút.", ephemeral=True)
+        run.interlude = False
+
         await ctx.send(
             f"🔄 Đang gửi lại sảnh chờ Room mới cho **Tầng {run.floor}** (nút cũ có thể đã "
             "bị 'chết' do bot vừa restart giữa lúc đội đang ở màn chọn Room)..."
         )
         await send_floor_room_lobby(ctx, self.bot, ctx.channel.id, run)
+
+    @commands.command(name="dshop", help="Gửi lại Shop Dungeon đang mở (khi mất nút / bot vừa restart).")
+    async def dshop(self, ctx: commands.Context):
+        run = self.bot.active_dungeons.get(ctx.channel.id)
+        if run is None or ctx.author.id not in run.players:
+            return await ctx.send("❌ Bạn không ở trong Dungeon nào ở kênh này!")
+        if not getattr(run, "shop", None):
+            return await ctx.send("❌ Hiện không có Shop. Shop mở trước mỗi Tầng Boss.")
+
+        async def _enter_floor():
+            run.interlude = False
+            await send_floor_room_lobby(ctx, self.bot, ctx.channel.id, run)
+
+        await dungeon_shop_ui.send_shop(ctx, self.bot, ctx.channel.id, run, _enter_floor)
 
     @commands.command(
         name="dungeon_force_end",
@@ -1081,14 +1104,14 @@ class DungeonCog(commands.Cog):
         # cả trường hợp trận chưa từng roll trúng Gift nào.
         gift_keys: list[str] = getattr(run, "team_gifts", [])
 
-        embed = discord.Embed(title="🎁 E.G.O Gift Của Tổ Đội", color=0xF1C40F)
+        embed = discord.Embed(title=f"🎁 E.G.O Gift Của Tổ Đội — 💰 {getattr(run, 'cost', 0)} Cost", color=0xF1C40F)
 
         if not gift_keys:
             embed.description = (
                 "Tổ đội **chưa nhận được** E.G.O Gift nào trong lượt Dungeon này.\n"
                 "Qua mỗi Tầng được chọn 1 trong 3 Gift; Gift cũng rơi từ 1 số Room Sự Kiện nhất định (VD *Bàn Thờ "
                 "Cầu Nguyện Bỏ Hoang*, *Rương Khoá Kép*, *Hộp Tiếp Tế Còn Sót Lại Từ Đợt "
-                "Tràn Trước*...) — không mua/chọn được."
+                "Tràn Trước*...). Cũng mua được ở Shop trước mỗi Tầng Boss."
             )
         else:
             rarity_order = {"common": 0, "rare": 1, "epic": 2, "legendary": 3}
@@ -1104,7 +1127,7 @@ class DungeonCog(commands.Cog):
                     lines.append(f"❓ `{key}` — _(Gift đã ngừng hỗ trợ)_")
                     continue
                 rarity_emoji = GIFT_RARITY_EMOJI.get(data["rarity"], "⚪")
-                lines.append(f"{rarity_emoji} **{data['name']}**\n　_{data['desc']}_")
+                lines.append(f"{rarity_emoji} **{dungeon_gift_engine.gift_title(run, key)}**\n　_{dungeon_gift_engine.gift_desc(run, key)}_")
             embed.description = "\n\n".join(lines)
             if len(embed.description) > 4000:
                 embed.description = "\n".join(l.split("\n")[0] for l in lines)[:4000]

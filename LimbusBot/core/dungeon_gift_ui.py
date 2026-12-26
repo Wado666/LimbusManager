@@ -60,7 +60,7 @@ async def send_pack_choice(destination, run, then):
         await then()
 
     view = _ChoiceView(run, picked)
-    keys = [k for k in KEYWORDS if k != "general"]
+    keys = list(KEYWORDS)
     for k in keys:
         view.add_choice(KEYWORDS[k], k)
     view.default = getattr(run, "gift_pack", None) or keys[0]

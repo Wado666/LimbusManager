@@ -949,6 +949,8 @@ async def _open_autoplan(interaction: discord.Interaction, cog, game, uid, mode)
         return await interaction.response.send_message("❌ Nút này không dành cho bạn!", ephemeral=True)
     if uid not in getattr(game, "players", {}):
         return await interaction.response.send_message("❌ Trận đấu đã kết thúc hoặc bạn không còn trong trận!", ephemeral=True)
+    if getattr(game, "shop", None) or getattr(game, "interlude", False):
+        return await interaction.response.send_message("🛒 Đội đang ở giữa 2 Tầng.", ephemeral=True)
     if game.slots_remaining(uid) <= 0:
         return await interaction.response.send_message("✅ Bạn đã gán hết Ô của turn này rồi.", ephemeral=True)
     try:
@@ -2541,6 +2543,11 @@ class CombatCog(commands.Cog):
         an toàn để bỏ qua check sớm cho nhánh PvP thay vì tốn 1 lần tra dict thừa."""
         if mode != "pve":
             return False
+        run = getattr(self.bot, "active_dungeons", {}).get(key)
+        if run is not None and (getattr(run, "shop", None) or getattr(run, "interlude", False)):
+            await ctx.send("🛒 Đội đang ở giữa 2 Tầng (chọn Gift/Pack/Shop) — xong rồi mới ra đòn được. "
+                           "Nút Shop bị mất thì gõ `!dshop`.", ephemeral=True)
+            return True
         state = getattr(self.bot, "dungeon_room_state", {}).get(key)
         if state is not None and not state.get("combat_revealed", False):
             await ctx.send(
@@ -5738,10 +5745,19 @@ class CombatCog(commands.Cog):
                 # CHÍNH LÀ channel_id cho mode "pve" (xem DungeonCog.find_battle()) —
                 # dùng đúng key này để khớp với sảnh Room đã mở lúc /dungeon khởi động.
                 # 🎁 Chọn 1/3 Gift (theo Pack Tầng vừa xong) -> chọn Pack Tầng mới -> mở sảnh Room.
-                from core import dungeon_gift_ui
+                from core import dungeon_gift_ui, dungeon_shop, dungeon_shop_ui
+
+                game.interlude = True   # khoá lệnh đánh cho tới khi mở sảnh Room
+
+                async def _enter_floor():
+                    game.interlude = False
+                    await send_floor_room_lobby(ctx, self.bot, key, game)
 
                 async def _open_floor():
-                    await send_floor_room_lobby(ctx, self.bot, key, game)
+                    if not dungeon_shop.is_shop_floor(game):
+                        return await _enter_floor()
+                    await dungeon_shop_ui.send_shop(ctx, self.bot, key, game, _enter_floor)
+                    save_state(self.bot)
 
                 async def _choose_pack():
                     try:

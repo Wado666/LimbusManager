@@ -4,7 +4,7 @@
 """
 import random
 
-from data.dungeon_gifts_db import DUNGEON_GIFTS, KEYWORDS, gifts_by_rarity
+from data.dungeon_gifts_db import DUNGEON_GIFTS, KEYWORDS, gifts_by_rarity, describe
 from core.status_effects import (
     ensure_status, gain_burn, gain_bleed, gain_rupture, gain_tremor, gain_sink, gain_power,
     apply_fragile, queue_next_turn, grant_shield_percent_hp,
@@ -33,13 +33,52 @@ def has_gift(run, key: str) -> bool:
     return key in getattr(run, "team_gifts", [])
 
 
+MAX_GIFT_LEVEL = 2
+
+
+def gift_level(run, key: str) -> int:
+    return getattr(run, "gift_levels", {}).get(key, 0)
+
+
+def scaled(n: int, level: int) -> int:
+    """Mỗi cấp nâng +50% chỉ số gốc (làm tròn lên, tối thiểu +1)."""
+    return n + level * max(1, (n + 1) // 2)
+
+
+def gift_title(run, key: str) -> str:
+    return DUNGEON_GIFTS[key]["name"] + "+" * gift_level(run, key)
+
+
+def gift_desc(run, key: str, level: int | None = None) -> str:
+    level = gift_level(run, key) if level is None else level
+    return describe([(w, c, v, scaled(n, level)) for w, c, v, n in DUNGEON_GIFTS[key]["rules"]])
+
+
+def upgrade_gift(run, key: str) -> bool:
+    """+1 cấp. Đang ở đầu Tầng thì cộng ngay phần chênh của hiệu ứng 'đầu Tầng'."""
+    level = gift_level(run, key)
+    if not has_gift(run, key) or level >= MAX_GIFT_LEVEL:
+        return False
+    run.gift_levels = {**getattr(run, "gift_levels", {}), key: level + 1}
+    if getattr(run, "turn", 1) == 1:
+        for w, conds, verb, n in DUNGEON_GIFTS[key]["rules"]:
+            if w == "floor" and _check(run, conds):
+                _apply(run, verb, scaled(n, level + 1) - scaled(n, level), _alive_players(run), _alive_enemies(run))
+    return True
+
+
+def remove_gift(run, key: str) -> None:
+    run.team_gifts.remove(key)
+    getattr(run, "gift_levels", {}).pop(key, None)
+
+
 def _rules(run, when: str):
     for key in list(getattr(run, "team_gifts", [])):
         data = DUNGEON_GIFTS.get(key)
         if data:
             for w, conds, verb, n in data.get("rules", ()):
                 if w == when:
-                    yield key, data, conds, verb, n
+                    yield key, data, conds, verb, scaled(n, gift_level(run, key))
 
 
 def speed_bonus(run) -> int:

@@ -201,6 +201,7 @@ from core.damage_types import (
 # End, xem docstring core/dungeon_gift_engine.py. Không gây import vòng (module đó chỉ
 # import data.dungeon_gifts_db + core.status_effects).
 from core import dungeon_gift_engine
+from core import dungeon_shop
 from core import action_slots
 from core import slot_phase  # Ô + Speed của Quái, luật chênh tốc -> một chiều
 
@@ -747,6 +748,9 @@ class DungeonRun:
             # kềnh mà không cần thiết.
             "team_gifts": getattr(self, "team_gifts", []),
             "gift_pack": getattr(self, "gift_pack", None),
+            "gift_levels": getattr(self, "gift_levels", {}),
+            "cost": getattr(self, "cost", 0),
+            "shop": getattr(self, "shop", None),
         }
 
     @classmethod
@@ -795,6 +799,10 @@ class DungeonRun:
         # + ghi chú tương ứng ở to_dict()). Mặc định [] cho save cũ chưa có field này.
         run.team_gifts = data.get("team_gifts", [])
         run.gift_pack = data.get("gift_pack")
+        run.gift_levels = data.get("gift_levels", {})
+        run.cost = data.get("cost", 0)
+        run.shop = data.get("shop")
+        run.offense_levels = {}
 
         # 🎰 FIX (28/08/2026): giống hệt bug coin_trigger_events/team_gifts ở trên —
         # action_slots.py (slots_enabled/slot_state/slots_used/slot_rounds_resolved/
@@ -8312,6 +8320,7 @@ class DungeonRun:
                 # kết thúc trận (xoá khỏi bot.active_dungeons) khi thấy apoc_cleared=True.
                 apoc_cleared = True
             else:
+                dungeon_shop.award_floor(self, logs)
                 self.floor += 1
                 self.exit_votes.clear()
                 self._spawn_enemies()

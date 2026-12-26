@@ -11,7 +11,7 @@ Mô tả tiếng Việt được SINH TỪ CHÍNH luật, nên chữ và tác d�
 KEYWORDS = {
     "burn": "🔥 Burn", "bleed": "🩸 Bleed", "tremor": "🌋 Tremor", "rupture": "💢 Rupture", "sinking": "🌊 Sinking",
     "poise": "🎯 Poise", "charge": "⚡ Charge", "slash": "⚔️ Slash", "pierce": "🏹 Pierce", "blunt": "🔨 Blunt",
-    "general": "🎁 Chung",
+    "general": "🎁 Không hệ",
 }
 RARITY_ORDER = ["common", "rare", "epic", "legendary"]
 RARITY_DISPLAY = {"common": "⚪ Common", "rare": "🟣 Rare", "epic": "🟠 Epic", "legendary": "🌟 Legendary"}
@@ -48,17 +48,24 @@ DUNGEON_GIFTS: dict[str, dict] = {}
 _TIER = {1: "common", 2: "rare", 3: "epic", 4: "legendary", 5: "legendary"}
 
 
+def describe(rules) -> str:
+    """Mô tả sinh từ luật (dùng cho cả bản đã nâng cấp)."""
+    text = []
+    for when, conds, verb, n in rules:
+        label = _WHEN[when] + (f" ({', '.join(_COND[c] for c in conds)})" if conds else "")
+        text.append(f"{label}: {_effect_text(when, verb, n)}")
+    return ". ".join(text) + "."
+
+
 def _g(key: str, name: str, keyword: str, tier: int, cost: int, spec: str) -> None:
-    rules, text = [], []
+    rules = []
     for part in spec.split(";"):
         head, verb, n = part.split()
         when, _, cond = head.partition("?")
         conds = tuple(c for c in cond.split(",") if c)
         rules.append((when, conds, verb, int(n)))
-        label = _WHEN[when] + (f" ({', '.join(_COND[c] for c in conds)})" if conds else "")
-        text.append(f"{label}: {_effect_text(when, verb, int(n))}")
     DUNGEON_GIFTS[key] = {"name": name, "emoji": KEYWORDS[keyword].split()[0], "keyword": keyword,
-                          "rarity": _TIER[tier], "cost": cost, "desc": ". ".join(text) + ".", "rules": rules}
+                          "rarity": _TIER[tier], "cost": cost, "desc": describe(rules), "rules": rules}
 
 
 # ---------------- 🔥 BURN ----------------
