@@ -528,7 +528,11 @@ def _apply_dungeon_gifts(synced_dir: Path) -> int:
     for key, item in payload.items():
         if not isinstance(item, dict):
             continue
+        if g_mod.DUNGEON_GIFTS.get(key, {}).get("rules"):
+            continue   # Gift có sẵn logic: KHÔNG để bản đồng bộ (chỉ có chữ) ghi đè làm mất tác dụng
         g_mod.DUNGEON_GIFTS[key] = {
+            "keyword": "general",
+            "rules": [],
             "name": str(item.get("name") or key),
             "emoji": str(item.get("emoji") or "🎁"),
             "rarity": str(item.get("rarity") or "common"),

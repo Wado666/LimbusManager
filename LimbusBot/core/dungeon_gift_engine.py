@@ -51,7 +51,10 @@ def gift_title(run, key: str) -> str:
 
 def gift_desc(run, key: str, level: int | None = None) -> str:
     level = gift_level(run, key) if level is None else level
-    return describe([(w, c, v, scaled(n, level)) for w, c, v, n in DUNGEON_GIFTS[key]["rules"]])
+    data = DUNGEON_GIFTS[key]
+    if not data.get("rules"):
+        return data.get("desc", "")
+    return describe([(w, c, v, scaled(n, level)) for w, c, v, n in data["rules"]])
 
 
 def upgrade_gift(run, key: str) -> bool:
@@ -61,7 +64,7 @@ def upgrade_gift(run, key: str) -> bool:
         return False
     run.gift_levels = {**getattr(run, "gift_levels", {}), key: level + 1}
     if getattr(run, "turn", 1) == 1:
-        for w, conds, verb, n in DUNGEON_GIFTS[key]["rules"]:
+        for w, conds, verb, n in DUNGEON_GIFTS[key].get("rules", ()):
             if w == "floor" and _check(run, conds):
                 _apply(run, verb, scaled(n, level + 1) - scaled(n, level), _alive_players(run), _alive_enemies(run))
     return True

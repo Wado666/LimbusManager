@@ -258,6 +258,7 @@ class IdentityCog(commands.Cog):
 
         char = IDENTITY_DB[id_name]
         self.player_equips[ctx.author.id] = id_name
+        save_state(self.bot)   # lưu ngay, để restart không mất ID vừa chọn
 
         embed = discord.Embed(
             title=f"{ctx.author.display_name} đã trang bị {char.name}!",

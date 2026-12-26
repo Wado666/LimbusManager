@@ -88,7 +88,8 @@ def upgrade_price(run, key: str) -> int:
 
 
 def upgradable(run) -> list:
-    return [k for k in getattr(run, "team_gifts", []) if k in DUNGEON_GIFTS and gifts.gift_level(run, k) < gifts.MAX_GIFT_LEVEL]
+    return [k for k in getattr(run, "team_gifts", []) if DUNGEON_GIFTS.get(k, {}).get("rules")
+            and gifts.gift_level(run, k) < gifts.MAX_GIFT_LEVEL]
 
 
 def upgrade(run, key: str):

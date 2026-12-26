@@ -30,6 +30,10 @@ class LimbusBot(commands.Bot):
         # (lần đầu chạy bot), các dict này sẽ được khởi tạo rỗng như trước.
         load_state(self)
 
+        # 🧹 Mỗi lần khởi động: bỏ trận/Apoc đang dở, hồi đói khát, xoá bệnh (giữ ID đang equip).
+        from core import restart_reset
+        restart_reset.reset_on_startup(self)
+
         # 🌑 Dọn Bóng (core/shadow_duel.py) còn sót trong file lưu nếu bot sập giữa trận Bóng:
         # mọi user_id ÂM trong dict player_*/duel_* đều là rác. PHẢI chạy ngay sau load_state().
         from core import shadow_duel
@@ -916,6 +920,8 @@ async def on_ready():
     if not getattr(bot, "_voice_music_resumed", False):
         bot._voice_music_resumed = True
         await resume_all_music_sessions(bot)
+        from core import restart_reset
+        await restart_reset.restore_roles(bot)
         print("🎵 Đã bắt kịp nhạc nền Voice cho các trận Dungeon/Đợt Tràn còn dở dang (nếu có).")
 
 
