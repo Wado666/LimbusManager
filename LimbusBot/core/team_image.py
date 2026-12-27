@@ -12,8 +12,9 @@ from data.identities import IDENTITY_DB
 from data.sinners import ALL_SINNERS, sinner_display_name
 
 LOG = logging.getLogger("limbus.team_image")
-_FONT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "weather.ttf")
-CARD_W, CARD_H, GAP, COLS = 200, 290, 12, 6
+_FONT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "assets", "fonts", "weather_bold.ttf")
+CARD_W, CARD_H, GAP, COLS = 200, 320, 10, 6
+HEAD = 64   # chiều cao dòng "TEAM · n/12"
 GOLD, GREY, WHITE = (255, 200, 40), (90, 72, 56), (245, 240, 230)
 _cache: dict = {}    # url -> ảnh
 _failed: dict = {}   # url -> lúc tải hỏng (1 phút sau mới thử lại)
@@ -102,15 +103,52 @@ async def load_portraits(keys, bot=None, chosen: dict | None = None) -> dict:
     return {**local, **dict(zip(urls, images))}
 
 
+# tên quá dài -> tên gọn in trên thẻ (menu và lúc đánh vẫn dùng tên đầy đủ)
+CARD_NAMES = {
+    "Lobotomy E.G.O::In the Name of Love and Hate Don Quixote": "In the Name of Love and Hate",
+    "Lobotomy E.G.O::The Sword Sharpened with Tears Rodion": "The Sword Sharpened with Tears",
+    "The Index Proxy - Effloresced E.G.O::Procuration Don Quixote": "The Index Proxy",
+    "Ryōshū (Blade of the House of Spiders)": "Blade of the House of Spiders",
+    "The House of Spiders: The Thumb Nursefather Rodion": "The Thumb Nursefather",
+    "The Index Nursefather - Rien": "The Index Nursefather",
+}
+
+
 def _wrap(draw, text: str, font, width: int) -> list:
-    lines = [""]
-    for word in text.split():
-        trial = f"{lines[-1]} {word}".strip()
-        if draw.textlength(trial, font=font) <= width or not lines[-1]:
-            lines[-1] = trial
-        else:
-            lines.append(word)
-    return lines[:4]
+    """Xuống dòng theo từ; "::" trong tên ID (E.G.O::...) luôn xuống dòng."""
+    lines = []
+    for part in text.replace("::", "::\n").split("\n"):
+        line = ""
+        for word in part.split():
+            trial = f"{line} {word}".strip()
+            if line and draw.textlength(trial, font=font) > width:
+                lines.append(line)
+                line = word
+            else:
+                line = trial
+        lines.append(line)
+    return lines
+
+
+def _fit_name(draw, text: str, width: int):
+    """Cỡ chữ to nhất mà tên vẫn gọn trong 4 dòng; tên quá dài thì nhỏ dần."""
+    for size in range(28, 15, -1):
+        font = _font(size)
+        lines = _wrap(draw, text, font, width)
+        if len(lines) <= 4 and size * len(lines) <= 120 and all(draw.textlength(l, font=font) <= width for l in lines):
+            break
+    return font, size, lines[:5]
+
+
+def _shade(canvas, x, y, height: int):
+    """Phủ tối dần ở đáy thẻ để chữ nổi trên ảnh."""
+    alpha = Image.new("L", (1, height))
+    alpha.putdata([int(225 * min(1, i / (height * 0.6))) for i in range(height)])
+    alpha = alpha.resize((CARD_W, height))
+    mask = Image.new("L", (CARD_W, CARD_H), 0)
+    ImageDraw.Draw(mask).rounded_rectangle((0, 0, CARD_W - 1, CARD_H - 1), 12, fill=255)
+    alpha = ImageChops.multiply(alpha, mask.crop((0, CARD_H - height, CARD_W, CARD_H)))
+    canvas.paste((8, 4, 2), (x, y + CARD_H - height, x + CARD_W, y + CARD_H), alpha)
 
 
 def _card(canvas, x, y, *, title, key=None, order=None, portrait=None, note="", browsing=False, plus=False):
@@ -126,21 +164,24 @@ def _card(canvas, x, y, *, title, key=None, order=None, portrait=None, note="", 
         art = ImageOps.contain(portrait, (CARD_W - 12, CARD_H - 70))
         canvas.paste(art, (x + (CARD_W - art.width) // 2, y + CARD_H - 62 - art.height), art)
     if key:
-        lines = _wrap(draw, IDENTITY_DB[key].name, _font(17), CARD_W - 18)
-        top = y + CARD_H - 10 - 21 * len(lines)
+        font, size, lines = _fit_name(draw, CARD_NAMES.get(IDENTITY_DB[key].name, IDENTITY_DB[key].name), CARD_W - 20)
+        step = size + 2
+        top = y + CARD_H - 10 - step * len(lines)
+        _shade(canvas, x, y, min(CARD_H, y + CARD_H - top + 45))
         for i, line in enumerate(lines):
-            draw.text((x + CARD_W - 10, top + 21 * i), line, font=_font(17), fill=GOLD, anchor="ra",
+            draw.text((x + CARD_W - 10, top + step * i), line, font=font, fill=GOLD, anchor="ra",
                       stroke_width=3, stroke_fill=(0, 0, 0))
         if portrait is None:
-            draw.text((x + CARD_W // 2, y + CARD_H // 2 - 45), "Không tải được ảnh", font=_font(16), fill=WHITE, anchor="mm")
-        draw.rectangle((x + 6, y + CARD_H // 2 - 17, x + CARD_W - 6, y + CARD_H // 2 + 17), fill=GOLD)
-        draw.text((x + CARD_W // 2, y + CARD_H // 2), f"SELECTED #{order}", font=_font(20), fill=(20, 10, 0), anchor="mm")
+            draw.text((x + CARD_W // 2, y + 80), "Không tải được ảnh", font=_font(17), fill=WHITE, anchor="mm")
+        mid = y + CARD_H // 2 - 20
+        draw.rectangle((x + 5, mid - 20, x + CARD_W - 5, mid + 20), fill=GOLD)
+        draw.text((x + CARD_W // 2, mid), f"SELECTED #{order}", font=_font(25), fill=(20, 10, 0), anchor="mm")
     elif plus:
         draw.text((x + CARD_W // 2, y + CARD_H // 2 - 14), "+", font=_font(110), fill=GOLD, anchor="mm")
-        draw.text((x + CARD_W // 2, y + CARD_H - 40), note, font=_font(17), fill=WHITE, anchor="mm")
+        draw.text((x + CARD_W // 2, y + CARD_H - 45), note, font=_font(27), fill=WHITE, anchor="mm")
     else:
-        draw.text((x + CARD_W // 2, y + CARD_H // 2), note, font=_font(18), fill=(150, 135, 120), anchor="mm")
-    draw.text((x + 10, y + 8), title, font=_font(19), fill=WHITE, stroke_width=2, stroke_fill=(0, 0, 0))
+        draw.text((x + CARD_W // 2, y + CARD_H // 2), note, font=_font(26), fill=(185, 170, 150), anchor="mm")
+    draw.text((x + 10, y + 8), title, font=_font(26 if draw.textlength(title, font=_font(26)) <= CARD_W - 20 else 22), fill=WHITE, stroke_width=3, stroke_fill=(0, 0, 0))
     draw.rounded_rectangle(box, 12, outline=GOLD if key else GREY, width=5 if key else 3)
     if browsing:
         draw.rounded_rectangle((x - 4, y - 4, x + CARD_W + 4, y + CARD_H + 4), 15, outline=WHITE, width=3)
@@ -155,9 +196,9 @@ def render(picks: list, owned: list, portraits: dict, browsing: str | None = Non
         cells.append(dict(title="Ngoài Sinner", plus=True, note="Thêm ID", browsing=browsing is None))
     total = len(ALL_SINNERS) + len(cells)
     rows = (total + COLS - 1) // COLS
-    canvas = Image.new("RGB", (GAP + COLS * (CARD_W + GAP), 56 + rows * (CARD_H + GAP)), (20, 14, 12))
-    ImageDraw.Draw(canvas).text((GAP + 4, 28), f"TEAM  ·  {len(picks)}/{multi_id.MAX_UNITS} ID",
-                                font=_font(28), fill=WHITE, anchor="lm")
+    canvas = Image.new("RGB", (GAP + COLS * (CARD_W + GAP), HEAD + rows * (CARD_H + GAP)), (20, 14, 12))
+    ImageDraw.Draw(canvas).text((GAP + 4, HEAD // 2), f"TEAM  ·  {len(picks)}/{multi_id.MAX_UNITS} ID",
+                                font=_font(36), fill=WHITE, anchor="lm")
     all_cells = []
     for sinner in ALL_SINNERS:
         key = next((k for k in picks if multi_id.sinner_of(k) == sinner), None)
@@ -168,7 +209,7 @@ def render(picks: list, owned: list, portraits: dict, browsing: str | None = Non
         key = cell.get("key")
         if key:
             cell.update(order=picks.index(key) + 1, portrait=portraits.get(key))
-        _card(canvas, GAP + (i % COLS) * (CARD_W + GAP), 56 + (i // COLS) * (CARD_H + GAP), **cell)
+        _card(canvas, GAP + (i % COLS) * (CARD_W + GAP), HEAD + (i // COLS) * (CARD_H + GAP), **cell)
     out = io.BytesIO()
     canvas.save(out, "PNG")
     return out.getvalue()
