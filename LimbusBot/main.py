@@ -28,6 +28,8 @@ class LimbusBot(commands.Bot):
         # Nạp dữ liệu đã lưu (equip, ví, pity gacha, mảnh vỡ, bộ sưu tập) TRƯỚC
         # khi bất kỳ Cog nào chạy — xem core/storage.py. Nếu chưa có file save
         # (lần đầu chạy bot), các dict này sẽ được khởi tạo rỗng như trước.
+        from cogs.backup import restore_before_load
+        restore_before_load(self, config.BOT_TOKEN)   # lấy bản mới nhất trong DM trước khi nạp
         load_state(self)
 
         # 🧹 Mỗi lần khởi động: bỏ trận/Apoc đang dở, hồi đói khát, xoá bệnh (giữ ID đang equip).
@@ -106,6 +108,7 @@ class LimbusBot(commands.Bot):
             "cogs.cooking",
             "cogs.heal_all",
             "cogs.id_give",
+            "cogs.backup",  # !saoluu + tự gửi bản sao lưu cho Owner
             "cogs.id_restore",  # !capid — cấp lại ID banner
             "cogs.card_art",  # !anhthe — ảnh thẻ Uptie III/IV cho màn chọn đội
             "cogs.lcorp_ego_gift",
@@ -294,6 +297,9 @@ class LimbusBot(commands.Bot):
         # Lưu lần cuối trước khi bot tắt hẳn (Ctrl+C, restart có kiểm soát...).
         save_state(self)
         flush_state(self)   # nếu lần lưu đang bị throttle hẹn giờ thì ghi ngay, không chờ
+        backup_cog = self.get_cog("BackupCog")
+        if backup_cog is not None:
+            await backup_cog.final_copy()
         await super().close()
 
 

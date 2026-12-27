@@ -40,3 +40,11 @@ LimbusBot/assets/videos/
 *.mp3
 *.wav
 *.ogg
+
+# Dữ liệu người chơi: KHÔNG đưa lên git, nếu không mỗi lần cập nhật sẽ đè dữ liệu trên server
+LimbusBot/data/save_state.json
+LimbusBot/data/save_state.json.*
+LimbusBot/data/backups/
+LimbusBot/data/collection_truoc_capid_*.json
+LimbusBot/data/multi_dungeon.json
+LimbusBot/assets/cards/

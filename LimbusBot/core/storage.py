@@ -60,6 +60,8 @@ import time
 import logging
 from concurrent.futures import ThreadPoolExecutor
 
+from core import backup
+
 SAVE_PATH = os.path.join("data", "save_state.json")
 
 
@@ -656,9 +658,11 @@ def _write_to_disk(data: dict) -> None:
     tmp_path = SAVE_PATH + ".tmp"
     # json.dumps (bộ mã hoá C, không indent) nhanh hơn json.dump(indent=2) nhiều lần
     # -> giữ GIL ngắn hơn, không làm khựng event loop của bot.
+    data["saved_at"] = time.time()   # để core/backup.py biết file nào mới hơn
     payload = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
     with open(tmp_path, "w", encoding="utf-8") as f:
         f.write(payload)
+    backup.write(SAVE_PATH, payload)
 
     # 🔁 Retry os.replace() TỐI ĐA 5 lần (0.2s/0.4s/0.8s/1.6s/3.2s — backoff nhân đôi,
     # tổng ~6s chờ) — CHỈ bắt PermissionError (đúng kiểu khoá file tạm thời của
@@ -841,6 +845,7 @@ def load_state(bot) -> None:
     # có data thật.
     bot.active_babel_runs = {}
 
+    backup.restore_if_stale(SAVE_PATH)
     if not os.path.exists(SAVE_PATH):
         return
 
