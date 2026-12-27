@@ -106,6 +106,7 @@ class LimbusBot(commands.Bot):
             "cogs.cooking",
             "cogs.heal_all",
             "cogs.id_give",
+            "cogs.id_restore",  # !capid — cấp lại ID banner
             "cogs.lcorp_ego_gift",
             # 📖 Hồn Thư (core/soul_book.py + core/user_level.py, Level RIÊNG THEO
             # USER) — cog MỚI, trước đây được tạo nhưng CHƯA thêm vào danh sách nạp ở

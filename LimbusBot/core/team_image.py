@@ -16,7 +16,9 @@ _FONT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CARD_W, CARD_H, GAP, COLS = 200, 290, 12, 6
 GOLD, GREY, WHITE = (255, 200, 40), (90, 72, 56), (245, 240, 230)
 _cache: dict = {}    # url -> ảnh
-_failed: dict = {}   # url -> lúc tải hỏng (10 phút sau mới thử lại)
+_failed: dict = {}   # url -> lúc tải hỏng (1 phút sau mới thử lại)
+MAX_BYTES = 40 * 1024 * 1024
+PORTRAIT_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "assets", "portraits")
 
 
 def _font(size: int):
@@ -26,18 +28,32 @@ def _font(size: int):
         return ImageFont.load_default(size)
 
 
+def _visible_frame(image):
+    """GIF idle hay mở đầu bằng khung trống/đen -> lấy khung đầu tiên thật sự có hình."""
+    frame = None
+    for index in range(min(getattr(image, "n_frames", 1), 40)):
+        image.seek(index)
+        frame = image.convert("RGBA")
+        box = frame.getchannel("A").getbbox()
+        if box and max(hi for _, hi in frame.crop(box).convert("RGB").getextrema()) > 40:
+            break
+    return frame
+
+
 async def _download(session, url: str, source: str):
     if url in _cache:
         return _cache[url]
-    if time.time() - _failed.get(url, 0) < 600:
+    if time.time() - _failed.get(url, 0) < 60:
         return None
     try:
         async with session.get(source) as resp:
             resp.raise_for_status()
-            data = await resp.content.read(12 * 1024 * 1024)
-        image = Image.open(io.BytesIO(data))
-        image.seek(0)   # GIF: lấy khung đầu
-        image = image.convert("RGBA")
+            data = bytearray()
+            async for chunk in resp.content.iter_chunked(65536):   # đọc HẾT file, không chỉ gói đầu
+                data.extend(chunk)
+                if len(data) > MAX_BYTES:
+                    raise ValueError("ảnh quá lớn")
+        image = _visible_frame(Image.open(io.BytesIO(bytes(data))))
         image.thumbnail((400, 500))
         _cache[url] = image
         return image
@@ -66,12 +82,20 @@ async def _refresh_discord(bot, urls: list) -> dict:
 async def load_portraits(keys, bot=None) -> dict:
     """{id_key: ảnh hoặc None}. Link hỏng/hết hạn thì thẻ vẫn vẽ, chỉ không có hình."""
     import aiohttp
-    urls = {k: IDENTITY_DB[k].image_url for k in keys}
+    local = {}
+    for key in keys:   # ảnh tự đặt: assets/portraits/<tên id>.png
+        path = os.path.join(PORTRAIT_DIR, f"{key}.png")
+        if os.path.isfile(path):
+            try:
+                local[key] = Image.open(path).convert("RGBA")
+            except OSError:
+                LOG.warning("Ảnh %s hỏng", path)
+    urls = {k: IDENTITY_DB[k].image_url for k in keys if k not in local}
     fresh = await _refresh_discord(bot, list(urls.values()))
-    async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=8),
+    async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=30),
                                      headers={"User-Agent": "Mozilla/5.0 LimbusBot"}) as session:
         images = await asyncio.gather(*[_download(session, u, fresh.get(u, u)) if u else asyncio.sleep(0) for u in urls.values()])
-    return dict(zip(urls, images))
+    return {**local, **dict(zip(urls, images))}
 
 
 def _wrap(draw, text: str, font, width: int) -> list:
@@ -98,6 +122,8 @@ def _card(canvas, x, y, *, title, key=None, order=None, portrait=None, note="", 
         draw.rectangle((x + 5, top - 4, x + CARD_W - 5, y + CARD_H - 6), fill=(12, 10, 10))
         for i, line in enumerate(lines):
             draw.text((x + CARD_W - 10, top + 21 * i), line, font=_font(17), fill=GOLD, anchor="ra")
+        if portrait is None:
+            draw.text((x + CARD_W // 2, y + CARD_H // 2), "Không tải được ảnh", font=_font(16), fill=WHITE, anchor="mm")
         draw.rectangle((x + 6, y + 40, x + CARD_W - 6, y + 70), fill=GOLD)
         draw.text((x + CARD_W // 2, y + 55), f"SELECTED #{order}", font=_font(20), fill=(20, 10, 0), anchor="mm")
     elif plus:
