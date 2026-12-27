@@ -10,6 +10,7 @@ Mỗi Tầng mở 2 bài Forum:
 Trong lúc đánh, ID không highlight có bài tạm riêng, đánh xong thì xoá. Đánh Boss thì ID nào cũng là highlight.
 """
 import asyncio
+import io
 import json
 import logging
 import math
@@ -114,7 +115,9 @@ class ModeView(discord.ui.View):
         self.used = True
         self.stop()
         view = TeamView(self.cog, self.ctx)
-        await interaction.response.edit_message(content=None, embed=view.embed(), view=view)
+        await interaction.response.defer()
+        embed, files = await view.payload()
+        await interaction.edit_original_response(content=None, embed=embed, view=view, attachments=files)
 
 
 class TeamView(discord.ui.View):
@@ -218,9 +221,28 @@ class TeamView(discord.ui.View):
         if len(self.picks) < multi_id.MAX_UNITS:
             self.picks.append(key)
 
+    async def payload(self):
+        """(embed, [ảnh lưới thẻ]). Vẽ ảnh lỗi (thiếu Pillow...) thì trả bảng chữ như cũ."""
+        try:
+            from core import team_image
+            picks, owned = list(self.picks), self.owned
+            browsing = None if self.group == OTHER else self.group
+            portraits = await team_image.load_portraits(picks, self.cog.bot)
+            png = await asyncio.to_thread(team_image.render, picks, owned, portraits, browsing)
+        except Exception:
+            LOG.exception("Vẽ ảnh chọn đội lỗi")
+            return self.embed(), []
+        embed = self.embed()
+        embed.clear_fields()
+        embed.set_thumbnail(url=None)
+        embed.set_image(url="attachment://team.png")
+        return embed, [discord.File(io.BytesIO(png), filename="team.png")]
+
     async def _redraw(self, interaction):
         self._build()
-        await interaction.response.edit_message(embed=self.embed(), view=self)
+        await interaction.response.defer()   # tải ảnh có thể quá 3 giây
+        embed, files = await self.payload()
+        await interaction.edit_original_response(embed=embed, view=self, attachments=files)
 
     async def clear_picks(self, interaction):
         self.picks.clear()
@@ -228,7 +250,7 @@ class TeamView(discord.ui.View):
 
     async def cancel(self, interaction):
         self.stop()
-        await interaction.response.edit_message(content="Đã huỷ.", embed=None, view=None)
+        await interaction.response.edit_message(content="Đã huỷ.", embed=None, view=None, attachments=[])
 
     async def start(self, interaction):
         if self.started or not self.picks:
