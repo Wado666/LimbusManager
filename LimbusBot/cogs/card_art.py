@@ -2,6 +2,7 @@
 import asyncio
 import io
 import logging
+import re
 
 import discord
 from discord.ext import commands
@@ -30,6 +31,42 @@ def preview(key: str) -> discord.File:
     canvas.save(out, "PNG")
     out.seek(0)
     return discord.File(out, filename="card.png")
+
+
+async def _dm(bot):
+    owner = bot.get_user(CREATOR_ID) or await bot.fetch_user(CREATOR_ID)
+    return owner.dm_channel or await owner.create_dm()
+
+
+async def remember(bot, key: str, stage: str, deleted: bool = False) -> None:
+    """Gửi ảnh (hoặc dấu đã xoá) vào DM của Owner: file trên máy có thể mất khi restart."""
+    try:
+        channel = await _dm(bot)
+        if deleted:
+            await channel.send(f"CARDDEL|{key}|{stage}")
+        else:
+            await channel.send(f"CARD|{key}|{stage}", file=discord.File(card_art.path(key, stage), filename="card.png"))
+    except (OSError, discord.HTTPException):
+        LOG.warning("Không sao lưu được ảnh thẻ %s vào DM", key, exc_info=True)
+
+
+async def sync_cards(bot) -> None:
+    """Lúc khởi động: tải về ảnh bị mất, gửi lên ảnh chưa có bản sao. Tin mới nhất của mỗi ảnh quyết định."""
+    seen = set()
+    async for message in (await _dm(bot)).history(limit=None):
+        parts = message.content.split("|")
+        if message.author.id != bot.user.id or len(parts) != 3 or parts[0] not in ("CARD", "CARDDEL"):
+            continue
+        kind, key, stage = parts
+        if (key, stage) in seen or key not in IDENTITY_DB or stage not in card_art.STAGES:
+            continue
+        seen.add((key, stage))
+        if kind == "CARD" and message.attachments and stage not in card_art.stages(key):
+            card_art.save(key, stage, await message.attachments[0].read())
+    for key in IDENTITY_DB:
+        for stage in card_art.stages(key):
+            if (key, stage) not in seen:
+                await remember(bot, key, stage)
 
 
 class CardArtView(discord.ui.View):
@@ -100,6 +137,7 @@ class CardArtView(discord.ui.View):
         async def callback(interaction):
             card_art.delete(self.key, stage)
             await self._redraw(interaction)
+            await remember(self.bot, self.key, stage, deleted=True)
         return callback
 
     def _upload(self, stage):
@@ -120,6 +158,7 @@ class CardArtView(discord.ui.View):
                 if attachment.size > card_art.MAX_UPLOAD:
                     raise ValueError("ảnh lớn hơn 8 MB")
                 card_art.save(key, stage, await attachment.read())
+                await remember(self.bot, key, stage)
             except asyncio.TimeoutError:
                 return await interaction.followup.send("⌛ Hết giờ, bấm 📤 lại nhé.")
             except (ValueError, OSError, discord.HTTPException) as exc:
@@ -136,6 +175,44 @@ class CardArtView(discord.ui.View):
 class CardArtCog(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
+
+    async def cog_load(self):
+        self._sync = asyncio.create_task(self._startup())
+
+    async def _startup(self):
+        await self.bot.wait_until_ready()
+        try:
+            await sync_cards(self.bot)
+        except Exception:
+            LOG.warning("Không đồng bộ được ảnh thẻ với DM", exc_info=True)
+
+    @commands.command(name="khoiphucanh", help="[OWNER] Lấy lại ảnh thẻ từ lịch sử kênh đã dùng !anhthe")
+    async def khoiphucanh(self, ctx: commands.Context):
+        if ctx.author.id != CREATOR_ID and not await self.bot.is_owner(ctx.author):
+            return await ctx.send("❌ Chỉ Owner của bot dùng được lệnh này.")
+        await ctx.send("⏳ Đang đọc lại tin nhắn trong kênh này…")
+        names = {d.name: k for k, d in IDENTITY_DB.items()}
+        labels = {v: k for k, v in card_art.STAGES.items()}
+        messages = [m async for m in ctx.channel.history(limit=3000)]
+        pending, found = None, {}
+        for message in reversed(messages):   # cũ -> mới, ảnh gửi sau đè ảnh trước
+            if message.author.id == self.bot.user.id:
+                match = re.search(r"Gửi ảnh \*\*(Uptie III|Uptie IV)\*\* của \*\*(.+?)\*\*", message.content)
+                if match and match[2] in names:
+                    pending = (names[match[2]], labels[match[1]])
+            elif pending and message.author.id == ctx.author.id and message.attachments:
+                found[pending] = message.attachments[0]
+                pending = None
+        done = 0
+        for (key, stage), attachment in found.items():
+            try:
+                card_art.save(key, stage, await attachment.read())
+            except (ValueError, OSError, discord.HTTPException):
+                LOG.warning("Không lấy lại được ảnh %s %s", key, stage, exc_info=True)
+                continue
+            await remember(self.bot, key, stage)
+            done += 1
+        await ctx.send(f"✅ Lấy lại được **{done}** ảnh (tìm thấy {len(found)}).")
 
     @commands.command(name="anhthe", help="[OWNER] Thêm ảnh thẻ Uptie III / IV cho từng ID")
     async def anhthe(self, ctx: commands.Context, *, name: str = ""):

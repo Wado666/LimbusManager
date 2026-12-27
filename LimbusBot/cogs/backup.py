@@ -28,7 +28,7 @@ async def _dm(bot):
 
 async def _copies(bot, channel):
     """Các tin sao lưu của bot, mới nhất trước."""
-    async for message in channel.history(limit=50):
+    async for message in channel.history(limit=500):
         if message.author.id == bot.user.id and message.attachments \
                 and message.attachments[0].filename.startswith(PREFIX):
             yield message

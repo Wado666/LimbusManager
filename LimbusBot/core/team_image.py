@@ -128,9 +128,9 @@ def _card(canvas, x, y, *, title, key=None, order=None, portrait=None, note="", 
     if key:
         lines = _wrap(draw, IDENTITY_DB[key].name, _font(17), CARD_W - 18)
         top = y + CARD_H - 10 - 21 * len(lines)
-        draw.rectangle((x + 5, top - 4, x + CARD_W - 5, y + CARD_H - 6), fill=(12, 10, 10))
         for i, line in enumerate(lines):
-            draw.text((x + CARD_W - 10, top + 21 * i), line, font=_font(17), fill=GOLD, anchor="ra")
+            draw.text((x + CARD_W - 10, top + 21 * i), line, font=_font(17), fill=GOLD, anchor="ra",
+                      stroke_width=3, stroke_fill=(0, 0, 0))
         if portrait is None:
             draw.text((x + CARD_W // 2, y + CARD_H // 2 - 45), "Không tải được ảnh", font=_font(16), fill=WHITE, anchor="mm")
         draw.rectangle((x + 6, y + CARD_H // 2 - 17, x + CARD_W - 6, y + CARD_H // 2 + 17), fill=GOLD)
