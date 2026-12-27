@@ -4,16 +4,16 @@
 !chon <số>                      đổi ID đang thao tác
 !doihinh                        xem đội đang chiến
 
-Mỗi Tầng mở 2 bài Forum:
+Mỗi trận chỉ mở 2 bài Forum, dùng suốt các Tầng:
   🎛️ Điều khiển (ghim trong Forum): gõ !slots / !nham / !check, chọn Pack, Gift, Room, Shop.
   ✨ Highlight: cảnh highlight và kết quả Turn (tin kết quả mới nhất được ghim trong bài).
-Trong lúc đánh, ID không highlight có bài tạm riêng, đánh xong thì xoá. Đánh Boss thì ID nào cũng là highlight.
+Mỗi Turn, mỗi ID đánh trong bài tạm của nó (đủ cảnh tung xu như Dungeon thường), đánh xong thì xoá;
+1 ID đánh mạnh nhất được chiếu ở bài Highlight. Đánh Boss thì ID nào cũng là highlight.
 """
 import asyncio
 import io
 import json
 import logging
-import math
 import os
 
 import discord
@@ -32,8 +32,6 @@ FLURRY_AT_ONCE = 4        # số bài tạm mở cùng lúc
 FLURRY_PAUSE = 1.0        # giây giữa 2 nhịp đánh dồn dập
 HIGHLIGHT_PAUSE = 1.4     # giây giữa 2 embed highlight
 LINGER = 4.0              # giây giữ bài tạm trước khi xoá
-MAX_FLURRY_ITEMS = 8
-MAX_HIGHLIGHT_SCENES = 10
 OTHER = "_other"          # nhóm "ID ngoài Sinner" trong bảng chọn
 
 
@@ -456,7 +454,7 @@ class DungeonMultiCog(commands.Cog):
     async def _open_floor_posts(self, run, forum):
         who = run.multi_owner_name
         guide = discord.Embed(
-            title=f"🎛️ Tầng {run.floor} — Cách chiến đấu",
+            title="🎛️ Cách chiến đấu",
             description=(
                 "`!slots` xem Ô, nối dây, bấm **Win Rate / Damage** cho ID đang thao tác.\n"
                 "`!nham <attack|skill|clash|focus|block> <quái> [skill]` ra lệnh cho ID đang thao tác.\n"
@@ -465,9 +463,9 @@ class DungeonMultiCog(commands.Cog):
                 "`!pslots` xem Ô cả đội.\n"
                 "`!endturn` bỏ Ô còn lại của ID đang thao tác. Gán xong mọi ID thì Turn tự chạy."),
             color=0x8E44AD)
-        control = await self._create_post(forum, f"🎛️ Tầng {run.floor} — {who} · Điều khiển", embeds=[guide])
+        control = await self._create_post(forum, f"🎛️ {who} · Điều khiển", embeds=[guide])
         highlight = await self._create_post(
-            forum, f"✨ Tầng {run.floor} — {who} · Highlight",
+            forum, f"✨ {who} · Highlight",
             content=f"Highlight và kết quả từng Turn. Ra lệnh ở {control.mention}.")
         await control.send(embed=self.roster_embed(run), content=f"✨ Highlight: {highlight.mention}")
         try:
@@ -522,34 +520,18 @@ class DungeonMultiCog(commands.Cog):
                 LOG.warning("Không xoá được bài %s (bot cần quyền Quản Lý Chủ Đề)", thread_id)
 
     async def floor_hook(self, destination, channel_id: int, run):
-        """send_floor_room_lobby() gọi: sang Tầng mới thì mở cặp bài mới và chuyển trận sang đó."""
+        """send_floor_room_lobby() gọi: sang Tầng mới vẫn dùng đúng 2 bài cũ, chỉ chen 1 vạch ngăn."""
         if getattr(run, "multi_post_floor", None) == run.floor:
             return destination, channel_id
-        forum = self.bot.get_channel(run.multi_forum_id)
-        member = getattr(destination, "author", None)
-        member = getattr(member, "real", member)
-        if forum is None or member is None:
-            return destination, channel_id
-        old_control, old_highlight = run.multi_control_id, run.multi_highlight_id
-        try:
-            await self.close_posts(run, archive=False)
-            thread = await self._open_floor_posts(run, forum)
-        except discord.HTTPException:
-            LOG.exception("Không mở được bài cho Tầng %s, chơi tiếp ở bài cũ", run.floor)
-            run.multi_post_floor = run.floor
-            return destination, channel_id
-        self.bot.active_dungeons[thread.id] = run
-        if self.bot.active_dungeons.get(channel_id) is run:
-            del self.bot.active_dungeons[channel_id]
-        await destination.send(f"➡️ Tầng {run.floor} ở {thread.mention}")
-        for thread_id in (old_control, old_highlight):
-            old = await self._get_thread(thread_id)
-            if old is not None:
+        run.multi_post_floor = run.floor
+        for thread_id in (run.multi_control_id, run.multi_highlight_id):
+            thread = await self._get_thread(thread_id)
+            if thread is not None:
                 try:
-                    await old.edit(archived=True, locked=True)
+                    await thread.send(f"## 🏰 Tầng {run.floor}")
                 except discord.HTTPException:
-                    pass
-        return await self._thread_ctx(thread, member), thread.id
+                    LOG.info("Không gửi được vạch Tầng vào bài %s", thread_id)
+        return destination, channel_id
 
     # =================================================================
     # Trình chiếu kết quả
@@ -567,20 +549,21 @@ class DungeonMultiCog(commands.Cog):
             buf["boss"] = True
 
         def unit(uid):
-            return buf["units"].setdefault(uid, {"scenes": [], "groups": [], "dmg": 0})
+            return buf["units"].setdefault(uid, {"items": [], "dmg": 0})
 
+        # Trong 1 vòng Ô: cảnh tung xu / Clash trước, rồi mới tới embed hành động (như Dungeon thường).
+        for scene in outcome.get("clash_scenes", []):
+            uid = names.get(scene.get("actor_a_name"), names.get(scene.get("actor_b_name")))
+            if uid is not None:
+                unit(uid)["items"].append(("scene", scene))
+            for name, _pct in scene.get("stagger", []) or []:
+                buf["staggered"].add(name)
         for group in outcome.get("action_log_groups", []):
             uid = names.get(group.get("actor_name"))
             if uid is None:
                 buf["enemy"].append(group)
             else:
-                unit(uid)["groups"].append(group)
-        for scene in outcome.get("clash_scenes", []):
-            uid = names.get(scene.get("actor_a_name"), names.get(scene.get("actor_b_name")))
-            if uid is not None:
-                unit(uid)["scenes"].append(scene)
-            for name, _pct in scene.get("stagger", []) or []:
-                buf["staggered"].add(name)
+                unit(uid)["items"].append(("group", group))
         for name, damage in outcome.get("segment_damage", {}).items():
             if name in names:
                 unit(names[name])["dmg"] += damage
@@ -612,23 +595,15 @@ class DungeonMultiCog(commands.Cog):
             game.interlude = was_interlude
 
     def plan(self, game, buf, outcome):
-        """Chia ID thành [(đợt dồn dập, highlight)]. Đánh Boss: ID nào cũng là highlight.
-        Quái thường: còn sống và không Stagger -> nhiều highlight, ngược lại 1."""
+        """[(ID đánh ở bài tạm, ID highlight)]. Quái thường: 1 highlight là ID gây nhiều sát thương nhất,
+        mọi ID còn lại đánh ở bài tạm. Đánh Boss: ID nào cũng là highlight."""
         order = [u for u in game.players if u in buf["units"]]
         if not order:
             return []
         if buf.get("boss"):   # nhiều đánh 1: không có bài tạm, đòn mạnh nhất vẫn chốt Turn
             return [([], u) for u in sorted(order, key=lambda u: buf["units"][u]["dmg"])]
-        standing = not outcome.get("cleared") and not outcome.get("wiped") and any(
-            e["hp"] > 0 and e["name"] not in buf["staggered"]
-            and (e.get("action") or {}).get("type") != "stagger_skip"
-            for e in game.enemies.values())
-        count = min(len(order), min(3, max(2, math.ceil(len(order) / 4)))) if standing else 1
-        best = sorted(order, key=lambda u: buf["units"][u]["dmg"], reverse=True)[:count]
-        highlights = sorted(best, key=lambda u: buf["units"][u]["dmg"])   # đòn mạnh nhất chốt Turn
-        rest = [u for u in order if u not in highlights]
-        size = math.ceil(len(rest) / len(highlights)) if rest else 0
-        return [(rest[i * size:(i + 1) * size], h) for i, h in enumerate(highlights)]
+        star = max(order, key=lambda u: buf["units"][u]["dmg"])
+        return [([u for u in order if u != star], star)]
 
     async def present(self, combat, ctx, embed, buf, outcome, game, view):
         forum = self.bot.get_channel(game.multi_forum_id)
@@ -713,17 +688,20 @@ class DungeonMultiCog(commands.Cog):
         except discord.HTTPException:
             LOG.exception("Gửi cảnh lỗi")
 
+    def _unit_items(self, data) -> list:
+        """Toàn bộ embed của 1 ID theo thứ tự: On Use, từng xu, Clash, hành động."""
+        items = []
+        for kind, obj in data["items"]:
+            items.extend(self._scene_embeds(obj) if kind == "scene" else self._log_embeds([obj]))
+        return items
+
     async def _flurry(self, combat, forum, game, buf, uids, title):
         """Nhiều ID cùng lao vào: mỗi ID 1 bài tạm, ra đòn xen kẽ, tổng sát thương rồi xoá."""
         posts = []
         try:
             for uid in uids:
                 data, name = buf["units"][uid], game.players[uid]["name"]
-                items = []
-                for scene in data["scenes"]:
-                    built = self._scene_embeds(scene)
-                    items.extend(built[-1:])   # dồn dập: chỉ cảnh chốt của mỗi Clash
-                items.extend(self._log_embeds(data["groups"]))
+                items = self._unit_items(data)
                 if forum is None or getattr(game, "multi_closed", False):
                     break
                 try:
@@ -733,7 +711,7 @@ class DungeonMultiCog(commands.Cog):
                     LOG.exception("Không tạo được bài tạm cho %s", name)
                     continue
                 game.multi_posts = getattr(game, "multi_posts", []) + [thread.id]
-                posts.append((thread, uid, items[-MAX_FLURRY_ITEMS:]))
+                posts.append((thread, uid, items))
             for step in range(max((len(items) for _, _, items in posts), default=0)):
                 for thread, _, items in posts:
                     if step < len(items):
@@ -763,12 +741,7 @@ class DungeonMultiCog(commands.Cog):
         if image:
             intro.set_image(url=image)
         await self._send_item(combat, target, intro)
-        items = []
-        for scene in data["scenes"]:
-            items.extend(self._scene_embeds(scene))
-        if len(items) > MAX_HIGHLIGHT_SCENES:
-            items = items[:3] + items[-(MAX_HIGHLIGHT_SCENES - 3):]
-        items.extend(self._log_embeds(data["groups"]))
+        items = self._unit_items(data)
         for item in items:
             await asyncio.sleep(HIGHLIGHT_PAUSE)
             await self._send_item(combat, target, item)

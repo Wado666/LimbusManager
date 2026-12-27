@@ -653,6 +653,8 @@ class AutoPlanView(discord.ui.View):
                 key = (sc[0] * f, -n, sc[1])
                 if best is None or key > best[0]:
                     best = (key, sk)
+            if best is None and block_sk is not None and not self._special_locked("@block"):
+                best = (None, block_sk)   # mọi skill đang hồi chiêu / bị khoá -> đỡ, không để Ô trống
             if best:
                 if h_seen is not None and best[1].name not in h_seen and best[1].name not in SPECIAL and used_n.get(best[1].name, 0) == 0:
                     h_new += 1
@@ -1037,6 +1039,9 @@ class TeamPlanView(discord.ui.View):
                     stat += f" · 💥{lo}-{hi}"
             lines.append(f"{head} {icon} {tgt} · {sp[1] if sp else ent['skill']}{stat}")
         desc = "\n".join(lines) or "Không còn Ô trống."
+        done = [self._name(u) for u, p in g.players.items() if p["hp"] > 0 and u not in self.units]
+        if done:
+            desc += f"\n\n✅ Đã gán xong: {', '.join(done)}"
         if self.notice:
             desc += f"\n\n{self.notice}"
         title = "🎯 Nháp cả đội — WIN RATE" if self.mode == "win" else "💥 Nháp cả đội — DAMAGE"
@@ -2324,7 +2329,7 @@ def _build_coin_hit_embeds(scene: dict) -> list[discord.Embed]:
         skill = (scene.get(f"profile_{side}") or {}).get("name") or scene.get("action_name", "Skill")
         coins = atk.get("coins") or []
         cfx = atk.get("clash_fx") or []
-        if scene.get("hit_only") and any(c.get("hit_fx") or c.get("weapon_key") for c in coins):
+        if scene.get("hit_only") and (scene.get("all_coins") or any(c.get("hit_fx") or c.get("weapon_key") for c in coins)):
             out.append(discord.Embed(title=f"🎯 {skill} — ĐÁNH MỘT CHIỀU",
                                      description=f"**{who}** tung **{len(coins)}** xu lên **{scene.get('actor_b_name', '?')}** (không Clash).",
                                      color=CLASH_ROUND_COLOR))
@@ -2337,7 +2342,7 @@ def _build_coin_hit_embeds(scene: dict) -> list[discord.Embed]:
             dmg = c.get("dmg_shown", c.get("damage", 0))
             running += dmg
             fx, wk = c.get("hit_fx") or [], c.get("weapon_key")
-            if not fx and not wk:
+            if not fx and not wk and not scene.get("all_coins"):
                 continue
             if shown >= _HIT_EMBED_MAX:
                 continue
