@@ -478,6 +478,7 @@ class DungeonMultiCog(commands.Cog):
         run.multi_control_id = control.id
         run.multi_highlight_id = highlight.id
         run.multi_result_message = None
+        run.multi_posts = getattr(run, "multi_posts", []) + [control.id, highlight.id]   # để !quit xoá hết
         return control
 
     async def _get_thread(self, thread_id):
@@ -503,6 +504,22 @@ class DungeonMultiCog(commands.Cog):
                     await thread.edit(archived=True, locked=True)
             except discord.HTTPException:
                 LOG.info("Không đóng được bài %s", thread_id)
+
+    async def delete_posts(self, run):
+        """Bỏ trận: xoá mọi bài Forum của trận (cả các Tầng trước)."""
+        run.multi_closed = True
+        ids = set(getattr(run, "multi_posts", [])) | {run.multi_control_id, run.multi_highlight_id}
+        current = run.multi_control_id   # xoá bài đang gõ lệnh sau cùng
+        for thread_id in sorted((i for i in ids if i), key=lambda i: i == current):
+            thread = await self._get_thread(thread_id)
+            if thread is None:
+                continue
+            try:
+                await thread.delete()
+            except discord.NotFound:
+                pass
+            except discord.HTTPException:
+                LOG.warning("Không xoá được bài %s (bot cần quyền Quản Lý Chủ Đề)", thread_id)
 
     async def floor_hook(self, destination, channel_id: int, run):
         """send_floor_room_lobby() gọi: sang Tầng mới thì mở cặp bài mới và chuyển trận sang đó."""
@@ -707,7 +724,7 @@ class DungeonMultiCog(commands.Cog):
                     built = self._scene_embeds(scene)
                     items.extend(built[-1:])   # dồn dập: chỉ cảnh chốt của mỗi Clash
                 items.extend(self._log_embeds(data["groups"]))
-                if forum is None:
+                if forum is None or getattr(game, "multi_closed", False):
                     break
                 try:
                     thread = await self._create_post(forum, f"⚔️ {name} · Lượt {title}",
@@ -715,6 +732,7 @@ class DungeonMultiCog(commands.Cog):
                 except discord.HTTPException:
                     LOG.exception("Không tạo được bài tạm cho %s", name)
                     continue
+                game.multi_posts = getattr(game, "multi_posts", []) + [thread.id]
                 posts.append((thread, uid, items[-MAX_FLURRY_ITEMS:]))
             for step in range(max((len(items) for _, _, items in posts), default=0)):
                 for thread, _, items in posts:

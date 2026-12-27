@@ -880,14 +880,10 @@ class AutoPlanView(discord.ui.View):
         self.stop()
         await interaction.response.edit_message(content="✖️ Đã huỷ bản nháp — chưa gán gì.", embed=None, view=None)
 
-    async def _confirm(self, interaction):
+    def apply(self) -> list:
+        """Gán bản nháp của uid này vào trận. Trả các dòng kết quả (không đụng Discord)."""
         g, uid = self.game, self.uid
-        p = g.players.get(uid)
-        if p is None:
-            return await interaction.response.edit_message(content="❌ Bạn không còn trong trận.", embed=None, view=None)
-        if p.get("is_afk") or g.is_tank_locked(uid):
-            self.notice = "❌ Bạn đang AFK hoặc bị khoá Phòng Thủ — không gán skill được."
-            return await self._show(interaction)
+        p = g.players[uid]
         p["last_active"] = time.time()
         reasons = {"not_found": "không tìm thấy skill", "panic": "đang Hoảng Loạn", "cooldown": "đang hồi chiêu",
                    "not_enough_dice": "không đủ Dice", "needs_follow_up": "cần [Follow-Up]", "invalid_target": "mục tiêu đã chết",
@@ -933,6 +929,17 @@ class AutoPlanView(discord.ui.View):
                     break
             g.use_slot(uid)
             out.append(f"✅ Ô {k + 1}: **{res.get('display_skill_name', ent['skill'])}** → Q{ent['eid']}" + (f".Ô{ent['eslot'] + 1}" if ent["eslot"] is not None else "") + note)
+        return out
+
+    async def _confirm(self, interaction):
+        g, uid = self.game, self.uid
+        p = g.players.get(uid)
+        if p is None:
+            return await interaction.response.edit_message(content="❌ Bạn không còn trong trận.", embed=None, view=None)
+        if p.get("is_afk") or g.is_tank_locked(uid):
+            self.notice = "❌ Bạn đang AFK hoặc bị khoá Phòng Thủ — không gán skill được."
+            return await self._show(interaction)
+        out = self.apply()
         self.stop()
         await interaction.response.edit_message(content="🤖 **Kết quả gán:**\n" + "\n".join(out), embed=None, view=None)
         ctx = (getattr(self.cog, "_slot_ctx", {}) or {}).get(uid)
@@ -945,7 +952,242 @@ class AutoPlanView(discord.ui.View):
                 logging.exception("AutoPlanView: auto result lỗi")
 
 
+class TeamPlanView(discord.ui.View):
+    """👥 Dungeon nhiều ID: MỘT bảng nháp Win Rate / Damage cho Ô của CẢ đội.
+    Mỗi ID dùng lại AutoPlanView (skill, khoá, dự báo); bảng này chia Ô Quái chung: ai Clash, ai chặn hộ."""
+
+    def __init__(self, cog, game):
+        super().__init__(timeout=600)
+        self.cog, self.game = cog, game
+        self.stamp = (game.turn, game.floor)
+        self.mode, self.notice = "win", ""
+        self.units, self.order, self.rows = {}, {}, []
+        for n, (uid, p) in enumerate(game.players.items(), 1):
+            self.order[uid] = n
+            if not multi_id.needs_input(game, uid):
+                continue
+            view = AutoPlanView(cog, game, uid)
+            view._show = self._show   # menu đổi skill / đổi dây của từng ID vẽ lại bảng chung
+            self.units[uid] = view
+            self.rows += [(uid, k) for k in view.slots]
+        self.sel = self.rows[0] if self.rows else None
+
+    # ---------- xếp ----------
+    def build(self, mode):
+        self.mode, self.notice = mode, ""
+        forced = {uid: {} for uid in self.units}
+        if mode == "win":
+            g, speeds, attackers, fixed, claimed, stale, report = self.game, {}, {}, set(), set(), [], []
+            for i, (uid, k) in enumerate(self.rows):
+                p = g.players[uid]
+                speeds[i] = g._player_slot_speed(p, k)
+                attackers[i] = g._find_attackers(uid, k)
+                aim = (p.get("slot_aims") or {}).get(k)
+                if aim and g.enemies.get(aim[0], {}).get("hp", 0) > 0:
+                    if self.units[uid]._aim_kind(k, *aim) == "too_slow":
+                        stale.append((uid, k))
+                    else:
+                        fixed.add(i)
+                        if aim[1] is not None:
+                            claimed.add((aim[0], aim[1]))
+
+            def best_win(i, eid, eslot):
+                uid, k = self.rows[i]
+                return self.units[uid]._best_win(k, eid, eslot)
+
+            plan = _slot_planner.plan_win_targets(range(len(self.rows)), speeds, attackers, claimed, fixed, best_win, report=report)
+            for i, target in plan.items():
+                uid, k = self.rows[i]
+                forced[uid][k] = target
+            warn = [f"⚠️ Đòn Q{eid}.Ô{j + 1} (⚡{spd}) không Ô nào đỡ hộ được." for spd, eid, j, _ in report]
+            warn += [f"↪️ {self._name(uid)} Ô {k + 1}: dây nhắm cũ quá chậm, đã đổi mục tiêu." for uid, k in stale]
+            self.notice = "\n".join(warn[:6])
+        for uid, view in self.units.items():
+            view._plan_targets = lambda v=view, f=forced[uid]: (setattr(v, "_uncovered", []), setattr(v, "_stale", set()), f)[2]
+            view.build(mode)
+
+    def _name(self, uid):
+        return self.game.players[uid]["name"]
+
+    # ---------- hiển thị ----------
+    def embed(self):
+        g, lines, shown = self.game, [], None
+        for uid, k in self.rows:
+            view = self.units[uid]
+            ent = view.plan.get(k)
+            if uid != shown:
+                shown = uid
+                lines.append(f"**{self._name(uid)}**")
+            mark = "▶️" if (uid, k) == self.sel else "▫️"
+            head = f"{mark} Ô {k + 1} ⚡{g._player_slot_speed(g.players[uid], k)}"
+            if not ent or not ent["skill"]:
+                lines.append(f"{head} — chưa có skill/mục tiêu")
+                continue
+            tgt = f"Q{ent['eid']}" + (f".Ô{ent['eslot'] + 1}" if ent["eslot"] is not None else "")
+            fc = view._eval(k, ent["skill"], ent["eid"], ent["eslot"])
+            sp = SPECIAL.get(ent["skill"])
+            kind = view._aim_kind(k, ent["eid"], ent["eslot"]) if ent["eslot"] is not None else "auto"
+            icon = {"clash": "⚔️", "intercept": "🛡️"}.get(kind, "➡️")
+            stat = ""
+            if fc.get("ok") and not fc.get("no_clash"):
+                if kind in ("clash", "intercept") and not fc.get("one_sided"):
+                    stat = f" · 🎯{float(fc.get('p_clash_win', fc.get('p_win', 0))):.0%}"
+                lo, hi = fc.get("damage_a", (0, 0))
+                if not sp or sp[0] == "ego":
+                    stat += f" · 💥{lo}-{hi}"
+            lines.append(f"{head} {icon} {tgt} · {sp[1] if sp else ent['skill']}{stat}")
+        desc = "\n".join(lines) or "Không còn Ô trống."
+        if self.notice:
+            desc += f"\n\n{self.notice}"
+        title = "🎯 Nháp cả đội — WIN RATE" if self.mode == "win" else "💥 Nháp cả đội — DAMAGE"
+        emb = discord.Embed(title=f"{title} · {len(self.units)} ID · {len(self.rows)} Ô", description=desc[:4000],
+                            color=0x57F287 if self.mode == "win" else 0xED4245)
+        emb.set_footer(text="Chưa gán gì. Chọn Ô ▸ đổi skill / đổi mục tiêu ▸ Xác nhận cả đội. ⚔️ Clash · 🛡️ Chặn hộ · ➡️ một chiều.")
+        return emb
+
+    def _overview(self):
+        """Ghép slot_overview của mọi ID thành 1 sơ đồ: Ô bạn đánh số chung 0..n-1."""
+        g, index = self.game, {row: i for i, row in enumerate(self.rows)}
+        mine, enemies = [], []
+        for uid, view in self.units.items():
+            enemies = enemies or view.ov.get("enemies", [])
+        for i, (uid, k) in enumerate(self.rows):
+            mine.append({"slot": i, "speed": g._player_slot_speed(g.players[uid], k),
+                         "label": f"#{self.order[uid]} {self._name(uid).split('·', 1)[-1][:17]} S{k + 1}"})
+        out = []
+        for q in enemies:
+            acts = g.enemies.get(q["id"], {}).get("slot_actions") or []
+            slots = []
+            for x in q["slots"]:
+                a = (acts[x["slot"]] if x["slot"] < len(acts) else None) or {}
+                tid, ts = a.get("target_id"), a.get("target_slot")
+                i = index.get((tid, ts))
+                slots.append({**x, "target_is_me": i is not None, "target_slot": i if i is not None else ts,
+                              "target_name": f"#{self.order[tid]}" if tid in self.order else None,
+                              "label": (f"#{self.order[tid]} S{(ts or 0) + 1}" if tid in self.order else None)})
+            out.append({**q, "slots": slots})
+        return {"mine": mine, "enemies": out}
+
+    def payload(self):
+        emb, files = self.embed(), []
+        plan = {}
+        for i, (uid, k) in enumerate(self.rows):
+            ent = self.units[uid].plan.get(k)
+            if ent:
+                plan[i] = {key: v for key, v in ent.items() if key != "extra"}
+        try:
+            png = _aimd.render_png(self._overview(), plan, "Ban nhap ca doi") if _aimd else None
+        except Exception:
+            logging.exception("TeamPlanView: vẽ sơ đồ lỗi")
+            png = None
+        if png:
+            files = [discord.File(io.BytesIO(png), filename="team_plan.png")]
+            emb.set_image(url="attachment://team_plan.png")
+        return emb, files
+
+    def _render(self):
+        self.clear_items()
+        for label, emoji, style, cb in (
+                ("Win Rate", "🎯", discord.ButtonStyle.success, lambda i: self._regen(i, "win")),
+                ("Damage", "💥", discord.ButtonStyle.danger, lambda i: self._regen(i, "dmg")),
+                ("Xác nhận cả đội", "✅", discord.ButtonStyle.primary, self._confirm),
+                ("Huỷ", "✖️", discord.ButtonStyle.secondary, self._cancel)):
+            button = discord.ui.Button(label=label, emoji=emoji, style=style, row=0)
+            button.callback = cb
+            self.add_item(button)
+        if self.sel is None:
+            return
+        pick = discord.ui.Select(placeholder="① Chọn Ô để chỉnh", row=1, options=[
+            discord.SelectOption(label=f"{self._name(uid)} · Ô {k + 1}"[:100], value=str(i), default=(uid, k) == self.sel)
+            for i, (uid, k) in enumerate(self.rows)][:25])
+        pick.callback = self._pick_row
+        self.add_item(pick)
+        uid, k = self.sel
+        view = self.units[uid]
+        view.sel = k
+        view._render()
+        for item in [x for x in view.children if isinstance(x, discord.ui.Select) and x.row in (2, 3)]:
+            view.remove_item(item)
+            self.add_item(item)
+
+    async def _show(self, interaction):
+        if not interaction.response.is_done():
+            await interaction.response.defer()
+        self._render()
+        emb, files = self.payload()
+        await interaction.edit_original_response(embed=emb, view=self, attachments=files)
+
+    async def interaction_check(self, interaction):
+        if interaction.user.id != self.game.multi_owner:
+            await interaction.response.send_message("❌ Bảng này không dành cho bạn!", ephemeral=True)
+            return False
+        if (self.game.turn, self.game.floor) != self.stamp:
+            await interaction.response.send_message("⌛ Bảng nháp của turn cũ. Gõ `!slots` để mở bảng mới.", ephemeral=True)
+            return False
+        return True
+
+    async def _regen(self, interaction, mode):
+        await interaction.response.defer()
+        self.build(mode)
+        await self._show(interaction)
+
+    async def _pick_row(self, interaction):
+        self.sel = self.rows[int(interaction.data["values"][0])]
+        await self._show(interaction)
+
+    async def _cancel(self, interaction):
+        self.stop()
+        await interaction.response.edit_message(content="✖️ Đã huỷ bản nháp — chưa gán gì.", embed=None, view=None, attachments=[])
+
+    async def _confirm(self, interaction):
+        g = self.game
+        await interaction.response.defer()
+        self.stop()
+        out = []
+        for uid, view in self.units.items():
+            p = g.players[uid]
+            if p.get("is_afk") or g.is_tank_locked(uid) or not multi_id.needs_input(g, uid):
+                out.append(f"⏭️ {self._name(uid)}: không gán được lúc này.")
+                continue
+            out.append(f"**{self._name(uid)}**")
+            out += view.apply()
+        await interaction.edit_original_response(content=("🤖 **Kết quả gán:**\n" + "\n".join(out))[:2000],
+                                                 embed=None, view=None, attachments=[])
+        contexts = getattr(self.cog, "_slot_ctx", {}) or {}
+        # chỉ lấy ctx của bài Điều khiển HIỆN TẠI (ctx lưu từ Tầng trước trỏ vào bài cũ)
+        ctx = next((c for u, c in contexts.items()
+                    if u in g.players and self.cog.bot.active_dungeons.get(c.channel.id) is g), None)
+        if ctx is not None:
+            try:
+                mode, key, game = self.cog.find_battle(ctx.channel.id, ctx.author.id)
+                if game is g:
+                    await self.cog._check_and_auto_result(ctx, ctx.author, mode, key, g)
+            except Exception:
+                logging.exception("TeamPlanView: auto result lỗi")
+
+
+async def _open_team_plan(interaction, cog, game, mode):
+    if interaction.user.id != game.multi_owner:
+        return await interaction.response.send_message("❌ Nút này không dành cho bạn!", ephemeral=True)
+    if getattr(game, "shop", None) or getattr(game, "interlude", False):
+        return await interaction.response.send_message("🛒 Đội đang ở giữa 2 Tầng.", ephemeral=True)
+    await interaction.response.defer(ephemeral=True, thinking=True)   # mô phỏng cả đội có thể quá 3 giây
+    try:
+        view = TeamPlanView(cog, game)
+        if not view.rows:
+            return await interaction.followup.send("✅ Cả đội đã gán hết Ô.", ephemeral=True)
+        view.build(mode)
+        view._render()
+        emb, files = view.payload()
+    except Exception as exc:
+        logging.exception("TeamPlanView lỗi")
+        return await interaction.followup.send(f"❌ Không xếp được lúc này: `{exc}`", ephemeral=True)
+    await interaction.followup.send(embed=emb, view=view, files=files, ephemeral=True)
+
+
 async def _open_autoplan(interaction: discord.Interaction, cog, game, uid, mode):
+    if multi_id.is_multi(game):
+        return await _open_team_plan(interaction, cog, game, mode)
     if interaction.user.id != multi_id.owner_of_uid(uid):
         return await interaction.response.send_message("❌ Nút này không dành cho bạn!", ephemeral=True)
     if uid not in getattr(game, "players", {}):
@@ -4179,6 +4421,11 @@ class CombatCog(commands.Cog):
         if game is None or mode != "pve" or not hasattr(game, "slot_overview"):
             return await ctx.send("❌ Chỉ dùng được khi đang trong Dungeon!", ephemeral=True)
         self.__dict__.setdefault("_slot_ctx", {})[ctx.author.id] = ctx   # để nút 🎯/💥 tự chạy chuỗi Clash khi gán hết Ô
+        if multi_id.is_multi(game):   # 👥 xem Ô của CẢ đội
+            _pages = self._party_slot_pages(game, enemy)
+            if not _pages:
+                return await ctx.send("❌ Không còn ID nào sống.")
+            return await _send_book(ctx, _pages, ctx.author.id, forecast=(self, game, ctx.author.id, enemy))
         _pages, _file = self._slot_pages(game, ctx.author.id, enemy), None
         try:   # 🖼️ ảnh nối dây ở trang đầu
             _png = _aimd.render_png(game.slot_overview(ctx.author.id), None, "Slot map") if _aimd else None
@@ -4971,9 +5218,9 @@ class CombatCog(commands.Cog):
         if multi_id.is_multi(game):   # đầu hàng = bỏ cả đội
             del self.bot.active_dungeons[key]
             multi_cog = self.bot.get_cog("DungeonMultiCog")
-            await ctx.send("🏳️ Đã đầu hàng, cả đội rời hầm ngục.")
+            await ctx.send("🏳️ Đã đầu hàng, cả đội rời hầm ngục. Đang xoá các bài của trận...")
             if multi_cog is not None:
-                await multi_cog.close_posts(game)
+                await multi_cog.delete_posts(game)
             return
 
         game.players.pop(author.id, None)

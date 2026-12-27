@@ -691,8 +691,10 @@ class DungeonCog(commands.Cog):
             total_players = 1
             multi_cog = self.bot.get_cog("DungeonMultiCog")
             if multi_cog is not None:
-                await ctx.send("🏳️ Đang đóng bài của trận này...")
-                await multi_cog.close_posts(run, archive=False)
+                del self.bot.active_dungeons[ctx.channel.id]
+                save_state(self.bot)
+                await ctx.send("🏳️ Đã rút lui. Đang xoá các bài của trận này...")
+                return await multi_cog.delete_posts(run)
         
         # Thoát thẳng nếu chỉ đi 1 mình
         if total_players == 1:
@@ -784,8 +786,6 @@ class DungeonCog(commands.Cog):
         # HP, chỉ có chết THẬT trong lúc đánh (resolve_turn()) mới trừ.
         del self.bot.active_dungeons[ctx.channel.id]
         save_state(self.bot)
-        if multi_id.is_multi(run) and self.bot.get_cog("DungeonMultiCog") is not None:
-            await self.bot.get_cog("DungeonMultiCog").close_posts(run, archive=False)
 
         embed = discord.Embed(
             title="🛠️ [ADMIN] Ép Buộc Kết Thúc Hầm Ngục",
@@ -799,6 +799,8 @@ class DungeonCog(commands.Cog):
         )
         embed.set_footer(text=f"Thực hiện bởi {ctx.author.display_name}")
         await ctx.send(embed=embed)
+        if multi_id.is_multi(run) and self.bot.get_cog("DungeonMultiCog") is not None:
+            await self.bot.get_cog("DungeonMultiCog").delete_posts(run)
 
     @commands.command(
         name="hardcore_hp_remove",

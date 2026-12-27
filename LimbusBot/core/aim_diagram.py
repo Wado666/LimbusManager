@@ -142,7 +142,7 @@ def render_png(ov: dict, plan: dict | None = None, title: str = "") -> bytes | N
         ak = ((plan or {}).get(s["slot"], {}).get("kind") if plan is not None else s.get("plan_kind"))
         acol, alab = ACTION.get(ak, ((88, 101, 242), ""))
         d.rounded_rectangle(sc(LX, y0, LX + LW, y0 + BH), radius=8 * S, fill=(47, 49, 54), outline=acol, width=2 * S)
-        text((LX + 10, y0 + 6), f"Slot {s['slot'] + 1}   spd {s.get('speed', '?')}", f_b)
+        text((LX + 10, y0 + 6), (f"{s['label']}  spd {s.get('speed', '?')}" if s.get("label") else f"Slot {s['slot'] + 1}   spd {s.get('speed', '?')}"), f_b)
         if alab:   # nhan loai hanh dong o goc phai hop
             tw = d.textlength(alab, font=f_s) / S
             text((LX + LW - tw - 10, y0 + 8), alab, f_s, acol)
@@ -169,6 +169,8 @@ def render_png(ov: dict, plan: dict | None = None, title: str = "") -> bytes | N
             tg = ""
             if x.get("target_name"):
                 tg = f" -> {'YOU' if x.get('target_is_me') else x['target_name']}" + (f" S{x['target_slot'] + 1}" if x.get("target_slot") is not None else "")
+            if x.get("label"):
+                tg = f" -> {x['label']}"
             text((RX + 10, y0 + 27), fit(f"{x.get('type') or '?'}{tg}", f_s, RW - 20), f_s, (170, 174, 184))
 
     def arrow(p, q, col, w):   # đầu mũi tên tại q
