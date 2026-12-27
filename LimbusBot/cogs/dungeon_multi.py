@@ -570,7 +570,12 @@ class DungeonMultiCog(commands.Cog):
             else:
                 buf["other_dmg"] += damage
         for group in extra_lists[2:]:   # 0 = cảnh Clash, 1 = log hành động (đã tự dựng theo ID ở trên)
-            buf["extra"].extend(group)
+            for embed in group:   # embed sự kiện (Araya, Karma, Shin...) về đúng bài của ID gây ra
+                uid = self._owner_of_embed(embed, names)
+                if uid is None:
+                    buf["extra"].append(embed)
+                else:
+                    unit(uid)["items"].append(("embed", embed))
         return buf
 
     async def handle_result(self, combat, ctx, embed, extra_lists, outcome, game, view) -> None:
@@ -593,6 +598,17 @@ class DungeonMultiCog(commands.Cog):
                 await ctx.send(embed=part)
         finally:
             game.interlude = was_interlude
+
+    @staticmethod
+    def _owner_of_embed(embed, names: dict):
+        """uid của ID được nhắc tới đầu tiên trong embed; None = không của riêng ai (vd. Boss chuyển Phase)."""
+        text = "\n".join([embed.title or "", embed.description or "", embed.footer.text or "", embed.author.name or ""]
+                         + [f"{f.name}\n{f.value}" for f in embed.fields])
+        found = [(text.find(name), uid) for name, uid in names.items() if name in text]
+        if not found:
+            return None
+        # "Trao Vũ Khí": người cho đứng trước, người dùng đòn đứng sau
+        return (max if "Trao Vũ Khí" in text else min)(found, key=lambda x: x[0])[1]
 
     def plan(self, game, buf, outcome):
         """[(ID đánh ở bài tạm, ID highlight)]. Quái thường: 1 highlight là ID gây nhiều sát thương nhất,
@@ -692,7 +708,10 @@ class DungeonMultiCog(commands.Cog):
         """Toàn bộ embed của 1 ID theo thứ tự: On Use, từng xu, Clash, hành động."""
         items = []
         for kind, obj in data["items"]:
-            items.extend(self._scene_embeds(obj) if kind == "scene" else self._log_embeds([obj]))
+            if kind == "embed":
+                items.append(obj)
+            else:
+                items.extend(self._scene_embeds(obj) if kind == "scene" else self._log_embeds([obj]))
         return items
 
     async def _flurry(self, combat, forum, game, buf, uids, title):
@@ -736,11 +755,10 @@ class DungeonMultiCog(commands.Cog):
 
     async def _highlight(self, combat, target, game, buf, uid):
         data, name = buf["units"][uid], game.players[uid]["name"]
-        intro = discord.Embed(title=f"✨ HIGHLIGHT — {name} lao vào!", color=0xE74C3C)
-        image = getattr(game.players[uid]["identity"], "clash_image_url", None) or game.players[uid]["identity"].image_url
-        if image:
-            intro.set_image(url=image)
-        await self._send_item(combat, target, intro)
+        try:   # chỉ 1 dòng chữ: ảnh trong bài phải là đúng ảnh của cảnh đánh, như khi đi Solo
+            await target.send(f"## ✨ HIGHLIGHT — {name}")
+        except discord.HTTPException:
+            LOG.exception("Gửi tiêu đề highlight lỗi")
         items = self._unit_items(data)
         for item in items:
             await asyncio.sleep(HIGHLIGHT_PAUSE)

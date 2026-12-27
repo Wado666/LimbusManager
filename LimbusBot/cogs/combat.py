@@ -2329,7 +2329,7 @@ def _build_coin_hit_embeds(scene: dict) -> list[discord.Embed]:
         skill = (scene.get(f"profile_{side}") or {}).get("name") or scene.get("action_name", "Skill")
         coins = atk.get("coins") or []
         cfx = atk.get("clash_fx") or []
-        if scene.get("hit_only") and (scene.get("all_coins") or any(c.get("hit_fx") or c.get("weapon_key") for c in coins)):
+        if scene.get("hit_only") and any(c.get("hit_fx") or c.get("weapon_key") for c in coins):
             out.append(discord.Embed(title=f"🎯 {skill} — ĐÁNH MỘT CHIỀU",
                                      description=f"**{who}** tung **{len(coins)}** xu lên **{scene.get('actor_b_name', '?')}** (không Clash).",
                                      color=CLASH_ROUND_COLOR))
@@ -2342,7 +2342,7 @@ def _build_coin_hit_embeds(scene: dict) -> list[discord.Embed]:
             dmg = c.get("dmg_shown", c.get("damage", 0))
             running += dmg
             fx, wk = c.get("hit_fx") or [], c.get("weapon_key")
-            if not fx and not wk and not scene.get("all_coins"):
+            if not fx and not wk:
                 continue
             if shown >= _HIT_EMBED_MAX:
                 continue

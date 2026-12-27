@@ -5554,14 +5554,13 @@ class DungeonRun:
     def _queue_hit_scene(self, dealer: dict, act: dict, target: dict, res: dict) -> None:
         """Đòn một chiều có engine -> 1 'scene' không vòng Clash (hit_only) để combat.py dựng embed từng xu (vũ khí/On Hit)."""
         atk = (res.get("attacks") or {}).get("a")
-        every = multi_id.is_multi(self)   # 👥 nhiều ID: đòn nào cũng hiện từng xu, kể cả xu không có hiệu ứng
-        if not atk or not (every or any(c.get("hit_fx") or c.get("weapon_key") for c in atk.get("coins", []))):
+        if not atk or not any(c.get("hit_fx") or c.get("weapon_key") for c in atk.get("coins", [])):
             return
         img = lambda ent: (getattr(ent.get("identity"), "clash_image_url", None) or getattr(ent.get("identity"), "image_url", None)) if ent.get("identity") else None
         if not hasattr(self, "_pending_hit_scenes"):
             self._pending_hit_scenes = []
         self._pending_hit_scenes.append({
-            "engine": "v2", "hit_only": True, "all_coins": every, "rounds": [], "winner": "a", "attacks": {"a": atk},
+            "engine": "v2", "hit_only": True, "rounds": [], "winner": "a", "attacks": {"a": atk},
             "actor_a_name": dealer.get("name", "?"), "actor_b_name": target.get("name", "?"),
             "actor_a_image": img(dealer), "actor_b_image": img(target),
             "action_name": act.get("skill_name", "Skill"), "profile_a": {"name": act.get("skill_name", "Skill")},
