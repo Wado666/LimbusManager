@@ -1,3 +1,4 @@
+import logging
 import discord
 from discord.ext import commands
 from discord import app_commands
@@ -5,6 +6,10 @@ from discord import app_commands
 from data.identities import IDENTITY_DB
 from config import COLOR_EQUIP, CREATOR_ID
 import data.assets as assets
+from core import multi_id
+from core.ui_helpers import (hp_bar, sanity_tag, format_status_effects, dsb_badge, entanglement_badge,
+                             string_severance_badge, entangled_life_badge)
+from core.models import has_poise, get_poise_max_stack
 from core.models import (
     get_corrosion_sprites, get_corrosion_name, get_corrosion_skill_text, get_corrosion_full_skill_text,
     has_bloodied_hand, get_bloodied_hand_stage, get_bloodied_hand_stage_name,
@@ -140,6 +145,94 @@ class ShiFaustFormView(discord.ui.View):
                 await self.message.edit(view=self)
             except discord.HTTPException:
                 pass
+
+
+def unit_stats_embed(run, uid) -> discord.Embed:
+    """👥 Thông số HIỆN TẠI trong trận của 1 ID."""
+    p, key = run.players[uid], run.players[uid]["equip_key"]
+    total = run.slots_total(uid)
+    lines = [f"{hp_bar(p['hp'], p['max_hp'])} ({p['hp']}/{p['max_hp']})",
+             f"🎲 {p.get('dice', '?')} · 🧠 SP {p.get('sanity', 0)} ({sanity_tag(p.get('sanity', 0))})"
+             f" · 🎰 Ô đã gán {total - run.slots_remaining(uid)}/{total}"]
+    if has_hardblood(key):
+        lines.append(f"🩸 Hardblood {p.get('hardblood', 0)}")
+    if has_poise(key):
+        lines.append(f"🏹 Poise {p.get('poise', 0)}/{get_poise_max_stack(key)}")
+    for fn in (dsb_badge, entanglement_badge, string_severance_badge, entangled_life_badge):
+        badge = fn(p, key)
+        if badge:
+            lines.append(badge.strip())
+    status = format_status_effects(p.get("status"), key)
+    if status:
+        lines.append(status.strip())
+    try:
+        if key == "the index nursefather - rien":   # Hermes, Grace, Unlock, Karmic
+            from core import rien_state
+            lines.append(rien_state.passive_badge(p, run.enemies, tag_q=True))
+        elif key == qoh_don_kit.QOH_KEY:
+            lines.append(qoh_state.badge(p))
+        elif key == sword_rodion_kit.SWORD_KEY:
+            lines.append(sword_state.badge(p))
+    except Exception:
+        logging.exception("!id: dựng nội tại lỗi (%s)", key)
+    number = list(run.players).index(uid) + 1
+    return discord.Embed(title=f"📊 {number} — {p['name'].split('·', 1)[-1]} · Turn {run.turn}",
+                         description="\n".join(x for x in lines if x)[:4000], color=0x8E44AD)
+
+
+class UnitIdView(discord.ui.View):
+    """👥 Bảng xem ID: mỗi ID 1 nút, đổi ngay trong cùng tin nhắn; nút cuối chuyển Thông số <-> Thẻ ID."""
+
+    def __init__(self, cog, key: int, run, member, uid):
+        super().__init__(timeout=900)
+        self.cog, self.key, self.run, self.member, self.uid = cog, key, run, member, uid
+        self.card = False
+        self._build()
+
+    def _build(self):
+        self.clear_items()
+        for i, (uid, p) in enumerate(list(self.run.players.items())[:20]):
+            button = discord.ui.Button(
+                label=f"{i + 1}·{p['name'].split('·', 1)[-1]}"[:28], row=i // 4, emoji="💀" if p["hp"] <= 0 else None,
+                style=discord.ButtonStyle.primary if uid == self.uid else discord.ButtonStyle.secondary)
+            button.callback = self._picker(uid)
+            self.add_item(button)
+        toggle = discord.ui.Button(label="📊 Thông số" if self.card else "🪪 Thẻ ID (skill, kháng)",
+                                   style=discord.ButtonStyle.success, row=4)
+        toggle.callback = self._toggle
+        self.add_item(toggle)
+
+    async def embed(self) -> discord.Embed:
+        p = self.run.players[self.uid]
+        if self.card:
+            proxy = multi_id.ActorProxy(self.member, self.uid, self.member.display_name)
+            card, _ = await self.cog.build_id_embed(proxy, self.key, p["equip_key"])
+            return card
+        stats = unit_stats_embed(self.run, self.uid)
+        image = getattr(p.get("identity"), "image_url", None)
+        if image:
+            stats.set_thumbnail(url=image)
+        return stats
+
+    async def interaction_check(self, interaction) -> bool:
+        if interaction.user.id == self.run.multi_owner:
+            return True
+        await interaction.response.send_message("❌ Đây không phải đội của bạn.", ephemeral=True)
+        return False
+
+    async def _redraw(self, interaction):
+        self._build()
+        await interaction.response.edit_message(embed=await self.embed(), view=self)
+
+    def _picker(self, uid):
+        async def pick(interaction):
+            self.uid = uid
+            await self._redraw(interaction)
+        return pick
+
+    async def _toggle(self, interaction):
+        self.card = not self.card
+        await self._redraw(interaction)
 
 
 class IdentityCog(commands.Cog):
@@ -438,8 +531,17 @@ class IdentityCog(commands.Cog):
     # id  ->  /id  và  !id  — kiểm tra trạng thái EGO (Ăn Mòn) của Id đang trang bị
     # ---------------------------------------------------------------
     @commands.hybrid_command(name="id", description="Kiểm tra trạng thái E.G.O (Ăn Mòn) của Id đang trang bị")
-    async def id_status(self, ctx: commands.Context):
+    async def id_status(self, ctx: commands.Context, number: int | None = None):
         author = ctx.author
+        # 👥 Dungeon nhiều ID: !id = ID đang thao tác, !id 3 = ID số 3
+        for key, run in getattr(self.bot, "active_dungeons", {}).items():
+            if (getattr(run, "multi_owner", None) == author.id
+                    and ctx.channel.id in (key, getattr(run, "multi_highlight_id", None))):
+                uids = list(run.players)
+                if number is not None and not 1 <= number <= len(uids):
+                    return await ctx.send(f"❌ Chọn số từ 1 đến {len(uids)}.")
+                uid = uids[number - 1] if number else multi_id.current_unit(run)
+                return await self.send_unit_id(ctx.send, author, key, run, uid)
         if self.player_equips.get(author.id) is None:
             await ctx.send("❌ Bạn chưa trang bị Id nào! Dùng `/equip` trước.", ephemeral=True)
             return
@@ -449,11 +551,16 @@ class IdentityCog(commands.Cog):
         if view is not None:
             view.message = msg
 
-    async def build_id_embed(self, author: discord.abc.User, channel_id: int):
+    async def send_unit_id(self, send, member, key: int, run, uid):
+        """👥 Mở bảng xem ID của đội nhiều ID."""
+        view = UnitIdView(self, key, run, member, uid)
+        await send(embed=await view.embed(), view=view)
+
+    async def build_id_embed(self, author: discord.abc.User, channel_id: int, equip_key: str | None = None):
         """Dựng (embed, view) cho /id — TÁCH RIÊNG khỏi id_status() để nút bấm chuyển Dạng
         của ShiFaustFormView cũng gọi lại được ĐÚNG hàm này khi tự sửa tin nhắn, thay vì
         lặp lại toàn bộ logic 2 nơi. Trả về view=None cho mọi Id KHÔNG phải Shi Faust."""
-        equip_key = self.player_equips.get(author.id)
+        equip_key = equip_key or self.player_equips.get(author.id)
         char = IDENTITY_DB[equip_key]
 
         # Tra trạng thái "corroded" + HP hiện tại từ trận đấu đang diễn ra (nếu có) qua CombatCog
