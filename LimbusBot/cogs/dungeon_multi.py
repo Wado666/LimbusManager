@@ -129,6 +129,7 @@ class TeamView(discord.ui.View):
         self.picks: list[str] = []
         self.group = ALL_SINNERS[0]
         self.started = False
+        self.arts: dict = {}   # ảnh thẻ Uptie III/IV đã bốc cho lần chọn đội này
         self.owned = cog.owned_ids(ctx.author)
         self._build()
 
@@ -227,7 +228,7 @@ class TeamView(discord.ui.View):
             from core import team_image
             picks, owned = list(self.picks), self.owned
             browsing = None if self.group == OTHER else self.group
-            portraits = await team_image.load_portraits(picks, self.cog.bot)
+            portraits = await team_image.load_portraits(picks, self.cog.bot, self.arts)
             png = await asyncio.to_thread(team_image.render, picks, owned, portraits, browsing)
         except Exception:
             LOG.exception("Vẽ ảnh chọn đội lỗi")

@@ -5,9 +5,9 @@ import logging
 import os
 import time
 
-from PIL import Image, ImageDraw, ImageFont, ImageOps
+from PIL import Image, ImageChops, ImageDraw, ImageFont, ImageOps
 
-from core import multi_id
+from core import card_art, multi_id
 from data.identities import IDENTITY_DB
 from data.sinners import ALL_SINNERS, sinner_display_name
 
@@ -79,11 +79,15 @@ async def _refresh_discord(bot, urls: list) -> dict:
         return {}
 
 
-async def load_portraits(keys, bot=None) -> dict:
+async def load_portraits(keys, bot=None, chosen: dict | None = None) -> dict:
     """{id_key: ảnh hoặc None}. Link hỏng/hết hạn thì thẻ vẫn vẽ, chỉ không có hình."""
     import aiohttp
-    local = {}
-    for key in keys:   # ảnh tự đặt: assets/portraits/<tên id>.png
+    local, chosen = {}, {} if chosen is None else chosen
+    for key in keys:   # ưu tiên ảnh thẻ (!anhthe), rồi assets/portraits/<tên id>.png, cuối cùng ảnh idle
+        art = card_art.load(key, chosen)
+        if art is not None:
+            local[key] = art
+            continue
         path = os.path.join(PORTRAIT_DIR, f"{key}.png")
         if os.path.isfile(path):
             try:
@@ -113,7 +117,12 @@ def _card(canvas, x, y, *, title, key=None, order=None, portrait=None, note="", 
     draw = ImageDraw.Draw(canvas)
     box = (x, y, x + CARD_W, y + CARD_H)
     draw.rounded_rectangle(box, 12, fill=(52, 30, 24) if key else (30, 24, 22))
-    if portrait is not None:
+    if portrait is not None and portrait.info.get("card"):   # ảnh thẻ: phủ kín cả ô
+        art = ImageOps.fit(portrait, (CARD_W, CARD_H), centering=(0.5, 0.3))
+        mask = Image.new("L", art.size, 0)
+        ImageDraw.Draw(mask).rounded_rectangle((0, 0, CARD_W - 1, CARD_H - 1), 12, fill=255)
+        canvas.paste(art, (x, y), ImageChops.multiply(mask, art.getchannel("A")))
+    elif portrait is not None:
         art = ImageOps.contain(portrait, (CARD_W - 12, CARD_H - 70))
         canvas.paste(art, (x + (CARD_W - art.width) // 2, y + CARD_H - 62 - art.height), art)
     if key:
@@ -123,9 +132,9 @@ def _card(canvas, x, y, *, title, key=None, order=None, portrait=None, note="", 
         for i, line in enumerate(lines):
             draw.text((x + CARD_W - 10, top + 21 * i), line, font=_font(17), fill=GOLD, anchor="ra")
         if portrait is None:
-            draw.text((x + CARD_W // 2, y + CARD_H // 2), "Không tải được ảnh", font=_font(16), fill=WHITE, anchor="mm")
-        draw.rectangle((x + 6, y + 40, x + CARD_W - 6, y + 70), fill=GOLD)
-        draw.text((x + CARD_W // 2, y + 55), f"SELECTED #{order}", font=_font(20), fill=(20, 10, 0), anchor="mm")
+            draw.text((x + CARD_W // 2, y + CARD_H // 2 - 45), "Không tải được ảnh", font=_font(16), fill=WHITE, anchor="mm")
+        draw.rectangle((x + 6, y + CARD_H // 2 - 17, x + CARD_W - 6, y + CARD_H // 2 + 17), fill=GOLD)
+        draw.text((x + CARD_W // 2, y + CARD_H // 2), f"SELECTED #{order}", font=_font(20), fill=(20, 10, 0), anchor="mm")
     elif plus:
         draw.text((x + CARD_W // 2, y + CARD_H // 2 - 14), "+", font=_font(110), fill=GOLD, anchor="mm")
         draw.text((x + CARD_W // 2, y + CARD_H - 40), note, font=_font(17), fill=WHITE, anchor="mm")
