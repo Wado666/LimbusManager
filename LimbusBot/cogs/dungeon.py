@@ -7,6 +7,7 @@ import random
 import re
 
 from core.dungeon_battle import DungeonRun
+from core import multi_id
 from core import user_level
 from core.models import RYOSHU_BLADE_KEY
 from core.ui_helpers import hp_bar, hp_state_color
@@ -373,7 +374,7 @@ class BossPartTargetView(discord.ui.View):
 
     def _make_callback(self, eid: int):
         async def callback(interaction: discord.Interaction):
-            uid = interaction.user.id
+            uid = multi_id.acting_uid(self.game, interaction.user.id)
             player = self.game.players.get(uid)
             if player is None:
                 return await interaction.response.send_message(
@@ -605,6 +606,14 @@ class DungeonCog(commands.Cog):
             for member in ctx.message.mentions:
                 if member not in party_members and not member.bot: party_members.append(member)
 
+        multi_cog = self.bot.get_cog("DungeonMultiCog")
+        if multi_cog is not None and len(party_members) == 1:   # đi 1 mình: chọn chế độ
+            from cogs.dungeon_multi import ModeView
+            view = ModeView(multi_cog, ctx, lambda: self._start_dungeon(ctx, party_members))
+            return await ctx.send("Chọn chế độ Hầm Ngục:", view=view)
+        await self._start_dungeon(ctx, party_members)
+
+    async def _start_dungeon(self, ctx: commands.Context, party_members: list):
         party_info = []
         for member in party_members:
             equip_key = self.bot.player_equips.get(member.id)
@@ -678,6 +687,12 @@ class DungeonCog(commands.Cog):
             return await ctx.send("❌ Bạn không nằm trong tổ đội này!", ephemeral=True)
 
         total_players = len(run.players)
+        if multi_id.is_multi(run):   # cả đội là của 1 người -> thoát luôn
+            total_players = 1
+            multi_cog = self.bot.get_cog("DungeonMultiCog")
+            if multi_cog is not None:
+                await ctx.send("🏳️ Đang đóng bài của trận này...")
+                await multi_cog.close_posts(run, archive=False)
         
         # Thoát thẳng nếu chỉ đi 1 mình
         if total_players == 1:
@@ -761,7 +776,7 @@ class DungeonCog(commands.Cog):
         floor = run.floor
         player_names = [
             (ctx.guild.get_member(uid).display_name if ctx.guild and ctx.guild.get_member(uid) else str(uid))
-            for uid in run.players.keys()
+            for uid in multi_id.reward_members(run)
         ]
 
         # Không đụng gì tới Sinh Mệnh Tuần (Hardcore HP) — ép kết thúc KHÔNG phải "tử
@@ -769,6 +784,8 @@ class DungeonCog(commands.Cog):
         # HP, chỉ có chết THẬT trong lúc đánh (resolve_turn()) mới trừ.
         del self.bot.active_dungeons[ctx.channel.id]
         save_state(self.bot)
+        if multi_id.is_multi(run) and self.bot.get_cog("DungeonMultiCog") is not None:
+            await self.bot.get_cog("DungeonMultiCog").close_posts(run, archive=False)
 
         embed = discord.Embed(
             title="🛠️ [ADMIN] Ép Buộc Kết Thúc Hầm Ngục",

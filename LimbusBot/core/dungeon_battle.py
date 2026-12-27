@@ -203,6 +203,7 @@ from core.damage_types import (
 from core import dungeon_gift_engine
 from core import dungeon_shop
 from core import action_slots
+from core import multi_id  # 👥 chế độ Dungeon nhiều ID
 from core import slot_phase  # Ô + Speed của Quái, luật chênh tốc -> một chiều
 
 
@@ -441,9 +442,13 @@ ENEMY_EGO_BOSS_BONUS = 0.10
 ENEMY_EGO_TYPES = ("sử dụng", "Effloresce", "Awakening")   # loại E.G.O có sát thương (Manifest/Distort cần cơ chế riêng -> quái chưa dùng)
 
 
+MULTI_SAVED = ("multi_owner", "multi_owner_name", "multi_growth", "multi_forum_id", "multi_post_floor",
+               "multi_control_id", "multi_highlight_id", "multi_result_message")
+
+
 class DungeonRun:
     def __init__(self, players_info: list[dict], custom_enemies: dict | None = None,
-                 offense_levels: dict | None = None):
+                 offense_levels: dict | None = None, multi_owner: int | None = None):
         """`custom_enemies` (tuỳ chọn) — dict đúng cấu trúc `self.enemies` (xem
         _spawn_enemies() bên dưới), dùng khi 1 phiên Dungeon KHÔNG sinh quái random
         Tầng 1 như bình thường mà "vào trận" với 1 danh sách quái CÓ SẴN — hiện CHỈ dùng
@@ -454,6 +459,10 @@ class DungeonRun:
         self.is_apoc_encounter=True — resolve_turn() sẽ KHÔNG tự sinh "Tầng kế tiếp" khi
         dọn sạch xong (xem nhánh `if cleared:` bên dưới), vì Đợt Tràn không có khái niệm
         Tầng vô tận như Dungeon thật."""
+        # 👥 Chế độ NHIỀU ID (core/multi_id.py): mỗi ID là 1 entry players, theo thứ tự chọn.
+        self.multi_owner = multi_owner
+        self.multi_growth = 0
+        self.multi_active = None
         self.players = {}
         for p in players_info:
             self.players[p["id"]] = self._build_player_entry(p)
@@ -489,6 +498,8 @@ class DungeonRun:
         # =================================================================
         self.slots_enabled = True
         self.slot_state: dict = action_slots.advance_slots(None, self.turn, list(self.players.keys()))
+        if multi_owner:
+            self.slot_state = multi_id.slot_state(list(self.players), list(self.players), 0)
         self.slots_used: dict = {uid: 0 for uid in self.players}
         self.slot_rounds_resolved: int = 0
         # 🎰 uid VỪA được ngẫu nhiên thưởng thêm 1 Ô ở lần advance_slots_for_new_turn()
@@ -752,6 +763,7 @@ class DungeonRun:
             "cost": getattr(self, "cost", 0),
             "bottles": getattr(self, "bottles", {}),
             "shop": getattr(self, "shop", None),
+            **{k: getattr(self, k, None) for k in MULTI_SAVED},
         }
 
     @classmethod
@@ -824,6 +836,12 @@ class DungeonRun:
         run.slots_used = {uid: 0 for uid in run.players}
         run.slot_rounds_resolved = 0
         run.last_slot_bonus_uids = []
+        for key in MULTI_SAVED:
+            if data.get(key) is not None:
+                setattr(run, key, data[key])
+        run.multi_growth = data.get("multi_growth") or 0
+        if multi_id.is_multi(run):
+            run.slot_state = multi_id.slot_state(list(run.players), multi_id.living(run), run.multi_growth)
         return run
 
     BOSS_SUB2_HP = 0.35    # BOSS Rien vào Phase 2-2 sớm hơn người chơi (25%) vì nhiều HP hơn -> kịp dùng Furioso [Lacrimosa-Crescendo]
@@ -979,6 +997,8 @@ class DungeonRun:
             p["action"] = {"type": "evade", "value": None}
 
     def apply_afk_ai(self) -> list:
+        if multi_id.is_multi(self):   # 1 người cầm cả đội: không để AI giành ID chưa tới lượt gõ
+            return []
         current_time = time.time()
         logs = []
         for uid, p in self.players.items():
@@ -3201,6 +3221,19 @@ class DungeonRun:
             })
         return pulls
 
+    def _mark_damage(self, name) -> None:
+        """Ghi tổng HP quái tại ranh giới giữa 2 người ra đòn (name=None: mốc kết thúc)."""
+        total = sum(max(0, e["hp"]) for e in self.enemies.values())
+        self.__dict__.setdefault("_damage_marks", []).append((name, total))
+
+    def _segment_damage(self) -> dict:
+        marks, self._damage_marks = self.__dict__.get("_damage_marks", []), []
+        out: dict = {}
+        for (name, before), (_, after) in zip(marks, marks[1:]):
+            if name is not None and before > after:
+                out[name] = out.get(name, 0) + before - after
+        return out
+
     def all_players_ready(self) -> bool:
         # 🎰 CHECKPOINT 8 — sẵn sàng resolve 1 "vòng Ô" ngay khi MỌI Fixer CÒN SỐNG đã
         # HOẶC nộp action cho vòng này, HOẶC đã dùng hết Ô của họ trong turn (không còn
@@ -3331,8 +3364,15 @@ class DungeonRun:
         if not self.slots_enabled:
             return
         living = [uid for uid, p in self.players.items() if p["hp"] > 0]
-        self.slot_state, winner = action_slots.advance_slots_with_winner(self.slot_state, self.turn, living)
-        self.last_slot_bonus_uids = [winner] if winner is not None else []
+        if multi_id.is_multi(self):
+            before = self.slot_state
+            self.multi_growth += 1
+            self.slot_state = multi_id.slot_state(list(self.players), living, self.multi_growth)
+            self.last_slot_bonus_uids = [u for u in living if self.slot_state[u] > before.get(u, 1)]
+            self.multi_active = None
+        else:
+            self.slot_state, winner = action_slots.advance_slots_with_winner(self.slot_state, self.turn, living)
+            self.last_slot_bonus_uids = [winner] if winner is not None else []
         for uid in self.players:
             self.slots_used[uid] = 0
             self.players[uid]["slot_speeds"] = []
@@ -3352,6 +3392,9 @@ class DungeonRun:
         for _uid in self.players:
             if self.slot_state.get(_uid, 0) < 1:
                 self.slot_state[_uid] = 1
+        if multi_id.is_multi(self):
+            self.slot_state = multi_id.slot_state(list(self.players), multi_id.living(self), self.multi_growth)
+            self.multi_active = None
         self.slots_used = {uid: 0 for uid in self.players}
         for _p in self.players.values():
             _p["slot_speeds"] = []
@@ -6282,6 +6325,7 @@ class DungeonRun:
         return events
 
     def resolve_turn(self, is_final_slot_round: bool = True, is_first_slot_round: bool = True):
+        self._damage_marks = []
         # ⚡ GIAI ĐOẠN 2 - CHECKPOINT 3: gate CÁC KHỐI "chỉ chạy 1 lần/turn thật" bằng
         # 2 tham số is_first_slot_round / is_final_slot_round (cả 2 mặc định True) —
         # KHI cả 2 đều True (mọi call site HIỆN TẠI đang gọi resolve_turn() không kèm
@@ -6574,6 +6618,7 @@ class DungeonRun:
             if p["hp"] <= 0 or not p["action"]: continue
             self._flush_weight_logs(logs)   # dòng Atk Weight của người trước thuộc đúng đoạn log của họ
             action_boundaries.append((p["name"], len(logs)))
+            self._mark_damage(p["name"])
             act = p["action"]
             
             if act.get("type") == "admin_skip": continue
@@ -7561,6 +7606,7 @@ class DungeonRun:
             for eid, e in self.enemies.items():
                 if e["hp"] <= 0 or not e["action"] or not (is_first_slot_round or e.get("slot_actions") is not None): continue
                 action_boundaries.append((e["name"], len(logs)))
+                self._mark_damage(e["name"])
                 act = e["action"]
             
                 if is_offensive(act) and act["type"] != "cancelled":
@@ -8127,6 +8173,7 @@ class DungeonRun:
         # chính chết mới tính -> dùng all_cleared() thay vì all(hp<=0) cũ. Không có
         # Phần Thân nào (Tầng thường/Boss không khai báo Body Parts) -> giữ nguyên hành
         # vi cũ hệt trước đây.
+        self._mark_damage(None)   # chốt HP quái TRƯỚC khi có thể sang Tầng mới
         if any(e.get("is_boss_part") for e in self.enemies.values()):
             from core.boss_parts import all_cleared as _boss_parts_all_cleared
             cleared = _boss_parts_all_cleared(self.enemies)
@@ -8375,7 +8422,7 @@ class DungeonRun:
         #     embed "Kết Quả Lượt" chung, giống hệt hành vi TRƯỚC KHI có tính năng tách
         #     embed 1v1 — action_log_groups rỗng, cogs/combat.py tự fallback đúng, xem
         #     docstring _build_action_log_embeds()).
-        is_solo_run = len(self.players) == 1
+        is_solo_run = len(self.players) == 1 or multi_id.is_multi(self)
         should_split_scene = roll_team_split_scene(is_solo_run)
 
         # 🎨 BƯỚC 6 — ảnh/màu/thumbnail/footer cho TỪNG embed action_log_groups (trước đây
@@ -8486,6 +8533,7 @@ class DungeonRun:
             preamble_logs = list(logs)
 
         return {
+            "segment_damage": self._segment_damage(),
             "logs": logs, "cleared": cleared, "wiped": wiped, "image_url": image_url,
             # 🐛 FIX — giá trị is_final_slot_round THẬT SỰ đã dùng để resolve vòng này,
             # CÓ THỂ khác tham số nơi gọi truyền vào (bị ép True sớm ở trên nếu Tầng bị

@@ -18,6 +18,7 @@ import time
 import typing
 
 from core.battle import Battle
+from core import multi_id  # 👥 Dungeon nhiều ID
 from core import slot_phase as _slot_phase  # 🎯 nhắm theo Ô + Speed từng Ô
 from core import slot_planner as _slot_planner  # 🎯 Win Rate: xếp thế trận (Clash chính + CHẶN HỘ đòn thừa)
 from core.coinflip import sanity_level_multiplier  # 🎯 dùng cho /nham (xem trước Clash)
@@ -220,7 +221,7 @@ class BookView(discord.ui.View):
             self.counter.label = f"{self.i + 1}/{n}"
 
     async def _go(self, interaction: discord.Interaction, i: int):
-        if interaction.user.id != self.owner_id:
+        if interaction.user.id != multi_id.owner_of_uid(self.owner_id):
             return await interaction.response.send_message("❌ Chỉ người gọi lệnh mới lật trang được!", ephemeral=True)
         self.i = max(0, min(len(self.pages) - 1, i))
         self._sync()
@@ -294,7 +295,7 @@ async def _send_book(ctx, pages, owner_id, *, forecast=None, ephemeral=False, fi
 
 
 async def _send_forecast(interaction: discord.Interaction, cog, game, uid, focus):
-    if interaction.user.id != uid:
+    if interaction.user.id != multi_id.owner_of_uid(uid):
         return await interaction.response.send_message("❌ Nút này không dành cho bạn!", ephemeral=True)
     if uid not in getattr(game, "players", {}):
         return await interaction.response.send_message("❌ Trận đấu đã kết thúc hoặc bạn không còn trong trận!", ephemeral=True)
@@ -807,7 +808,7 @@ class AutoPlanView(discord.ui.View):
         await self._show(interaction)
 
     async def interaction_check(self, interaction):
-        if interaction.user.id != self.uid:
+        if interaction.user.id != multi_id.owner_of_uid(self.uid):
             await interaction.response.send_message("❌ Bảng này không dành cho bạn!", ephemeral=True)
             return False
         return True
@@ -945,7 +946,7 @@ class AutoPlanView(discord.ui.View):
 
 
 async def _open_autoplan(interaction: discord.Interaction, cog, game, uid, mode):
-    if interaction.user.id != uid:
+    if interaction.user.id != multi_id.owner_of_uid(uid):
         return await interaction.response.send_message("❌ Nút này không dành cho bạn!", ephemeral=True)
     if uid not in getattr(game, "players", {}):
         return await interaction.response.send_message("❌ Trận đấu đã kết thúc hoặc bạn không còn trong trận!", ephemeral=True)
@@ -2517,6 +2518,31 @@ class CombatCog(commands.Cog):
     @property
     def player_equips(self) -> dict: return self.bot.player_equips
 
+    # ---------- 👥 Dungeon nhiều ID: lệnh của người chơi áp lên ID đang thao tác ----------
+    UNIT_COMMANDS = frozenset({"attack", "focus", "clash", "block", "evade", "skill", "ego", "awaken", "prescript",
+                               "endturn", "slots", "aim", "cover", "check", "nham", "result"})
+
+    async def cog_before_invoke(self, ctx: commands.Context):
+        run = getattr(self.bot, "active_dungeons", {}).get(ctx.channel.id)
+        if run is None or getattr(run, "multi_owner", None) != ctx.author.id:
+            return
+        if ctx.command is None or ctx.command.name not in self.UNIT_COMMANDS:
+            return
+        uid = multi_id.current_unit(run)
+        ctx.multi_unit = uid
+        ctx.author = multi_id.ActorProxy(ctx.author, uid, run.players[uid]["name"])
+
+    async def cog_after_invoke(self, ctx: commands.Context):
+        uid = getattr(ctx, "multi_unit", None)
+        run = getattr(self.bot, "active_dungeons", {}).get(ctx.channel.id)
+        if uid is None or run is None or uid not in run.players or ctx.command_failed:
+            return
+        if ctx.command.name in ("slots", "check", "result", "prescript"):
+            return
+        nxt = multi_id.current_unit(run)
+        if nxt != uid and multi_id.needs_input(run, nxt):
+            await ctx.send(f"➡️ Tiếp theo: **{run.players[nxt]['name']}** ({run.slots_remaining(nxt)} Ô).")
+
     def find_battle(self, channel_id: int, user_id: int):
         for key, battle in self.bot.active_battles.items():
             if key[0] == channel_id and user_id in key[1]: return "pvp", key, battle
@@ -3026,6 +3052,14 @@ class CombatCog(commands.Cog):
         `view` (tuỳ chọn, xem cogs/dungeon.py::build_boss_target_view()) — nếu có, gắn
         THẲNG vào embed 'Kết Quả' chính (nút chọn mục tiêu Phần Thân Boss cần nằm ngay
         dưới đúng embed hiện trạng thái quái mới nhất, không phải embed phụ nào khác)."""
+        if game is not None and getattr(game, "multi_owner", None):
+            multi_cog = self.bot.get_cog("DungeonMultiCog")
+            if multi_cog is not None:   # 👥 trình chiếu theo bài Forum + highlight
+                await multi_cog.handle_result(self, ctx, embed, extra_lists, outcome, game, view)
+                if outcome and outcome.get("angelica_death_flashback"):
+                    await self._play_angelica_death_flashback(ctx, game)
+                return
+
         if view is not None:
             await ctx.send(embed=embed, view=view)
         else:
@@ -4934,6 +4968,14 @@ class CombatCog(commands.Cog):
             )
             return
 
+        if multi_id.is_multi(game):   # đầu hàng = bỏ cả đội
+            del self.bot.active_dungeons[key]
+            multi_cog = self.bot.get_cog("DungeonMultiCog")
+            await ctx.send("🏳️ Đã đầu hàng, cả đội rời hầm ngục.")
+            if multi_cog is not None:
+                await multi_cog.close_posts(game)
+            return
+
         game.players.pop(author.id, None)
         if not game.players:
             del self.bot.active_dungeons[key]
@@ -5199,7 +5241,7 @@ class CombatCog(commands.Cog):
             # resolve_turn()). Đợt Tràn Ô Nhiễm/Boss (game.is_apoc_encounter=True) tính
             # GẤP ĐÔI Dungeon thường (mức "apoc" vs "dungeon") — xem core/hunger.py.
             _hunger_category = "apoc" if getattr(game, "is_apoc_encounter", False) else "dungeon"
-            for _acted_uid in outcome.get("acted_player_ids", ()):
+            for _acted_uid in {multi_id.owner_of_uid(u) for u in outcome.get("acted_player_ids", ())}:
                 hunger.apply_combat_drain(self.bot, _acted_uid, _hunger_category)
                 # ⭐ Level RIÊNG THEO USER — mirror ĐÚNG nhánh PvP phía trên.
                 user_level.add_combat_xp(self.bot, _acted_uid, _hunger_category)
@@ -5273,6 +5315,11 @@ class CombatCog(commands.Cog):
 
             narration_lines = []
             newly_dead_players = outcome.get("newly_dead_players", set())
+            # 👥 Nhiều ID: thưởng/tiến độ tính 1 lần cho mỗi NGƯỜI; chỉ trừ Sinh Mệnh Tuần khi CẢ đội gục.
+            members = multi_id.reward_members(game)
+            penalty_players = newly_dead_players
+            if multi_id.is_multi(game):
+                penalty_players = [game.multi_owner] if outcome.get("wiped") else []
             newly_dead_enemies = outcome.get("newly_dead_enemies", set())
 
             # ☣️ LÂY ĂN MÒN TỪ QUÁI ĐỢT TRÀN — CHỈ áp dụng khi game.is_apoc_encounter=True
@@ -5289,7 +5336,7 @@ class CombatCog(commands.Cog):
             # — is_pid_infected đánh dấu để khối HARDCORE bên dưới tự bỏ qua pid đó.
             is_pid_infected: set[int] = set()
             if getattr(game, "is_apoc_encounter", False):
-                for pid in newly_dead_players:
+                for pid in penalty_players:
                     loser_state = self.bot.corrosion_states.get(pid)
                     if loser_state is not None and loser_state.is_corrupted:
                         continue  # Đã Ăn Mòn từ trước -> không có gì để lây thêm.
@@ -5299,7 +5346,7 @@ class CombatCog(commands.Cog):
                             self.bot.corrosion_states[pid] = loser_state
                         new_amount = apply_infection_gain(loser_state)
                         is_pid_infected.add(pid)
-                        dead_name = game.players[pid]["name"]
+                        dead_name = members[pid]["name"]
                         narration_lines.append(
                             f"🦠 **{dead_name}** vừa bị LÂY Ăn Mòn khi tử trận dưới tay Đợt Tràn Ô "
                             f"Nhiễm! ({new_amount}/{max_corrosion(loser_state.role)}) — được THA "
@@ -5315,7 +5362,7 @@ class CombatCog(commands.Cog):
             # lượt này (newly_dead_players đã tự đảm bảo chỉ trừ 1 LẦN / lần chết,
             # không lặp lại ở các lượt sau đó khi Id vẫn nằm ở 0 HP chờ hết trận).
             # ⚠️ Bỏ qua pid vừa được THA vì lây Ăn Mòn ở khối ngay trên (is_pid_infected). ---
-            for pid in newly_dead_players:
+            for pid in penalty_players:
                 if pid in is_pid_infected:
                     continue
                 hp_before_death = get_hardcore_hp(self.bot, pid)
@@ -5334,7 +5381,7 @@ class CombatCog(commands.Cog):
                         self.bot, dead_member, f"Tử trận trong {encounter_reason}.",
                         hp_before_death, remaining,
                     )
-                dead_name = game.players[pid]["name"]
+                dead_name = members[pid]["name"]
                 if remaining <= 0:
                     narration_lines.append(
                         f"☠️ **{dead_name}** đã CẠN **Sinh Mệnh Tuần** (Hardcore HP)! Người chơi này bị "
@@ -5350,12 +5397,12 @@ class CombatCog(commands.Cog):
             # --- FIXER SELECTION: chết giữa thử thách -> THẤT BẠI NGAY (tự động, KHÔNG
             # cần Admin `/fixer_trial_mark_death` cho chết trong Dungeon nữa — lệnh đó giờ
             # chỉ còn cần cho trường hợp hiếm như chết trong PvP nếu sau này có luật riêng). ---
-            for pid in newly_dead_players:
+            for pid in penalty_players:
                 trial = self.bot.fixer_trials.get(pid)
                 if trial is not None and trial.alive:
                     fixer_record_death(trial)
                     narration_lines.append(
-                        f"💀 **{game.players[pid]['name']}** vừa tử trận giữa thử thách Fixer Selection — "
+                        f"💀 **{members[pid]['name']}** vừa tử trận giữa thử thách Fixer Selection — "
                         f"THẤT BẠI! Dùng `/fixer_trial_start` để làm lại từ đầu."
                     )
 
@@ -5436,7 +5483,7 @@ class CombatCog(commands.Cog):
                             narration_lines.append(f"🧵 Phòng Quản Thúc riêng: {mob_thread.mention}")
 
             if kills_this_turn or cleared_floor_this_turn is not None:
-                for pid in game.players.keys():
+                for pid in members:
                     # 📊 Thống kê kill THEO TUẦN (bot.fixer_weekly_kills, dùng cho
                     # `/fixer_weekly_stats`) — CHỦ Ý ghi nhận cho MỌI thành viên trong
                     # Dungeon, KHÔNG phụ thuộc có trial active hay không (khác nhánh
@@ -5453,7 +5500,7 @@ class CombatCog(commands.Cog):
                             fixer_record_floor(trial, cleared_floor_this_turn)
                         if not trial.passed and fixer_check_trial_result(trial):
                             narration_lines.append(
-                                f"🎖️ **{game.players[pid]['name']}** đã ĐỦ điều kiện Chứng Chỉ Fixer "
+                                f"🎖️ **{members[pid]['name']}** đã ĐỦ điều kiện Chứng Chỉ Fixer "
                                 f"(Grade {trial.grade})! Dùng `/fixer_trial_claim` để nhận."
                             )
 
@@ -5480,7 +5527,7 @@ class CombatCog(commands.Cog):
                                 world_event_record_quest_kill(world_state, reduced)
                                 del self.bot.fixer_quests[pid]
                                 narration_lines.append(
-                                    f"📜 **{game.players[pid]['name']}** vừa HOÀN THÀNH Quest (do Office giao, tự "
+                                    f"📜 **{members[pid]['name']}** vừa HOÀN THÀNH Quest (do Office giao, tự "
                                     f"động) — trừ {reduced} khỏi Đợt Tràn Ô Nhiễm!"
                                 )
 
@@ -5585,7 +5632,7 @@ class CombatCog(commands.Cog):
                         if _badge:
                             hb_text += f" {_badge}"
                     bar = hp_bar(p["hp"], p["max_hp"])
-                    _flw = "💠 " if pid in _flower_players else ""
+                    _flw = "💠 " if uid in _flower_players else ""
                     team_status.append(f"{_flw}**{p['name']}**\n{bar} 🎲 {p['dice']} | 🧠 {p['sanity']} ({sanity_tag(p['sanity'])}){hb_text} {format_status_effects(p['status'], p['equip_key'])}")
                 else: team_status.append(f"**{p['name']}**: 💀 TỬ TRẬN")
             add_field_chunked(embed, "🗡️ Tổ Đội", "\n".join(team_status))
@@ -5665,7 +5712,7 @@ class CombatCog(commands.Cog):
                 await self._send_result_embeds(ctx, embed, clash_round_embeds, action_log_embeds, phase_status_embeds, kill_pull_embeds, weapon_pull_embeds, execute_chain_embeds, coin_trigger_embeds, ryoshu_dihui_embeds, araya_embeds, mortenax_karma_embeds, ryoshu_saikai_embeds, outcome=outcome, game=game)
 
                 reward_lines = []
-                for pid, p in game.players.items():
+                for pid, p in multi_id.reward_members(game).items():
                     if p["hp"] <= 0:
                         continue
                     gained = grant_weekly_floor_clear_reward(self.bot, pid)
@@ -5683,10 +5730,10 @@ class CombatCog(commands.Cog):
                     reward_lines.append(f"💀 **HẠ BOSS THÀNH CÔNG!** Phân phát {EMOJI_TICKET} Vé Quay:")
                     if _is_rien_boss:
                         reward_lines.append(f"🕷️ **Boss Id đặc biệt — Rien!** Mỗi người còn sống nhận thêm **+{RIEN_BOSS_LUNACY}** {EMOJI_LUNACY}.")
-                        for _rpid, _rp in game.players.items():
+                        for _rpid, _rp in multi_id.reward_members(game).items():
                             if _rp["hp"] > 0:
                                 add_currency(self.bot, _rpid, "idea", RIEN_BOSS_LUNACY)
-                    for pid, p in game.players.items():
+                    for pid, p in multi_id.reward_members(game).items():
                         if p["hp"] <= 0:
                             continue
                             

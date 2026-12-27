@@ -51,6 +51,8 @@ combat ngay như hành vi hiện tại (không lỗi, chỉ là không có sản
 """
 import discord
 
+from core import multi_id
+
 from core.dungeon_rooms import (
     ROOM_COMBAT, ROOM_EVENT, ROOM_EMPTY,
     roll_floor_layout, pick_event, resolve_choice,
@@ -237,7 +239,7 @@ class FloorRoomView(discord.ui.View):
             return
 
         # ROOM_EMPTY — không có lựa chọn, resolve ngay cho ĐÚNG người vừa bấm.
-        player = self.run.players[interaction.user.id]
+        player = self.run.players[multi_id.acting_uid(self.run, interaction.user.id)]
         flavor = pick_empty_room()
         result = resolve_empty_room(player)
         state["resolved"].add(index)
@@ -303,7 +305,7 @@ class RoomEventChoiceView(discord.ui.View):
         # xử lý hơi lâu hơn 3 giây.
         await interaction.response.defer()
 
-        player = self.run.players[interaction.user.id]
+        player = self.run.players[multi_id.acting_uid(self.run, interaction.user.id)]
         # `run=self.run` — truyền xuống để Bàn Thờ/Rương Khoá Kép cấp được E.G.O Gift
         # qua core.dungeon_gift_engine.give_random_gift() (xem core/dungeon_rooms.py).
         result = resolve_choice(self.event, idx, self.bot, interaction.user.id, player, run=self.run)
@@ -349,6 +351,10 @@ async def send_floor_room_lobby(destination, bot, channel_id: int, run) -> None:
     Cog có thể truyền `ctx` (Context) lúc `/dungeon` khởi động NHƯNG vẫn dùng đúng
     `ctx.channel.id` làm key — khớp cách `bot.active_dungeons` đang khoá theo
     channel_id hiện có."""
+    hook = getattr(bot, "multi_floor_hook", None)
+    if hook is not None and getattr(run, "multi_owner", None):   # 👥 mỗi Tầng 1 cặp bài Forum mới
+        destination, channel_id = await hook(destination, channel_id, run)
+
     state = _new_floor_state(run)
     _room_state_store(bot)[channel_id] = state
 

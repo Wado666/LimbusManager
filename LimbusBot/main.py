@@ -78,6 +78,7 @@ class LimbusBot(commands.Bot):
             "cogs.banner_admin",
             "cogs.help",
             "cogs.dungeon",
+            "cogs.dungeon_multi",  # 👥 Dungeon nhiều ID (!dkenh, !chon, !doihinh)
             "cogs.guide",
             "cogs.guide_dungeon",  # !guide_dungeon — cẩm nang Hầm Ngục (prefix thuần)
             "cogs.server_setup",

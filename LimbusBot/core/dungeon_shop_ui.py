@@ -5,6 +5,7 @@ import discord
 
 from core import dungeon_gift_engine as engine
 from core import dungeon_shop as shop
+from core import multi_id
 from core.economy import is_hardcore_hp_locked
 from core.storage import save_state
 from data.dungeon_gifts_db import DUNGEON_GIFTS, FUSION_RECIPES, KEYWORDS, RARITY_DISPLAY, TIER_ROMAN
@@ -300,7 +301,7 @@ class ShopView(discord.ui.View):
 
         def do(value):
             uid = int(value)
-            if is_hardcore_hp_locked(self.bot, uid):
+            if is_hardcore_hp_locked(self.bot, multi_id.owner_of_uid(uid)):
                 return False, "Người này đã cạn Sinh Mệnh Tuần, không hồi sinh được."
             return shop.revive(self.run, uid)
 
@@ -308,6 +309,8 @@ class ShopView(discord.ui.View):
 
     async def swap(self, interaction):
         uid = interaction.user.id
+        if multi_id.is_multi(self.run):
+            return await interaction.response.send_message("❌ Chế độ nhiều ID chốt đội từ lúc chọn, không đổi ID ở Shop.", ephemeral=True)
         key = self.bot.player_equips.get(uid)
         if key is None:
             return await interaction.response.send_message("❌ Hãy `/equip` ID muốn đổi trước.", ephemeral=True)
@@ -315,8 +318,7 @@ class ShopView(discord.ui.View):
         await self._ask(interaction, "🔁 Đổi ID", items, lambda k: shop.swap_identity(self.run, uid, k))
 
     async def leave(self, interaction):
-        player = self.run.players[interaction.user.id]
-        if player["hp"] <= 0:
+        if not multi_id.has_living(self.run, interaction.user.id):
             return await interaction.response.send_message("❌ Người còn sống mới được bấm rời Shop.", ephemeral=True)
         shop.close_shop(self.run)
         self._save()

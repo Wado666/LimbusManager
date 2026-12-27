@@ -4,6 +4,7 @@ import logging
 import discord
 
 from core import dungeon_gift_engine as engine
+from core import multi_id
 from data.dungeon_gifts_db import DUNGEON_GIFTS, KEYWORDS, RARITY_DISPLAY
 
 TIMEOUT = 120
@@ -16,8 +17,7 @@ class _ChoiceView(discord.ui.View):
         self.done, self.message = False, None
 
     async def interaction_check(self, interaction: discord.Interaction) -> bool:
-        player = self.run.players.get(interaction.user.id)
-        if player is None or player.get("hp", 0) <= 0:
+        if not multi_id.has_living(self.run, interaction.user.id):
             await interaction.response.send_message("❌ Chỉ người còn sống trong tổ đội được chọn.", ephemeral=True)
             return False
         return True
