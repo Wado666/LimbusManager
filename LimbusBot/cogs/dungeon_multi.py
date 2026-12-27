@@ -552,7 +552,9 @@ class DungeonMultiCog(commands.Cog):
             return buf["units"].setdefault(uid, {"items": [], "dmg": 0})
 
         # Trong 1 vòng Ô: cảnh tung xu / Clash trước, rồi mới tới embed hành động (như Dungeon thường).
+        poses = {g.get("actor_name"): g.get("image_url") for g in outcome.get("action_log_groups", [])}
         for scene in outcome.get("clash_scenes", []):
+            scene = {**scene, "all_coins": True, "pose_images": poses}
             uid = names.get(scene.get("actor_a_name"), names.get(scene.get("actor_b_name")))
             if uid is not None:
                 unit(uid)["items"].append(("scene", scene))

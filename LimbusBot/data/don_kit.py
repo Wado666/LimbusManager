@@ -93,17 +93,17 @@ def image(kind: str, form: str = "base", shin: bool = False) -> str:
 SKILL_IMG = {
     # --- form thường (Regular) ---
     "base": {
-        NAMES["1-1"]: "",   # Skill 1
-        NAMES["2-1"]: "",   # Skill 2
-        NAMES["3-1"]: "",   # Skill 3
-        NAMES["D1"]: "",    # Defense (Guard)
+        NAMES["1-1"]: "https://cdn.discordapp.com/attachments/1517544848918450191/1574037683704045588/The_Index_Proxy_-_Effloresced_E.G.O_Procuration_Don_Quixote_Skill_1-1.gif?ex=6b3254d4&is=6b310354&hm=7cb3532cb18f6c39addd2de5d685447a740821dc9a6451f8bf3d267cf7b87d83&",   # Skill 1
+        NAMES["2-1"]: "https://cdn.discordapp.com/attachments/1517544848918450191/1574037716813873215/The_Index_Proxy_-_Effloresced_E.G.O_Procuration_Don_Quixote_Skill_2-1.gif?ex=6b3254db&is=6b31035b&hm=725c5b74366a8d2465b2a0fd44d73fc892e3c760e3b7118ad28fb56ea8c47325&",   # Skill 2
+        NAMES["3-1"]: "https://cdn.discordapp.com/attachments/1517544848918450191/1574037805749768312/The_Index_Proxy_-_Effloresced_E.G.O_Procuration_Don_Quixote_Skill_3-1.gif?ex=6b3254f1&is=6b310371&hm=af15dc66049b3a7e0a53512577572c2784e0e29db4a1e04fc3657764fd899064&",   # Skill 3
+        NAMES["D1"]: "https://cdn.discordapp.com/attachments/1517544848918450191/1574037843163086879/The_Index_Proxy_-_Effloresced_E.G.O_Procuration_Don_Quixote_Defense_1.gif?ex=6b3254fa&is=6b31037a&hm=27b249c8fc60113040353be4b3643da93d27a2fd76d18f328a17fbf6db49f6e8&",    # Defense (Guard)
     },
     # --- form Effloresced E.G.O::Procuration ---
     "effloresced": {
-        NAMES["1-2"]: "",   # Skill 1
-        NAMES["2-2"]: "",   # Skill 2
-        NAMES["3-2"]: "",   # Skill 3
-        NAMES["D2"]: "",    # Defense (Compulsory Unlock — Counter)
+        NAMES["1-2"]: "https://cdn.discordapp.com/attachments/1517544848918450191/1574040332063215686/The_Index_Proxy_-_Effloresced_E.G.O_Procuration_Don_Quixote_Skill_1-2.gif?ex=6b32574b&is=6b3105cb&hm=4f99d510963836bb816aa67ed8fc46614480efd982e488379a1bdc97c55b0939&",   # Skill 1
+        NAMES["2-2"]: "https://cdn.discordapp.com/attachments/1517544848918450191/1574040359556751410/The_Index_Proxy_-_Effloresced_E.G.O_Procuration_Don_Quixote_Skill_2-2.gif?ex=6b325751&is=6b3105d1&hm=2b4d231988bdbab471f0ea29fee1b89d8e6242aea775862aee3f07a2802393a6&",   # Skill 2
+        NAMES["3-2"]: "https://cdn.discordapp.com/attachments/1517544848918450191/1574040390271508712/The_Index_Proxy_-_Effloresced_E.G.O_Procuration_Don_Quixote_Skill_3-2.gif?ex=6b325759&is=6b3105d9&hm=70b3349935a7a561a45472985af0aebf43cbdeeab33796b00243d063ce1b5fe8&",   # Skill 3
+        NAMES["D2"]: "https://cdn.discordapp.com/attachments/1517544848918450191/1574041045048631296/The_Index_Proxy_-_Effloresced_E.G.O_Procuration_Don_Quixote_Defense_2.gif?ex=6b3257f5&is=6b310675&hm=a8564aecdddf13ab9bce6ea7bb7628f4bbea8a1135cd19d71aaf4d802076b151&",    # Defense (Compulsory Unlock — Counter)
     },
 }
 

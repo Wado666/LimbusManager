@@ -5554,7 +5554,9 @@ class DungeonRun:
     def _queue_hit_scene(self, dealer: dict, act: dict, target: dict, res: dict) -> None:
         """Đòn một chiều có engine -> 1 'scene' không vòng Clash (hit_only) để combat.py dựng embed từng xu (vũ khí/On Hit)."""
         atk = (res.get("attacks") or {}).get("a")
-        if not atk or not any(c.get("hit_fx") or c.get("weapon_key") for c in atk.get("coins", [])):
+        # 👥 Nhiều ID: đòn nào cũng dựng cảnh tung xu, kể cả xu không có hiệu ứng.
+        show_all = multi_id.is_multi(self) and dealer in self.players.values()
+        if not atk or not (show_all or any(c.get("hit_fx") or c.get("weapon_key") for c in atk.get("coins", []))):
             return
         img = lambda ent: (getattr(ent.get("identity"), "clash_image_url", None) or getattr(ent.get("identity"), "image_url", None)) if ent.get("identity") else None
         if not hasattr(self, "_pending_hit_scenes"):

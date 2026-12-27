@@ -2329,7 +2329,8 @@ def _build_coin_hit_embeds(scene: dict) -> list[discord.Embed]:
         skill = (scene.get(f"profile_{side}") or {}).get("name") or scene.get("action_name", "Skill")
         coins = atk.get("coins") or []
         cfx = atk.get("clash_fx") or []
-        if scene.get("hit_only") and any(c.get("hit_fx") or c.get("weapon_key") for c in coins):
+        every = bool(scene.get("all_coins"))   # 👥 nhiều ID: xu nào cũng có khung riêng
+        if scene.get("hit_only") and (every or any(c.get("hit_fx") or c.get("weapon_key") for c in coins)):
             out.append(discord.Embed(title=f"🎯 {skill} — ĐÁNH MỘT CHIỀU",
                                      description=f"**{who}** tung **{len(coins)}** xu lên **{scene.get('actor_b_name', '?')}** (không Clash).",
                                      color=CLASH_ROUND_COLOR))
@@ -2342,7 +2343,7 @@ def _build_coin_hit_embeds(scene: dict) -> list[discord.Embed]:
             dmg = c.get("dmg_shown", c.get("damage", 0))
             running += dmg
             fx, wk = c.get("hit_fx") or [], c.get("weapon_key")
-            if not fx and not wk:
+            if not fx and not wk and not every:
                 continue
             if shown >= _HIT_EMBED_MAX:
                 continue
@@ -2365,12 +2366,14 @@ def _build_coin_hit_embeds(scene: dict) -> list[discord.Embed]:
                     _img = _dk.skill_image(skill)
                 except Exception:
                     _img = ""
+            if not _img and every:   # 👥 không có clip riêng -> ảnh của chính đòn đánh đó
+                _img = (scene.get("pose_images") or {}).get(who) or scene.get(f"actor_{side}_image") or ""
             if _img:
                 e.set_image(url=_img)
             e.set_footer(text=f"{who} · {skill}")
             out.append(e)
-        if shown >= _HIT_EMBED_MAX and sum(1 for c in coins if c.get("hit_fx") or c.get("weapon_key")) > _HIT_EMBED_MAX:
-            out.append(discord.Embed(description=f"… (+{sum(1 for c in coins if c.get('hit_fx') or c.get('weapon_key')) - _HIT_EMBED_MAX} lần tung nữa) · TỔNG **{running}**",
+        if shown >= _HIT_EMBED_MAX and sum(1 for c in coins if every or c.get("hit_fx") or c.get("weapon_key")) > _HIT_EMBED_MAX:
+            out.append(discord.Embed(description=f"… (+{sum(1 for c in coins if every or c.get('hit_fx') or c.get('weapon_key')) - _HIT_EMBED_MAX} lần tung nữa) · TỔNG **{running}**",
                                      color=CLASH_ROUND_COLOR))
     return out
 

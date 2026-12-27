@@ -449,13 +449,13 @@ ID_RIEN_P2_SKILL5 = ID_RIEN_FURIOSO_GIF
 # Cấp skill theo số xu: 2 xu = Skill 1, 3 xu = Skill 2, 4 xu = Skill 3, họ Furioso (9 xu) = Skill 3-2.
 # Điền URL GIF/WebP/ảnh vào giữa cặp "" (Discord không phát .webm/.mp4). Ô để "" = rơi về ảnh thẻ skill cũ ở trên.
 # Dùng làm ẢNH CHÍNH của skill (thay ảnh thẻ) và ảnh trong embed On Use — xem data/rien_kit.py::skill_anim_url().
-ID_RIEN_ANIM_MASK_1 = ""
-ID_RIEN_ANIM_MASK_2 = ""
-ID_RIEN_ANIM_MASK_3 = ""
+ID_RIEN_ANIM_MASK_1 = "https://cdn.discordapp.com/attachments/1517544848918450191/1573840169042452510/The_House_of_Spiders_The_Index_Nursefather_Yi_Sang_Skill_1a.gif?ex=6b3245a0&is=6b30f420&hm=e08af5b4c30dbca7301c6c2dac1e270aa514f5cd74092f7a9936c75a64daacd1&"
+ID_RIEN_ANIM_MASK_2 = "https://cdn.discordapp.com/attachments/1517544848918450191/1573840204874125422/The_House_of_Spiders_The_Index_Nursefather_Yi_Sang_Skill_2a.gif?ex=6b3245a9&is=6b30f429&hm=330e8e29b5a3ef3e0e4ad4dbf49f2dd4858f06dbc89a1c56958f0ddc64066a5d&"
+ID_RIEN_ANIM_MASK_3 = "https://cdn.discordapp.com/attachments/1517544848918450191/1573840246200737812/The_House_of_Spiders_The_Index_Nursefather_Yi_Sang_Skill_3-1a.gif?ex=6b3245b3&is=6b30f433&hm=e3e0f1bf0405a05aebeda1490fbcbbc018b26b830ef3b65c24852661b85390d3&"
 ID_RIEN_ANIM_MASK_3_2 = ""
-ID_RIEN_ANIM_SIZZLING_1 = ""
-ID_RIEN_ANIM_SIZZLING_2 = ""
-ID_RIEN_ANIM_SIZZLING_3 = ""
+ID_RIEN_ANIM_SIZZLING_1 = "https://cdn.discordapp.com/attachments/1517544848918450191/1573842007150035055/The_House_of_Spiders_The_Index_Nursefather_Yi_Sang_Skill_1b.gif?ex=6b324757&is=6b30f5d7&hm=8381503a82aef3f0b4ef6690bc2acbbc0cc0ddfc8b1b22fc94d84237924593c5&"
+ID_RIEN_ANIM_SIZZLING_2 = "https://cdn.discordapp.com/attachments/1517544848918450191/1573842048086442107/The_House_of_Spiders_The_Index_Nursefather_Yi_Sang_Skill_2b.gif?ex=6b324760&is=6b30f5e0&hm=f67bfb60f9aeb54c76c21c037ff8975a42796c8c457c0d095e9e4519335d1c00&"
+ID_RIEN_ANIM_SIZZLING_3 = "https://cdn.discordapp.com/attachments/1517544848918450191/1573842087944921148/The_House_of_Spiders_The_Index_Nursefather_Yi_Sang_Skill_3-1b.gif?ex=6b32476a&is=6b30f5ea&hm=8f34bfb2394a6e18b183493ae30288b712d339196b13bc59a7f920d8b2eae349&"
 ID_RIEN_ANIM_SIZZLING_3_2 = ""
 ID_RIEN_SKILL_ANIM_MASK = {"1": ID_RIEN_ANIM_MASK_1, "2": ID_RIEN_ANIM_MASK_2, "3": ID_RIEN_ANIM_MASK_3, "3-2": ID_RIEN_ANIM_MASK_3_2}
 ID_RIEN_SKILL_ANIM_SIZZLING = {"1": ID_RIEN_ANIM_SIZZLING_1, "2": ID_RIEN_ANIM_SIZZLING_2, "3": ID_RIEN_ANIM_SIZZLING_3, "3-2": ID_RIEN_ANIM_SIZZLING_3_2}
