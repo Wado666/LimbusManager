@@ -825,6 +825,36 @@
       }
     }
   },
+  "the index proxy - don quixote": {
+    "name": "The Index Proxy - Effloresced E.G.O::Procuration Don Quixote",
+    "sinner_key": null,
+    "tier": "he",
+    "hp": "231",
+    "atk": "3-11",
+    "df": "67",
+    "speed": "3~6",
+    "resists": "Slash: 0.5x\nPierce: 2.0x\nBlunt: 1.0x",
+    "skills": "**Skull Crushing:** 2 Dice, 3-11 DMG, 0 CD\n**B-be Thee Silent:** 3 Dice, 4-16 DMG, 0 CD\n**T-the Prescript Must be Fulfilled Anan...:** 2 Dice, 6-18 DMG, 0 CD\n**Prescript-granted, Prescript-woven Fabric:** 3 Dice, 3-12 DMG, 0 CD",
+    "is_restricted_boss": true,
+    "can_burn": false,
+    "image_url": "https://limbuscompany.wiki.gg/images/The_Index_Proxy_-_Effloresced_E.G.O_Procuration_Don_Quixote_Idle_Animation.gif",
+    "attack_image_url": "https://limbuscompany.wiki.gg/images/The_Index_Proxy_-_Effloresced_E.G.O_Procuration_Don_Quixote_Moving_Sprite.png",
+    "evade_image_url": "https://limbuscompany.wiki.gg/images/The_Index_Proxy_-_Effloresced_E.G.O_Procuration_Don_Quixote_Evade_Sprite.png",
+    "block_image_url": "https://limbuscompany.wiki.gg/images/The_Index_Proxy_-_Effloresced_E.G.O_Procuration_Don_Quixote_Guard_Sprite.png",
+    "extra": {
+      "secondary_attack_image_url": "https://limbuscompany.wiki.gg/images/The_Index_Proxy_-_Effloresced_E.G.O_Procuration_Don_Quixote_Moving_Sprite.png",
+      "phase2_skills": "**Let These Hands be the Proxy with Which...:** 2 Dice, 4-12 DMG, 0 CD\n**Procuration: Engrave:** 3 Dice, 5-17 DMG, 0 CD\n**Procuration: Annihilate:** 4 Dice, 5-17 DMG, 0 CD\n**Compulsory Unlock:** 3 Dice, 4-13 DMG, 0 CD",
+      "phase2_image_urls": {
+        "idle": "https://limbuscompany.wiki.gg/images/The_Index_Proxy_-_Effloresced_E.G.O_Procuration_Don_Quixote_Procuration_Idle_Animation.gif",
+        "attack": "https://limbuscompany.wiki.gg/images/The_Index_Proxy_-_Effloresced_E.G.O_Procuration_Don_Quixote_Procuration_Moving_Sprite.png",
+        "focus": "https://limbuscompany.wiki.gg/images/The_Index_Proxy_-_Effloresced_E.G.O_Procuration_Don_Quixote_Procuration_Moving_Sprite.png",
+        "evade": "https://limbuscompany.wiki.gg/images/The_Index_Proxy_-_Effloresced_E.G.O_Procuration_Don_Quixote_Procuration_Evade_Sprite.png",
+        "block": "https://limbuscompany.wiki.gg/images/The_Index_Proxy_-_Effloresced_E.G.O_Procuration_Don_Quixote_Procuration_Guard_Sprite.png",
+        "transition": "https://cdn.discordapp.com/attachments/1517544848918450191/1574026737904525372/Video_Project_123.gif?ex=6b042622\u0026is=6b02d4a2\u0026hm=7e22a6c107255426a2d928be60356377e882fc3bec1c5e096db0a99f2547d1f9\u0026"
+      },
+      "attack_image_url": "https://limbuscompany.wiki.gg/images/The_Index_Proxy_-_Effloresced_E.G.O_Procuration_Don_Quixote_Moving_Sprite.png"
+    }
+  },
   "the sword sharpened with tears - rodion": {
     "name": "Lobotomy E.G.O::The Sword Sharpened with Tears Rodion",
     "sinner_key": null,

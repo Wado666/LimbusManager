@@ -550,6 +550,31 @@ try:
 except Exception as _exc:
     print(f"[identities] Bỏ qua KoD Rodion: {_exc}")
 
+# 🌸 Đăng ký Don Index từ data/don_kit.py (HP / Defense Level / kháng theo wiki, cấp 65)
+try:
+    from data import don_kit as _don_kit
+    if _don_kit.DON_KEY not in IDENTITY_DB:
+        _don_s11 = _don_kit.ALL[_don_kit.NAMES["1-1"]]
+        IDENTITY_DB[_don_kit.DON_KEY] = Identity(
+            name="The Index Proxy - Effloresced E.G.O::Procuration Don Quixote",
+            hp="231",
+            atk=f"{_don_s11['base']}-{_don_s11['base'] + _don_s11['coin'] * _don_kit.n_coins(_don_kit.NAMES['1-1'])}",
+            df="67",
+            resists="Slash: 0.5x\nPierce: 2.0x\nBlunt: 1.0x",
+            skills=_don_kit.identity_skills_text("base"),
+            phase2_skills=_don_kit.identity_skills_text("effloresced"),
+            speed="3~6",
+            image_url=_don_kit.image("idle"),
+            attack_image_url=_don_kit.image("attack"),
+            secondary_attack_image_url=_don_kit.image("focus") or _don_kit.image("attack"),
+            evade_image_url=_don_kit.image("evade"),
+            block_image_url=_don_kit.image("block"),
+            phase2_image_urls={k: _don_kit.image(k, "effloresced") for k in ("idle", "attack", "focus", "evade", "block")}
+            | {"transition": _don_kit.IMG.get("transition") or ""},
+        )
+except Exception as _exc:
+    print(f"[identities] Bỏ qua Don Index: {_exc}")
+
 # 🪙 Gán Coin Type (Normal/Unbreakable/Counter/Follow-Up/Lucky/AOE — xem
 # core/coin_types.py) lên từng Skill vừa parse ở trên, theo bản DRAFT trong
 # data/coin_kit.py. Đặt Ở CUỐI file, SAU khi IDENTITY_DB đã build xong toàn bộ —
