@@ -87,7 +87,11 @@ SKILL_EFFECTS: dict[str, dict[str, list[dict]]] = {
         ],
     },
     # --- heishou pack adept --- (nhập ở lượt trước; bản upload của bạn bị thiếu nên đưa lại cho khỏi mất)
-    "heishou pack adept": {
+    "heishou pack mao branch adept - faust": {
+        "Clearing the Path, My Lord.": [
+            {"when": "on_use", "if": {"target_status_gte": ("rupture", 4)}, "do": "coin_power", "amount": 1},
+            {"when": "on_hit", "if": {"coin": 2}, "do": "inflict_status", "status": "rupture", "amount": 1},
+        ],
         "Blinkstep": [
             {"when": "on_use", "if": {"target_status_gte": ("rupture", 4)}, "do": "coin_power", "amount": 1},
             {"when": "on_hit", "if": {"coin": 1}, "do": "inflict_status", "status": "rupture", "amount": 1},

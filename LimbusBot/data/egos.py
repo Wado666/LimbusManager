@@ -428,7 +428,7 @@ EGO_DB = {
             "As Mistress Commands": assets.ID_BUTLER_SKILL2,
         }
     },
-    "heishou pack adept": {
+    "heishou pack mao branch adept - faust": {
         "name": "Trảm Phong Tật Ảnh", "cost": 20, "min": 45, "max": 80, "dice": 1, "type": "Manifest",
         "desc": "Thân ảnh hòa vào cơn gió, vung kiếm với tốc độ cực hạn trảm đứt mọi chướng ngại.",
         "image_url": assets.EGO_HEISHOU,

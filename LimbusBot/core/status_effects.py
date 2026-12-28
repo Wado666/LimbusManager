@@ -733,7 +733,7 @@ def consume_crit_dmg_up(status: dict, crit_multiplier: float) -> float:
 DAMAGE_UP_BONUS_PER_STACK = 0.10
 NEXT_TURN_MAX_STACKS = 10
 NEXT_TURN_STATUSES = {"power_up": "pwr_up", "power_down": "pwr_down", "damage_up": "dmg_up", "bind": "bind", "paralyze": "paralyze",
-                      "fragile": "frag_pot"}
+                      "fragile": "frag_pot", "haste": "haste"}
 
 
 def queue_next_turn(status: dict, name: str, amount: int) -> int:

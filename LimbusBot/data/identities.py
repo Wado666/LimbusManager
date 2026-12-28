@@ -28,7 +28,7 @@ IDENTITY_DB = {
         evade_image_url=assets.ID_ARDOR_EVD,
         can_burn=True  # Attack/Focus/EGO Tuyệt Kỹ (Sanity bình thường) trúng đòn -> áp 1 Bỏng cố định
     ),
-    "heishou pack adept": Identity(
+    "heishou pack mao branch adept - faust": Identity(
         name="Heishou Pack Adept",
         hp="125",
         atk="5-10",

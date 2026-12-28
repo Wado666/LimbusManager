@@ -559,7 +559,7 @@ RODION_KIT = {
 STATUS_KIT: dict[str, dict] = {
     "solemn lament": SOLEMN_LAMENT_KIT,
     "ardor blossom": ARDOR_BLOSSOM_KIT,
-    "heishou pack adept": HEISHOU_PACK_ADEPT_KIT,
+    "heishou pack mao branch adept - faust": HEISHOU_PACK_ADEPT_KIT,
     "talisman": TALISMAN_KIT,
     "butler": BUTLER_KIT,
     "contempt awe": CONTEMPT_AWE_KIT,

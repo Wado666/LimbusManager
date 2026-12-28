@@ -120,6 +120,7 @@ from data.black_silence_bygone_phases import (
 # has_follow_up() -> chặn dùng Skill, không chỉ mất bonus dmg như trước.
 # ⚔️🎲 CLASH ENGINE v2 (core/clash_engine.py + core/clash_bridge.py) — mirror core/battle.py.
 import core.clash_bridge as clash_bridge
+from core import mao_faust_state
 from core.models import get_def_range
 from data.defense_skills import get_guard_skill, get_evade_skill, is_counter  # Guard/Evade/Counter thật theo thẻ
 from core.clash_engine import flip_coins, attack_coins as _engine_attack_coins, level_damage_modifier as _level_dmg_mod, level_clash_bonus as _level_clash_bonus
@@ -2791,7 +2792,7 @@ class DungeonRun:
         key = defender["equip_key"]
         d_name, a_name = defender["name"], attacker["name"]
 
-        if key == "heishou pack adept":
+        if key == "heishou pack mao branch adept - faust":
             if incoming_type in ("attack", "clash") and random.random() < HEISHOU_MANIFEST_EVADE_CHANCE:
                 logs.append(f"💨 **{d_name}** đang Manifest **Trảm Phong Tật Ảnh**, lướt gió né trọn vẹn đòn của **{a_name}**!")
                 return {"dodged": True, "counter_dmg": 0, "image_url": defender["identity"].evade_image_url}
@@ -3999,7 +4000,7 @@ class DungeonRun:
         """Speed của Ô thứ r (0-based) của người chơi — tung lười lúc cần, reset mỗi turn."""
         sp = p.setdefault("slot_speeds", [])
         while len(sp) <= r:
-            sp.extend(slot_phase.roll_slot_speeds(1, p.get("equip_key"), p.get("identity"), bonus=bind_speed_bonus(ensure_status(p)) + (don_state.speed_bonus(p) if self._is_player_don(p) else 0) + dungeon_gift_engine.speed_bonus(self)))
+            sp.extend(slot_phase.roll_slot_speeds(1, p.get("equip_key"), p.get("identity"), bonus=bind_speed_bonus(ensure_status(p)) + (don_state.speed_bonus(p) if self._is_player_don(p) else 0) + dungeon_gift_engine.speed_bonus(self) + mao_faust_state.speed_bonus(p)))
         return sp[r]
 
     def _enemy_slot_speed(self, e: dict, r: int):
@@ -4403,6 +4404,7 @@ class DungeonRun:
         # core/status_effects.py::tick_all_dots(). ensure_status() đảm bảo entity["status"]
         # (dù chỉ mới có 3 key cũ hay đã persist từ save_state.json) luôn đủ 13 key trước
         # khi tick, không lỗi KeyError với 4 hiệu ứng mới.
+        mao_faust_state.new_turn(entity)
         promote_next_turn(ensure_status(entity))  # đầu lượt: hiệu ứng "lượt sau" thành hiệu lực
         ensure_status(entity)
         rien_state.tick_weapon_debuffs(entity["status"])   # Fragility theo loại / Defense Level Down do vũ khí Rien gây: hết hạn đầu lượt
@@ -4797,6 +4799,8 @@ class DungeonRun:
             self._don_adjust_profile(owner, act, prof, target)
         if target is not None and self._is_qoh_skill(owner, act.get("skill_name")):
             self._qoh_adjust_profile(owner, act, prof, target)
+        if target is not None and act.get("type") == "skill" and not act.get("enemy_skill") and "_mao" not in act:
+            mao_faust_state.adjust_profile(owner, act, prof, target, *owner.get("_mao_speeds", (0, 0)))
         if target is not None and self._is_sword_skill(owner, act.get("skill_name")):
             self._sword_adjust_profile(owner, act, prof, target)
         if target is not None and not act.get("enemy_skill") and act.get("type") == "skill":
@@ -5106,6 +5110,11 @@ class DungeonRun:
             s["_stamp"] = stamp
             out += sword_state.turn_start(p)
         return out
+
+    def _mao_turn_end(self, logs: list) -> None:
+        for p in self.players.values():
+            if mao_faust_state.is_mao(p) and p.get("hp", 0) > 0:
+                logs.append("🗡️ " + mao_faust_state.badge(p))
 
     def _sword_turn_end(self, logs: list) -> None:
         """Cuối lượt: Tear-sharpened mất SP / nổ -> reset + hồi 30 SP, Defense +1 Tear-sharpened, Sword hết hạn."""
@@ -5554,9 +5563,7 @@ class DungeonRun:
     def _queue_hit_scene(self, dealer: dict, act: dict, target: dict, res: dict) -> None:
         """Đòn một chiều có engine -> 1 'scene' không vòng Clash (hit_only) để combat.py dựng embed từng xu (vũ khí/On Hit)."""
         atk = (res.get("attacks") or {}).get("a")
-        # 👥 Nhiều ID: đòn nào cũng dựng cảnh tung xu, kể cả xu không có hiệu ứng.
-        show_all = multi_id.is_multi(self) and dealer in self.players.values()
-        if not atk or not (show_all or any(c.get("hit_fx") or c.get("weapon_key") for c in atk.get("coins", []))):
+        if not atk or not any(c.get("hit_fx") or c.get("weapon_key") for c in atk.get("coins", [])):
             return
         img = lambda ent: (getattr(ent.get("identity"), "clash_image_url", None) or getattr(ent.get("identity"), "image_url", None)) if ent.get("identity") else None
         if not hasattr(self, "_pending_hit_scenes"):
@@ -5792,6 +5799,7 @@ class DungeonRun:
         if _pl_sw:   # 🗡️ Rodion: +% sát thương (Damage Up/Deep Tears/Tear-sharpened/Despair), Piercing Sword -> Sinking, Sinking [On Hit]
             fx = sword_rodion_kit.skill_effects_for_engine(_don_name, sword_state.state(dealer))
             dyn *= self._sword_before_attack(dealer, act, target, profile)
+        dyn *= mao_faust_state.damage_mult(dealer, act, target)
         if not act.get("enemy_skill") and act.get("type") == "skill":
             dyn *= 1.0 + self._sword_support_for(dealer, profile)["dmg"]   # 🗡️ Support Passive: SP<=-30 -> +15% sát thương
         if (is_rien and rsk.get("furioso") and not _pl_rien and "_wt_plan" not in act and not act.get("_spread_done")
@@ -5882,10 +5890,17 @@ class DungeonRun:
                     d["static"] = d.get("static", 0.0) + 0.20
                     d["crit"] = True
                 return d
+        if act.get("_mao"):
+            def coin_hook(_idx, _inner=coin_hook):
+                d = dict((_inner(_idx) if _inner else None) or {})
+                _b = mao_faust_state.coin_bonus(act, _idx + 1)
+                if _b:
+                    d["dynamic"] = d.get("dynamic", 0.0) + _b
+                return d
         atk = clash_bridge.engine_attack(
             profile, res, side, _clash_sanity(dealer, act),
             is_winner=is_winner, static=static, dynamic=dyn - 1.0, coin_hook=coin_hook,
-            reuse=(_sw_reuse or (rsk.get("reuse_coin") if rsk else None)),   # [On Hit] Reuse this Coin (Furioso: xu 2, tối đa 7 lần; Rodion: xu 3 một lần)
+            reuse=(_sw_reuse or mao_faust_state.reuse_for(act) or (rsk.get("reuse_coin") if rsk else None)),   # [On Hit] Reuse this Coin (Furioso: xu 2, tối đa 7 lần; Rodion: xu 3 một lần)
         )
         if is_rien and atk:
             _wl = []
@@ -5940,6 +5955,8 @@ class DungeonRun:
             rien_state.note_hit(dealer, _eid2, target.get("hp", 0) - atk["total_damage"] <= 0)
             if rien_state.take_clear(dealer):   # chỉ hiện khi Prescript [Device] của lượt này THẬT SỰ hoàn thành
                 self._prescript_clear_embed(dealer, target, _eid2)
+        if atk and act.get("_mao"):
+            act.setdefault("effect_logs", []).extend(mao_faust_state.after_attack(dealer, act, target, atk.get("coins", [])))
         if fx and atk:
             _wp2 = act.get("_wt_plan") or {}
             _own2, _main2 = _wp2.get("vol_assign"), _wp2.get("primary")
@@ -7033,6 +7050,7 @@ class DungeonRun:
             # ⚡ Speed từng Ô: chênh quá cao thì Ô chậm không đỡ/đối đầu được -> cả hai đòn thành một chiều.
             _spd_p = self._player_slot_speed(p, _r)
             _spd_e = self._enemy_slot_speed(enemy, enemy.get("_active_slot", _r))
+            p["_mao_speeds"] = (_spd_p, _spd_e or 0)
             _spd_ok = slot_phase.speed_allows_clash(_spd_p, _spd_e)
             is_clashing = _would_clash and _spd_ok
             if _would_clash and not _spd_ok:
@@ -8165,6 +8183,7 @@ class DungeonRun:
             self._rien_turn_end_don(logs)
             self._qoh_turn_end(logs)
             self._sword_turn_end(logs)
+            self._mao_turn_end(logs)
             dungeon_gift_engine.on_turn_end(self, logs)
 
             self.turn += 1

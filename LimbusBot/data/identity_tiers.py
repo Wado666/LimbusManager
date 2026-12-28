@@ -33,7 +33,7 @@ NGUỒN XẾP CẤP — 2 NHÓM:
    thật NGOÀI GAME được ưu tiên hơn khi 2 nguồn lệch nhau, vì đó mới là "sức mạnh của
    id đó" theo đúng yêu cầu, không phải riêng con số nội bộ bot tự bịa:
        - "butler"                                  -> ZAYIN (thấp nhất trong bot)
-       - "heishou pack adept", "sancho", "contempt awe" -> HE (ngang Solemn Lament/
+       - "heishou pack mao branch adept - faust", "sancho", "contempt awe" -> HE (ngang Solemn Lament/
          Ardor Blossom) — "sancho" map tới "The Manager of La Manchaland" Don Quixote,
          NGOÀI GAME là 1 DPS top-tier meta ("Manager Don", Prydwen Institute); "contempt
          awe" map tới Identity "N Corp. E.G.O::Contempt, Awe Ryōshū", NGOÀI GAME xếp
@@ -83,7 +83,7 @@ IDENTITY_TIER: dict[str, str] = {
     # --- He ---
     "solemn lament": "he",    # Solemn Lament (Yi Sang) = HE E.G.O, confirmed wiki.gg
     "ardor blossom": "he",    # Ardor Blossom Star (Faust) = HE E.G.O, confirmed wiki.gg
-    "heishou pack adept": "he",
+    "heishou pack mao branch adept - faust": "he",
     "sancho": "he",           # = "The Manager of La Manchaland" Don Quixote — DPS
                                # top-tier meta ngoài game thật (Prydwen), không phải
                                # id yếu dù stat thô trong bot khiêm tốn.

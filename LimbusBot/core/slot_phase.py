@@ -52,7 +52,7 @@ SPEED_RANGE_BY_KEY: dict[str, tuple[int, int]] = {
     # Speed (uptie tối đa) lấy từ limbuscompany.wiki.gg/wiki/List_of_Identities/Data
     "solemn lament": (3, 8),                 # Lobotomy E.G.O::Solemn Lament Yi Sang
     "ardor blossom": (3, 7),                 # LCE E.G.O::Ardor Blossom Star Faust
-    "heishou pack adept": (4, 7),            # Heishou Pack - Mao Branch Adept Faust
+    "heishou pack mao branch adept - faust": (4, 7),            # Heishou Pack - Mao Branch Adept Faust
     "contempt awe": (4, 7),                  # N Corp. E.G.O::Contempt, Awe Ryōshū
     "sancho": (4, 7),                        # The Manager of La Manchaland Don Quixote
     "the sword sharpened with tears - rodion": (4, 7),   # 🗡️ Rodion Sword wiki Uptie IV 4~7 (= sword_rodion_kit.SPEED); thiếu dòng này thì rơi về DEFAULT (2, 6)

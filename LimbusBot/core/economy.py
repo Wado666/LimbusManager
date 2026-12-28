@@ -2,7 +2,7 @@
 
 Logic kinh tế thuần Python (KHÔNG import discord): ví tiền tệ (Idea/Vé Quay) và
 ví Mảnh Vỡ THEO SINNER (không theo từng id/costume riêng lẻ — xem data/sinners.py
-để biết id nào thuộc Sinner nào, VD "ardor blossom" và "heishou pack adept" cùng
+để biết id nào thuộc Sinner nào, VD "ardor blossom" và "heishou pack mao branch adept - faust" cùng
 dồn Mảnh Vỡ vào chung 1 ví "faust").
 
 Bảng quy đổi Mảnh Vỡ khi roll TRÙNG 1 Sinner đã sở hữu — khớp đúng bảng quy đổi

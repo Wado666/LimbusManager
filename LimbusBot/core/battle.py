@@ -2250,7 +2250,7 @@ class Battle:
         key = defender["identity_key"]
         d_name, a_name = defender["name"], attacker["name"]
 
-        if key == "heishou pack adept":
+        if key == "heishou pack mao branch adept - faust":
             if incoming_type in ("attack", "clash") and random.random() < HEISHOU_MANIFEST_EVADE_CHANCE:
                 logs.append(f"💨 **{d_name}** đang Manifest **Trảm Phong Tật Ảnh**, lướt gió né trọn vẹn đòn của **{a_name}**!")
                 return {"dodged": True, "counter_dmg": 0, "image_url": defender["identity"].evade_image_url}

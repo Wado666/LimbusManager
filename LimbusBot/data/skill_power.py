@@ -32,6 +32,7 @@ SKILL_POWER: dict[str, tuple] = {
     "Ignition": (3, 4),  # 2 xu, thẻ thật Prydwen (thang x1)
     "Drawn by Flame": (5, 4),  # 3 xu, thẻ thật Prydwen (thang x1)
     # --- heishou pack adept ---
+    "Clearing the Path, My Lord.": (4, 6),
     "Blinkstep": (3, 4),  # 2 xu, thẻ thật Prydwen (thang x1)
     "It Shall be Done.": (5, 4),  # 2 xu, thẻ thật Prydwen (thang x1)
     "Traceless to Sight and Sound Alike.": (5, 4),  # 3 xu, thẻ thật Prydwen (thang x1)

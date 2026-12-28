@@ -4,7 +4,7 @@
 Sinner (1 trong 12 Sinner gốc của Limbus Company) sở hữu E.G.O đó — dùng để gộp
 Mảnh Vỡ (Shard) theo Sinner thay vì theo từng id/costume riêng lẻ.
 
-Nhiều id có thể cùng chung 1 Sinner (VD "ardor blossom" và "heishou pack adept"
+Nhiều id có thể cùng chung 1 Sinner (VD "ardor blossom" và "heishou pack mao branch adept - faust"
 đều là costume của Faust) -> Mảnh Vỡ của cả hai PHẢI dồn chung vào 1 ví Faust
 duy nhất, KHÔNG tách riêng theo tên id.
 
@@ -67,7 +67,7 @@ SINNER_DISPLAY_NAMES: dict[str, str] = {
 IDENTITY_TO_SINNER: dict[str, str] = {
     "solemn lament": "yi sang",
     "ardor blossom": "faust",
-    "heishou pack adept": "faust",
+    "heishou pack mao branch adept - faust": "faust",
     "shi faust": "faust",
     "talisman": "sinclair",
     "butler": "outis",

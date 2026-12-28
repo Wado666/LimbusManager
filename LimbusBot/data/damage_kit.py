@@ -75,10 +75,11 @@ DAMAGE_KIT: dict[str, dict] = {
     # Skill 2 tấn công, nhưng type Slash vẫn khớp vì Counter Skill đó CŨNG Attack Type
     # Slash trong game gốc.
     # -----------------------------------------------------------
-    "heishou pack adept": {
+    "heishou pack mao branch adept - faust": {
         "confidence": "verified (prydwen.gg Attack Type)",
         "atk_damage_type": DAMAGE_SLASH,  # Skill 1 thật "Blinkstep" = Slash
         "skills": {
+            "Clearing the Path, My Lord.": DAMAGE_SLASH,
             "It Shall be Done.": DAMAGE_SLASH,
             "Traceless to Sight and Sound Alike.": DAMAGE_SLASH,
         },

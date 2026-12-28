@@ -136,7 +136,7 @@ COIN_KIT: dict[str, dict] = {
     # flavor cũ, KHÔNG có căn cứ — wiki không ghi nhận Counter Skill nào ở id này) sang
     # "unbreakable" (Skill 3, CD dài nhất, nặng nhất — khớp category thật).
     # -----------------------------------------------------------
-    "heishou pack adept": {
+    "heishou pack mao branch adept - faust": {
         "confidence": "verified (category-match, xem điểm 3 docstring đầu file)",
         "skills": {
             "It Shall be Done.": ["follow_up"],  # 1 Dice. ✅ khớp follow_up_consumer trong status_kit.py.
