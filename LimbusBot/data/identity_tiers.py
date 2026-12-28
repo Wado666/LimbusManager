@@ -83,7 +83,7 @@ IDENTITY_TIER: dict[str, str] = {
     # --- He ---
     "solemn lament": "he",    # Solemn Lament (Yi Sang) = HE E.G.O, confirmed wiki.gg
     "ardor blossom": "he",    # Ardor Blossom Star (Faust) = HE E.G.O, confirmed wiki.gg
-    "heishou pack mao branch adept - faust": "he",
+    "heishou pack mao branch adept - faust": "waw",
     "sancho": "he",           # = "The Manager of La Manchaland" Don Quixote — DPS
                                # top-tier meta ngoài game thật (Prydwen), không phải
                                # id yếu dù stat thô trong bot khiêm tốn.

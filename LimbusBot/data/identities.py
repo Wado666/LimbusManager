@@ -29,13 +29,13 @@ IDENTITY_DB = {
         can_burn=True  # Attack/Focus/EGO Tuyệt Kỹ (Sanity bình thường) trúng đòn -> áp 1 Bỏng cố định
     ),
     "heishou pack mao branch adept - faust": Identity(
-        name="Heishou Pack Adept",
-        hp="125",
-        atk="5-10",
-        df="15-35",
+        name="Heishou Pack Mao Branch Adept - Faust",
+        hp="190",
+        atk="22-32",
+        df="40-55",
         speed="30% extra turn",
-        resists="Slash: 0.8x\nPierce: 1.0x\nBlunt: 1.2x",
-        skills="**Blinkstep:** 1 Dice, 15-30 DMG, 1 CD\n**It Shall be Done.:** 1 Dice, 16-26 DMG, 2 CD\n**Traceless to Sight and Sound Alike.:** 4 Dice, 35-50 DMG, 4 CD",
+        resists="Slash: 0.5x\nPierce: 1.0x\nBlunt: 2.0x",
+        skills="**Blinkstep:** 2 Dice, 3-11 DMG, 1 CD\n**Clearing the Path, My Lord.:** 2 Dice, 4-16 DMG, 2 CD\n**Traceless to Sight and Sound Alike.:** 3 Dice, 5-17 DMG, 4 CD\n**It Shall be Done.:** 2 Dice, 5-13 DMG, 2 CD",
         image_url=assets.ID_HEISHOU_IDLE,
         attack_image_url=assets.ID_HEISHOU_ATK,
         evade_image_url=assets.ID_HEISHOU_EVD
