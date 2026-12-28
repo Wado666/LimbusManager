@@ -240,7 +240,14 @@ def _apply_egos(synced_dir: Path) -> int:
         extra = item.get("extra") if isinstance(item.get("extra"), dict) else {}
         if extra:
             for ek, ev in extra.items():
-                entry[ek] = ev
+                if ek == "skill_images" and isinstance(ev, dict):
+                    merged_imgs = dict(entry.get("skill_images") or {})
+                    for sk_name, sk_url in ev.items():
+                        if sk_name and sk_url:
+                            merged_imgs[str(sk_name)] = sk_url
+                    entry["skill_images"] = merged_imgs
+                else:
+                    entry[ek] = ev
 
         entry["name"] = str(item.get("name") or entry.get("name") or key)
         entry["type"] = str(item.get("type") or entry.get("type") or "sử dụng")
