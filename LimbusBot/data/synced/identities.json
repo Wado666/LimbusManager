@@ -268,6 +268,70 @@
       }
     }
   },
+  "heishou pack mao branch adept - faust": {
+    "name": "Heishou Pack Mao Branch Adept - Faust",
+    "sinner_key": "faust",
+    "tier": "waw",
+    "hp": "190",
+    "atk": "22-32",
+    "df": "40-55",
+    "speed": "30% extra turn",
+    "resists": "Slash: 0.5x\nPierce: 1.0x\nBlunt: 2.0x",
+    "skills": "**Blinkstep:** 2 Dice, 3-11 DMG, 1 CD\n**Clearing the Path, My Lord.:** 2 Dice, 4-16 DMG, 2 CD\n**Traceless to Sight and Sound Alike.:** 3 Dice, 5-17 DMG, 3 CD\n**It Shall be Done.:** 2 Dice, 5-13 DMG, 2 CD",
+    "is_restricted_boss": true,
+    "can_burn": false,
+    "image_url": "https://cdn.discordapp.com/attachments/1360112307505467421/1423680489297809469/mao_idle.gif?ex=6a472087\u0026is=6a45cf07\u0026hm=303ec366e68849564fc5e2eb9f58a59537142e78f7a3fb8c88baca337649669e\u0026",
+    "attack_image_url": "https://limbuscompany.wiki.gg/images/Heishou_Pack_-_Mao_Branch_Adept_Faust_Moving_Sprite.png",
+    "evade_image_url": "https://limbuscompany.wiki.gg/images/Heishou_Pack_-_Mao_Branch_Adept_Faust_Evade_Sprite.png",
+    "block_image_url": "https://limbuscompany.wiki.gg/images/Heishou_Pack_-_Mao_Branch_Adept_Faust_Guard_Sprite.png",
+    "extra": {
+      "secondary_attack_image_url": "https://limbuscompany.wiki.gg/images/Heishou_Pack_-_Mao_Branch_Adept_Faust_Moving_Sprite.png",
+      "clash_image_url": "https://limbuscompany.wiki.gg/images/Heishou_Pack_-_Mao_Branch_Adept_Faust_Moving_Sprite.png",
+      "atk_damage_type": "slash",
+      "status_kit": {
+        "confidence": "verified",
+        "note": "Follow-Up: game g\u1ED1c kh\u00F4ng c\u00F3 \u0027Skill 4\u0027 th\u1EADt (\u0111\u00E3 tra wiki x\u00E1c nh\u1EADn) \u2014 \u0027Traceless to Sight and Sound Alike.\u0027 c\u1EA5p Follow-Up, \u0027It Shall be Done.\u0027 ti\u00EAu th\u1EE5 (\u002B35% dmg) \u2014 kh\u1EDBp \u0111\u00FAng Skill th\u1EADt (Defense Skill) \u0111\u01B0\u1EE3c Cloudsplitting Manifestation n\u00E2ng c\u1EA5p trong game g\u1ED1c. Quy\u1EBFt \u0111\u1ECBnh CH\u1ED0T.",
+        "follow_up_consumer": {
+          "skill_name": "It Shall be Done.",
+          "bonus_percent": 0.35
+        },
+        "on_attack": [
+          {
+            "effect": "rupture",
+            "target": "enemy",
+            "amount": 1
+          }
+        ],
+        "skills": {
+          "Blinkstep": [
+            {
+              "effect": "rupture",
+              "target": "enemy",
+              "amount": 2
+            }
+          ],
+          "It Shall be Done.": [
+            {
+              "effect": "rupture",
+              "target": "enemy",
+              "amount": 2
+            }
+          ],
+          "Traceless to Sight and Sound Alike.": [
+            {
+              "effect": "rupture",
+              "target": "enemy",
+              "amount": 4
+            },
+            {
+              "effect": "follow_up",
+              "target": "self"
+            }
+          ]
+        }
+      }
+    }
+  },
   "in the name of love and hate - don quixote": {
     "name": "Lobotomy E.G.O::In the Name of Love and Hate Don Quixote",
     "sinner_key": null,

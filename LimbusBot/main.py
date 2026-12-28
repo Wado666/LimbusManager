@@ -193,6 +193,7 @@ class LimbusBot(commands.Bot):
             # Messages, không cần Admin server — chỉ Owner Bot thật). Xem docstring
             # đầy đủ ở cogs/purge.py.
             "cogs.purge",
+            "cogs.moderation",  # 🛡️ Prefix thuần: !warn/!unwarn/!kick/!ban/!unban/!timeout + !lwarn/!lban/!lunban
             # 🪪 /id_info · /collection — tra cứu THUẦN (không sửa state): xem stat bất kỳ
             # Id nào KHÔNG cần trang bị trước (/id_info), và xem lại Bộ Sưu Tập Id đã roll
             # trúng/được cấp (/collection) — trước bản này CHƯA có lệnh nào cho 2 việc này.
@@ -538,7 +539,26 @@ ADMIN_TEST_EXEMPT_COMMANDS = {
 
 @bot.check
 async def global_hardcore_lock(ctx: commands.Context) -> bool:
-    if ctx.command is None or ctx.command.qualified_name in HARDCORE_EXEMPT_COMMANDS:
+    if ctx.command is None:
+        return True
+
+    # ⛔ Chặn người chơi đang bị !lban khỏi toàn bộ lệnh Limbus Bot (Owner luôn miễn trừ).
+    if not await ctx.bot.is_owner(ctx.author):
+        try:
+            from cogs.moderation import is_limbus_banned, get_limbus_ban, EXEMPT_COMMANDS
+            if ctx.command.qualified_name not in EXEMPT_COMMANDS and is_limbus_banned(ctx.author.id):
+                ban_info = get_limbus_ban(ctx.author.id) or {}
+                reason = ban_info.get("reason") or "Vi phạm quy định hệ thống Limbus"
+                msg = f"⛔ Bạn đang bị cấm sử dụng hệ thống **Limbus Bot**. Lý do: {reason}"
+                if ctx.interaction is not None:
+                    await ctx.send(msg, ephemeral=True)
+                else:
+                    await ctx.send(msg, delete_after=15)
+                return False
+        except Exception:
+            pass
+
+    if ctx.command.qualified_name in HARDCORE_EXEMPT_COMMANDS:
         return True
 
     # 🧑‍💼 Lệnh nhân sự/phục vụ (give/treat/lcorp_promote...) — miễn trừ TUYỆT ĐỐI
