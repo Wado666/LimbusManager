@@ -23,6 +23,41 @@ def badge(p: dict) -> str:
             f" · Haste {speed_bonus(p)}")
 
 
+def _lookup_skill_image(label: str) -> str | None:
+    """Tra URL ảnh/GIF theo tên trong EGO_DB[K.KEY]['skill_images']."""
+    try:
+        from data.egos import EGO_DB
+        imgs = (EGO_DB.get(K.KEY) or {}).get("skill_images") or {}
+        url = imgs.get(label)
+        if isinstance(url, str) and url.strip():
+            return url.strip()
+        if isinstance(url, (list, tuple)):
+            for item in url:
+                if isinstance(item, str) and item.strip():
+                    return item.strip()
+    except Exception:
+        pass
+    return None
+
+
+def aura_image_url(p: dict) -> str | None:
+    """Trả về GIF vòng xoay Tianjiu Star's Blade khi TSB >= 10."""
+    if not is_mao(p):
+        return None
+    if state(p)["tsb"] >= K.TSB_CLOUD:
+        return _lookup_skill_image("Tianjiu Star's Blade")
+    return None
+
+
+def effective_skill_image(p: dict, skill_name: str) -> str | None:
+    """Trả về GIF skill (tự đổi S3 sang Cloudsplitting khi TSB >= 10)."""
+    if not is_mao(p):
+        return None
+    if skill_name == K.S3 and state(p)["tsb"] >= K.TSB_CLOUD:
+        return _lookup_skill_image(K.CLOUD) or _lookup_skill_image(K.S3)
+    return _lookup_skill_image(skill_name)
+
+
 def new_turn(p: dict) -> None:
     """Gọi ngay TRƯỚC promote_next_turn(): xử lý các hiệu ứng Turn End của lượt vừa xong."""
     p.pop("mao_decay", None)   # Mark of Decay hết ở Turn End
