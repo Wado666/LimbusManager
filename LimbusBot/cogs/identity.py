@@ -65,6 +65,7 @@ from core.rodion import RODION_KEY as _RODION_KEY, is_shin_roll_active as _rodio
 RESTRICTED_IDENTITY_KEYS = {"the black silence", "angelica", "ryoshu blade", "mortenax blade", "the thumb nursefather - rodion",
                             "the index nursefather - rien", "the index proxy - don quixote",
                             "in the name of love and hate - don quixote",   # 💗 QoH: id giới hạn (banner riêng)
+                            "heishou pack mao branch adept - faust",        # 🐇 Mao Branch Adept Faust: id giới hạn
                             sword_rodion_kit.SWORD_KEY}   # 🗡️ Rodion Sword: id giới hạn (banner limbus_rateup_sword)
 
 # Id duy nhất hiện có 2 Dạng Cận Chiến/Tầm Xa (xem data/identities.py — ranged_atk/
