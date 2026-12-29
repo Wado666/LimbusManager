@@ -117,6 +117,23 @@ def adjust_profile(p: dict, act: dict, prof, target: dict, spd: int, tspd: int) 
         logs.append(f"[Speed/Rupture] Base {bp:+d}, Coin {cp:+d}")
 
 
+def on_defense(p: dict, d: dict, prof, logs: list) -> None:
+    """[On Use] khi Mao Faust dùng Block/Counter (It Shall be Done.) trong trận / !slots."""
+    if not is_mao(p) or (d or {}).get("name") != K.COUNTER:
+        return
+    s = state(p)
+    spd, tspd = p.get("_mao_speeds", (0, 0))
+    diff = max(0, spd - tspd)
+    bp = min(2, diff // 2)
+    prof.base_power += bp
+    s["tsb"] = min(K.TSB_MAX, s["tsb"] + 5)
+    s["strider"] = K.STRIDER_MAX
+    msg = f"🗡️ **{K.COUNTER}** — +5 Tianjiu Star's Blade ({s['tsb']}/{K.TSB_MAX}) · Strider [Mao] {K.STRIDER_MAX}"
+    if bp:
+        msg += f" · Base +{bp}"
+    logs.append(msg)
+
+
 def damage_mult(p: dict, act: dict, target: dict) -> float:
     info = act.get("_mao")
     if not info:

@@ -29,6 +29,8 @@ DEFENSE_SKILLS: dict[str, dict] = {
     "the index nursefather - rien": {"kind": "evade", "name": "By Unpredictable Whim", "base": 4, "coin": 10, "coins": 1},
     # The Manager of La Manchaland Don Quixote — [Clashable Counter] 6 / +5, 2 xu (Prydwen). Thắng Clash thì đánh trả.
     "sancho": {"kind": "counter", "name": "Counter", "base": 6, "coin": 5, "coins": 2, "counter": True},
+    # Heishou Pack - Mao Branch Adept Faust — [Clashable Counter] It Shall be Done. (wiki.gg: 5 / +4, 2 xu).
+    "heishou pack mao branch adept - faust": {"kind": "counter", "name": "It Shall be Done.", "base": 5, "coin": 4, "coins": 2, "counter": True},
 }
 
 

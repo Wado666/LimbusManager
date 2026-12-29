@@ -4924,6 +4924,9 @@ class DungeonRun:
             lg.append("🔷 Mark of the Prescript")
 
     def _don_defense_hook(self, player: dict, d: dict, prof, logs: list) -> None:
+        if mao_faust_state.is_mao(player):   # 🗡️ It Shall be Done. (Clashable Counter): +5 TSB, Strider [Mao] 3, Base Power theo Speed
+            mao_faust_state.on_defense(player, d, prof, logs)
+            return
         if self._is_player_sword(player):   # 🗡️ Defense 1/2: Coin Power theo Protecting / Final Power theo Piercing, Shield, +5 Deep Tears, xu Unbreakable
             m = sword_state.use_skill(player, d["name"])
             prof.base_power += m["base_power"]
