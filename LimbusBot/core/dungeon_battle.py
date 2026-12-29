@@ -4926,6 +4926,14 @@ class DungeonRun:
     def _don_defense_hook(self, player: dict, d: dict, prof, logs: list) -> None:
         if mao_faust_state.is_mao(player):   # 🗡️ It Shall be Done. (Clashable Counter): +5 TSB, Strider [Mao] 3, Base Power theo Speed
             mao_faust_state.on_defense(player, d, prof, logs)
+            if mao_faust_state.take_aura_triggered(player):
+                self.coin_trigger_events.append({
+                    "kind": "shin", "name": player["name"],
+                    "image_url": mao_faust_state.aura_image_url(player) or player["identity"].image_url,
+                    "action_label": "Tianjiu Star's Blade", "dmg": 0,
+                    "title": "🌪️ Tianjiu Star's Blade — Trạng Thái Gió Lốc!",
+                    "description": f"**{player['name']}** đã tích **{mao_faust_state.state(player)['tsb']}/20 Tianjiu Star's Blade** — Skill 3 nâng cấp thành **Cloudsplitting Manifestation**!",
+                })
             return
         if self._is_player_sword(player):   # 🗡️ Defense 1/2: Coin Power theo Protecting / Final Power theo Piercing, Shield, +5 Deep Tears, xu Unbreakable
             m = sword_state.use_skill(player, d["name"])
@@ -5963,6 +5971,14 @@ class DungeonRun:
                 self._prescript_clear_embed(dealer, target, _eid2)
         if atk and act.get("_mao"):
             act.setdefault("effect_logs", []).extend(mao_faust_state.after_attack(dealer, act, target, atk.get("coins", [])))
+            if mao_faust_state.take_aura_triggered(dealer):
+                self.coin_trigger_events.append({
+                    "kind": "shin", "name": dealer["name"],
+                    "image_url": mao_faust_state.aura_image_url(dealer) or dealer["identity"].image_url,
+                    "action_label": "Tianjiu Star's Blade", "dmg": 0,
+                    "title": "🌪️ Tianjiu Star's Blade — Trạng Thái Gió Lốc!",
+                    "description": f"**{dealer['name']}** đã tích **{mao_faust_state.state(dealer)['tsb']}/20 Tianjiu Star's Blade** — Skill 3 nâng cấp thành **Cloudsplitting Manifestation**!",
+                })
         if fx and atk:
             _wp2 = act.get("_wt_plan") or {}
             _own2, _main2 = _wp2.get("vol_assign"), _wp2.get("primary")

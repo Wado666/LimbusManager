@@ -84,6 +84,19 @@ def new_turn(p: dict) -> None:
     s["triggers"], s["s2_haste"] = 0, False
 
 
+def take_aura_triggered(p: dict) -> bool:
+    """Trả True đúng 1 lần khi Mao Faust vừa chạm mốc 10+ Tianjiu Star's Blade."""
+    if not is_mao(p):
+        return False
+    return bool(state(p).pop("_aura_just_triggered", False))
+
+
+def _mark_aura_if_crossed(s: dict, prev_tsb: int, logs: list) -> None:
+    if prev_tsb < K.TSB_CLOUD <= s["tsb"]:
+        s["_aura_just_triggered"] = True
+        logs.append(f"🌪️ **Trạng thái Gió Lốc KÍCH HOẠT!** ({s['tsb']}/{K.TSB_MAX}) — Skill 3 → **{K.CLOUD}**")
+
+
 def speed_bonus(p: dict) -> int:
     return int(ensure_status(p).get("haste", 0)) if is_mao(p) else 0
 
@@ -117,8 +130,7 @@ def adjust_profile(p: dict, act: dict, prof, target: dict, spd: int, tspd: int) 
         prev_tsb = s["tsb"]
         s["tsb"] = min(K.TSB_MAX, s["tsb"] + 5)
         logs.append(f"[On Use] +5 Tianjiu Star's Blade ({s['tsb']}/{K.TSB_MAX})")
-        if prev_tsb < K.TSB_CLOUD <= s["tsb"]:
-            logs.append(f"🌪️ **Trạng thái Gió Lốc KÍCH HOẠT!** ({s['tsb']}/{K.TSB_MAX}) — Skill 3 → **{K.CLOUD}**")
+        _mark_aura_if_crossed(s, prev_tsb, logs)
     if name in (K.S3, K.COUNTER):
         s["strider"] = K.STRIDER_MAX
         logs.append(f"[On Use] Strider [Mao] {K.STRIDER_MAX}")
@@ -148,8 +160,7 @@ def on_defense(p: dict, d: dict, prof, logs: list) -> None:
     if bp:
         msg += f" · Base +{bp}"
     logs.append(msg)
-    if prev_tsb < K.TSB_CLOUD <= s["tsb"]:
-        logs.append(f"🌪️ **Trạng thái Gió Lốc KÍCH HOẠT!** ({s['tsb']}/{K.TSB_MAX}) — Skill 3 → **{K.CLOUD}**")
+    _mark_aura_if_crossed(s, prev_tsb, logs)
 
 
 def damage_mult(p: dict, act: dict, target: dict) -> float:
