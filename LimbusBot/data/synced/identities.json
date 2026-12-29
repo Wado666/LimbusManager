@@ -219,7 +219,7 @@
     "image_url": "https://cdn.discordapp.com/attachments/1360112307505467421/1423680489297809469/mao_idle.gif?ex=6a472087\u0026is=6a45cf07\u0026hm=303ec366e68849564fc5e2eb9f58a59537142e78f7a3fb8c88baca337649669e\u0026",
     "attack_image_url": "https://cdn.discordapp.com/attachments/1360112307505467421/1423681930687287367/mao_attack.gif?ex=6a4721df\u0026is=6a45d05f\u0026hm=830eb22ae1d77d4419862578c836dbb763660e9f3b586fe58342973cfa939478\u0026",
     "evade_image_url": "https://cdn.discordapp.com/attachments/1360112307505467421/1423681608086458523/mao_evade.png?ex=6a472192\u0026is=6a45d012\u0026hm=d39fc0d5c385f68fdc4ba5f82feb923d27e3fa6442301f708b119f88092af7c0\u0026",
-    "block_image_url": null,
+    "block_image_url": "https://limbuscompany.wiki.gg/images/Heishou_Pack_-_Mao_Branch_Adept_Faust_Guard_Sprite.png",
     "extra": {
       "atk_damage_type": "slash",
       "ranged_atk_damage_type": "slash",
@@ -274,7 +274,9 @@
         "It Shall be Done.": "https://cdn.discordapp.com/attachments/1517544848918450191/1587046240493895801/Heishou_Pack_-_Mao_Branch_Adept_Faust_Defense_1.gif?ex=6b33837d\u0026is=6b3231fd\u0026hm=49b3e496e147f57108b5ab80cf4a2176bf8ac8274f9d832de9792ae1a2c5a997\u0026",
         "Assist Defense": "https://cdn.discordapp.com/attachments/1517544848918450191/1587046281329639536/Heishou_Pack_-_Mao_Branch_Adept_Faust_Defense_2.gif?ex=6b338387\u0026is=6b323207\u0026hm=07eb567ade21d848544078c93054c31c1f185dbca63bd85ed5f916f172b5186c\u0026",
         "Tianjiu Star\u0027s Blade": "https://cdn.discordapp.com/attachments/1517544848918450191/1587052285220098078/Video_Project_129.gif?ex=6b33891e\u0026is=6b32379e\u0026hm=acc38d7924309dd445bad9d4c47f5718e07ca84eae50273a04e5748a540c177b\u0026"
-      }
+      },
+      "secondary_attack_image_url": "https://limbuscompany.wiki.gg/images/Heishou_Pack_-_Mao_Branch_Adept_Faust_Moving_Sprite.png",
+      "clash_image_url": "https://limbuscompany.wiki.gg/images/Heishou_Pack_-_Mao_Branch_Adept_Faust_Moving_Sprite.png"
     }
   },
   "in the name of love and hate - don quixote": {
