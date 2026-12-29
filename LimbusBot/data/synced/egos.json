@@ -354,30 +354,17 @@
   "heishou pack mao branch adept - faust": {
     "identity_key": "heishou pack mao branch adept - faust",
     "name": "Tr\u1EA3m Phong T\u1EADt \u1EA2nh",
-    "type": "Manifest",
-    "cost": 20,
+    "type": "manifest",
+    "cost": 0,
     "min": 45,
     "max": 80,
-    "dice": 1,
+    "dice": 5,
     "desc": "Th\u00E2n \u1EA3nh h\u00F2a v\u00E0o c\u01A1n gi\u00F3, vung ki\u1EBFm v\u1EDBi t\u1ED1c \u0111\u1ED9 c\u1EF1c h\u1EA1n tr\u1EA3m \u0111\u1EE9t m\u1ECDi ch\u01B0\u1EDBng ng\u1EA1i.",
-    "image_url": "https://media1.tenor.com/m/qthcksQ2oTIAAAAd/faust-limbus-company.gif",
+    "image_url": "C:\\Users\\My PC\\Desktop\\tenor.gif",
     "image_url_normal": null,
     "corrosion_name": null,
     "corrosion_max_hp": null,
-    "extra": {
-      "manifest_passive": "**70%** n\u00E9 ho\u00E0n to\u00E0n \u0111\u00F2n Attack/Clash th\u01B0\u1EDDng; n\u1EBFu b\u1ECB \u0111\u00E1nh b\u1EB1ng Skill/EGO th\u00EC ph\u1EA3n \u0111\u00F2n v\u1EDBi **\u002B50%** s\u00E1t th\u01B0\u01A1ng.",
-      "manifest_effect": "phantom_evade",
-      "manifest_skill": {
-        "name": "Nh\u1EA5t Tr\u1EA3m \u0110o\u1EA1n Phong",
-        "dice": 1,
-        "dmg_min": 50,
-        "dmg_max": 65,
-        "cooldown": 2
-      },
-      "skill_images": {
-        "Blinkstep": "https://limbuscompany.wiki.gg/images/thumb/Heishou_Pack_-_Mao_Branch_Adept_Faust_Skill_1.gif/1920px-Heishou_Pack_-_Mao_Branch_Adept_Faust_Skill_1.gif?55ad6d"
-      }
-    }
+    "extra": {}
   },
   "in the name of love and hate - don quixote": {
     "identity_key": "in the name of love and hate - don quixote",

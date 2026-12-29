@@ -1,6 +1,6 @@
 ﻿{
   "bundleVersion": 1,
-  "generatedAtUtc": "2026-12-29T09:02:01.7258028Z",
+  "generatedAtUtc": "2026-12-29T09:12:46.9568966Z",
   "sinners": [
     {
       "key": "yi sang",
@@ -516,18 +516,18 @@
       "key": "heishou pack mao branch adept - faust",
       "identityKey": "heishou pack mao branch adept - faust",
       "name": "Tr\u1EA3m Phong T\u1EADt \u1EA2nh",
-      "egoType": "Manifest",
-      "cost": 20,
+      "egoType": "manifest",
+      "cost": 0,
       "minDmg": 45,
       "maxDmg": 80,
-      "dice": 1,
+      "dice": 5,
       "description": "Th\u00E2n \u1EA3nh h\u00F2a v\u00E0o c\u01A1n gi\u00F3, vung ki\u1EBFm v\u1EDBi t\u1ED1c \u0111\u1ED9 c\u1EF1c h\u1EA1n tr\u1EA3m \u0111\u1EE9t m\u1ECDi ch\u01B0\u1EDBng ng\u1EA1i.",
-      "imageUrl": "https://media1.tenor.com/m/qthcksQ2oTIAAAAd/faust-limbus-company.gif",
+      "imageUrl": "C:\\Users\\My PC\\Desktop\\tenor.gif",
       "normalImageUrl": null,
       "corrosionName": null,
       "corrosionMaxHp": null,
-      "extraJson": "{\u0022manifest_passive\u0022: \u0022**70%** n\u00E9 ho\u00E0n to\u00E0n \u0111\u00F2n Attack/Clash th\u01B0\u1EDDng; n\u1EBFu b\u1ECB \u0111\u00E1nh b\u1EB1ng Skill/EGO th\u00EC ph\u1EA3n \u0111\u00F2n v\u1EDBi **\u002B50%** s\u00E1t th\u01B0\u01A1ng.\u0022, \u0022manifest_effect\u0022: \u0022phantom_evade\u0022, \u0022manifest_skill\u0022: {\u0022name\u0022: \u0022Nh\u1EA5t Tr\u1EA3m \u0110o\u1EA1n Phong\u0022, \u0022dice\u0022: 1, \u0022dmg_min\u0022: 50, \u0022dmg_max\u0022: 65, \u0022cooldown\u0022: 2}, \u0022skill_images\u0022: {\u0022Blinkstep\u0022: \u0022https://limbuscompany.wiki.gg/images/thumb/Heishou_Pack_-_Mao_Branch_Adept_Faust_Skill_1.gif/1920px-Heishou_Pack_-_Mao_Branch_Adept_Faust_Skill_1.gif?55ad6d\u0022}}",
-      "updatedAtUtc": "2026-12-29T09:01:57.4230536"
+      "extraJson": "{}",
+      "updatedAtUtc": "2026-12-29T09:10:54.7452875"
     },
     {
       "key": "in the name of love and hate - don quixote",
