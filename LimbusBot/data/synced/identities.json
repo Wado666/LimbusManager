@@ -213,7 +213,7 @@
     "df": "40-55",
     "speed": "30% extra turn",
     "resists": "Slash: 0.5x\nPierce: 1.0x\nBlunt: 2.0x",
-    "skills": "**Blinkstep:** 2 Dice, 3-11 DMG, 1 CD\n**Clearing the Path, My Lord.:** 2 Dice, 4-16 DMG, 2 CD\n**Traceless to Sight and Sound Alike.:** 3 Dice, 5-17 DMG, 4 CD\n**It Shall be Done.:** 2 Dice, 5-13 DMG, 2 CD",
+    "skills": "**Blinkstep:** 2 Dice, 3-11 DMG, 0 CD\n**Clearing the Path, My Lord.:** 2 Dice, 4-16 DMG, 0 CD\n**Traceless to Sight and Sound Alike.:** 3 Dice, 5-17 DMG, 0 CD\n**It Shall be Done.:** 2 Dice, 5-13 DMG, 0 CD",
     "is_restricted_boss": false,
     "can_burn": false,
     "image_url": "https://cdn.discordapp.com/attachments/1360112307505467421/1423680489297809469/mao_idle.gif?ex=6a472087\u0026is=6a45cf07\u0026hm=303ec366e68849564fc5e2eb9f58a59537142e78f7a3fb8c88baca337649669e\u0026",
