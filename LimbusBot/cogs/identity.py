@@ -1046,7 +1046,16 @@ class IdentityCog(commands.Cog):
             # 🕷️ RODION — field Nội Tại (Eye/Overheat/Fuck Off!/Precognition) + trạng thái thật nếu đang trong trận.
             if equip_key == _RODION_KEY:
                 add_field_chunked(embed, "🕷️ Nội Tại — Rodion", _rodion_id_text(live_player))
-            embed.set_image(url=(char.shin_status_image_url or char.image_url) if shin_active else char.image_url)
+            _id_img = (char.shin_status_image_url or char.image_url) if shin_active else char.image_url
+            if not shin_active and live_player:
+                try:
+                    from core import mao_faust_state as _mfs
+                    _mao_aura = _mfs.aura_image_url(live_player)
+                    if _mao_aura:
+                        _id_img = _mao_aura
+                except Exception:
+                    pass
+            embed.set_image(url=_id_img)
             view = None
 
         return embed, view

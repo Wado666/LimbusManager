@@ -1964,6 +1964,9 @@ class DungeonRun:
         if player.get("masked"):
             img = get_masked_skill_image(key, action.get("skill_name", ""))
             if img: return img
+        if mao_faust_state.is_mao(player):
+            img = mao_faust_state.effective_skill_image(player, action.get("skill_name", ""))
+            if img: return img
         img = get_skill_image(key, action.get("skill_name", ""))
         if img: return img
         return self._attack_image(user_id)

@@ -102,6 +102,8 @@ def adjust_profile(p: dict, act: dict, prof, target: dict, spd: int, tspd: int) 
             cp += 1
     if name == K.COUNTER:
         bp += min(2, diff // 2)
+        s["tsb"] = min(K.TSB_MAX, s["tsb"] + 5)
+        logs.append(f"[On Use] +5 Tianjiu Star's Blade ({s['tsb']}/{K.TSB_MAX})")
     if name in (K.S3, K.COUNTER):
         s["strider"] = K.STRIDER_MAX
         logs.append(f"[On Use] Strider [Mao] {K.STRIDER_MAX}")
