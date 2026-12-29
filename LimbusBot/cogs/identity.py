@@ -777,7 +777,18 @@ class IdentityCog(commands.Cog):
             embed.add_field(name="Tốc Độ", value=speed_text(equip_key, char), inline=False)
             embed.add_field(name="Kháng Tính", value=annotate_resists_with_damage_badges(char.resists), inline=False)
             add_field_chunked(embed, "Kỹ Năng", skills_display)
-            embed.set_image(url=char.block_image_url)
+            _m_img = char.block_image_url
+            if live_player:
+                try:
+                    from core import mao_faust_state as _mfs
+                    if _mfs.is_mao(live_player):
+                        embed.add_field(name="🌪️ Trạng Thái — Mao Faust", value=_mfs.badge(live_player), inline=False)
+                        _mao_aura = _mfs.aura_image_url(live_player)
+                        if _mao_aura:
+                            _m_img = _mao_aura
+                except Exception:
+                    pass
+            embed.set_image(url=_m_img)
         elif (equip_key == don_kit.DON_KEY and live_player is not None and not corroded
               and (don_state.form(live_player) == "effloresced" or don_state.state(live_player)["shin"])):
             # 🌸 Don Index: Effloresced E.G.O::Procuration và/hoặc Shin (心) - Procuration. Ảnh: Shin ghi đè idle (cả idle thường lẫn Effloresced).
@@ -1050,6 +1061,8 @@ class IdentityCog(commands.Cog):
             if not shin_active and live_player:
                 try:
                     from core import mao_faust_state as _mfs
+                    if _mfs.is_mao(live_player):
+                        add_field_chunked(embed, "🌪️ Trạng Thái — Mao Faust", _mfs.badge(live_player))
                     _mao_aura = _mfs.aura_image_url(live_player)
                     if _mao_aura:
                         _id_img = _mao_aura

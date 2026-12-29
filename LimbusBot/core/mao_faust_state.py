@@ -24,7 +24,7 @@ def badge(p: dict) -> str:
 
 
 def _lookup_skill_image(label: str) -> str | None:
-    """Tra URL ảnh/GIF theo tên trong EGO_DB[K.KEY]['skill_images']."""
+    """Tra URL ảnh/GIF theo tên trong EGO_DB[K.KEY]['skill_images'] hoặc synced/identities.json."""
     try:
         from data.egos import EGO_DB
         imgs = (EGO_DB.get(K.KEY) or {}).get("skill_images") or {}
@@ -35,6 +35,18 @@ def _lookup_skill_image(label: str) -> str | None:
             for item in url:
                 if isinstance(item, str) and item.strip():
                     return item.strip()
+    except Exception:
+        pass
+    try:
+        import json
+        from pathlib import Path
+        id_json = Path(__file__).resolve().parent.parent / "data" / "synced" / "identities.json"
+        if id_json.exists():
+            data = json.loads(id_json.read_text(encoding="utf-8"))
+            imgs = ((data.get(K.KEY) or {}).get("extra") or {}).get("skill_images") or {}
+            url = imgs.get(label)
+            if isinstance(url, str) and url.strip():
+                return url.strip()
     except Exception:
         pass
     return None
@@ -102,8 +114,11 @@ def adjust_profile(p: dict, act: dict, prof, target: dict, spd: int, tspd: int) 
             cp += 1
     if name == K.COUNTER:
         bp += min(2, diff // 2)
+        prev_tsb = s["tsb"]
         s["tsb"] = min(K.TSB_MAX, s["tsb"] + 5)
         logs.append(f"[On Use] +5 Tianjiu Star's Blade ({s['tsb']}/{K.TSB_MAX})")
+        if prev_tsb < K.TSB_CLOUD <= s["tsb"]:
+            logs.append(f"🌪️ **Trạng thái Gió Lốc KÍCH HOẠT!** ({s['tsb']}/{K.TSB_MAX}) — Skill 3 → **{K.CLOUD}**")
     if name in (K.S3, K.COUNTER):
         s["strider"] = K.STRIDER_MAX
         logs.append(f"[On Use] Strider [Mao] {K.STRIDER_MAX}")
@@ -126,12 +141,15 @@ def on_defense(p: dict, d: dict, prof, logs: list) -> None:
     diff = max(0, spd - tspd)
     bp = min(2, diff // 2)
     prof.base_power += bp
+    prev_tsb = s["tsb"]
     s["tsb"] = min(K.TSB_MAX, s["tsb"] + 5)
     s["strider"] = K.STRIDER_MAX
     msg = f"🗡️ **{K.COUNTER}** — +5 Tianjiu Star's Blade ({s['tsb']}/{K.TSB_MAX}) · Strider [Mao] {K.STRIDER_MAX}"
     if bp:
         msg += f" · Base +{bp}"
     logs.append(msg)
+    if prev_tsb < K.TSB_CLOUD <= s["tsb"]:
+        logs.append(f"🌪️ **Trạng thái Gió Lốc KÍCH HOẠT!** ({s['tsb']}/{K.TSB_MAX}) — Skill 3 → **{K.CLOUD}**")
 
 
 def damage_mult(p: dict, act: dict, target: dict) -> float:
@@ -179,6 +197,7 @@ def after_attack(p: dict, act: dict, target: dict, coins: list) -> list[str]:
     if not info:
         return []
     name, s, ts, logs = act.get("skill_name"), state(p), ensure_status(target), []
+    prev_tsb = s["tsb"]
     seen = set()
     for c in coins:
         no = c["coin_index"] + 1
@@ -211,5 +230,8 @@ def after_attack(p: dict, act: dict, target: dict, coins: list) -> list[str]:
     if info["cloud"] and not act.get("_mao_spent"):
         act["_mao_spent"] = True
         s["tsb"] = max(0, s["tsb"] - K.TSB_CLOUD)
+        logs.append(f"🌬️ Tiêu **10 Tianjiu Star's Blade** ({s['tsb']}/{K.TSB_MAX}) sau {K.CLOUD}")
+    elif prev_tsb < K.TSB_CLOUD <= s["tsb"]:
+        logs.append(f"🌪️ **Trạng thái Gió Lốc KÍCH HOẠT!** ({s['tsb']}/{K.TSB_MAX}) — Skill 3 → **{K.CLOUD}**")
     logs.append("🗡️ " + badge(p))
     return logs
