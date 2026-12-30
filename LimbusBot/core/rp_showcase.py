@@ -189,15 +189,22 @@ def _build_action_frames(
     return frames
 
 
-async def _play_frames(ctx: Any, frames: list[discord.Embed]) -> discord.Message | None:
+async def _play_frames(ctx: Any, frames: list[discord.Embed] | list[list[discord.Embed]]) -> discord.Message | None:
     if not frames:
         return None
-    msg = await ctx.send(embed=frames[0])
+    first = frames[0]
+    if isinstance(first, list):
+        msg = await ctx.send(embeds=first)
+    else:
+        msg = await ctx.send(embed=first)
     _schedule_delete(msg, AUTO_DELETE_SECONDS)
     for frame in frames[1:]:
         await asyncio.sleep(EDIT_INTERVAL_SECONDS)
         try:
-            await msg.edit(embed=frame)
+            if isinstance(frame, list):
+                await msg.edit(embeds=frame)
+            else:
+                await msg.edit(embed=frame)
         except Exception:
             break
     return msg
@@ -229,26 +236,113 @@ async def run_rp_action(
         speeds = [random.randint(lo, hi) for _ in range(n_slots)]
         title = f"🎰 Ô Hành Động (Slots) — {char.name}"
         target_desc = f" (hướng về **{target_name}**)" if target_name else ""
-        frames: list[discord.Embed] = []
-        for step in range(n_slots + 1):
-            lines = []
-            for idx in range(n_slots):
-                if idx < step:
-                    sp_txt = "`???`" if hidden else f"⚡ **`{speeds[idx]}`**"
-                    lines.append(f"• **Ô {idx + 1}:** {sp_txt}")
-                else:
-                    lines.append(f"• **Ô {idx + 1}:** ⏳ Đang tung tốc độ...")
-            is_last = step == n_slots
-            e = discord.Embed(
-                title=title + (" — Hoàn Tất" if is_last else f" — Đang tung ({step}/{n_slots})"),
-                description=f"**{actor_name}** tung tốc độ các Ô hành động{target_desc}:\n\n" + "\n".join(lines),
-                color=0x2ECC71 if is_last else 0x5865F2,
+        idle_img = _pick_valid_url(getattr(char, "image_url", None))
+        skills = list(getattr(char, "skill_list", None) or [])
+
+        # Gán riêng 1 Skill (hoặc Attack) cho MỖI Ô hành động và dựng sẵn chuỗi frame tung xu cho từng Ô
+        slot_plans: list[dict[str, Any]] = []
+        for idx in range(n_slots):
+            sk = random.choice(skills) if skills else None
+            if sk is not None:
+                p_dtype = getattr(sk, "damage_type", "slash")
+                p_prof = clash_bridge.make_profile(
+                    sk.name, sk.dice, sk.dmg_min, sk.dmg_max,
+                    getattr(sk, "coin_types", None), damage_type=str(p_dtype),
+                )
+                p_name = sk.name
+                p_title = f"Ô {idx + 1}/{n_slots} · Kỹ Năng — {sk.name}"
+                p_badge = damage_badge(p_dtype)
+                p_img = _pick_valid_url(
+                    get_skill_image(id_key, sk.name),
+                    getattr(char, "attack_image_url", None),
+                    getattr(char, "image_url", None),
+                )
+                p_range = (sk.dmg_min, sk.dmg_max)
+                p_extra = [
+                    "• Chỉ số gốc: **`??? Dice, ??? DMG, ??? CD`**"
+                    if hidden else
+                    f"• Chỉ số gốc: **{sk.dice} Dice, {sk.dmg_min}-{sk.dmg_max} DMG, {sk.cooldown} CD**"
+                ]
+            else:
+                lo_a, hi_a = get_atk_range(char)
+                p_dtype = getattr(char, "atk_damage_type", "slash")
+                p_prof = clash_bridge.make_profile("Attack", 1, lo_a, hi_a, damage_type=str(p_dtype))
+                p_name = "Attack"
+                p_title = f"Ô {idx + 1}/{n_slots} · Đòn Đánh Thường"
+                p_badge = damage_badge(p_dtype)
+                p_img = _pick_valid_url(getattr(char, "attack_image_url", None), getattr(char, "image_url", None))
+                p_range = (lo_a, hi_a)
+                p_extra = None
+
+            c_frames = _build_action_frames(
+                actor_name=actor_name, target_name=target_name, id_key=id_key, char=char,
+                action_title=p_title, prof=p_prof, dmg_badge_txt=p_badge,
+                image_url=p_img, color=0x9B59B6, extra_lines=p_extra, min_max_range=p_range,
             )
-            img = _pick_valid_url(getattr(char, "image_url", None))
-            if img:
-                e.set_image(url=img)
-            frames.append(e)
-        await _play_frames(ctx, frames)
+            # Trích tổng sát thương hiển thị trên embed Slots (nếu không ẩn ???)
+            final_dmg_txt = "???"
+            if not hidden and c_frames:
+                for f in getattr(c_frames[-1], "fields", []) or []:
+                    fname = f.name if hasattr(f, "name") else (f[0] if isinstance(f, tuple) else "")
+                    fval = f.value if hasattr(f, "value") else (f[1] if isinstance(f, tuple) else "")
+                    if "Tổng Sát Thương" in str(fname):
+                        final_dmg_txt = str(fval)
+                        break
+            slot_plans.append({
+                "idx": idx,
+                "speed": speeds[idx],
+                "skill_name": p_name,
+                "frames": c_frames,
+                "dmg_txt": final_dmg_txt,
+            })
+
+        def _make_slot_embed(active_idx: int | None, speed_revealed: int, done_count: int) -> discord.Embed:
+            lines = []
+            for sp in slot_plans:
+                i = sp["idx"]
+                if i >= speed_revealed:
+                    lines.append(f"• **Ô {i + 1}:** ⏳ Đang tung tốc độ...")
+                else:
+                    spd_str = "`???`" if hidden else f"⚡ **`{sp['speed']}`**"
+                    if i < done_count:
+                        lines.append(f"✅ **Ô {i + 1}** ({spd_str}) — **{sp['skill_name']}** → {sp['dmg_txt']}")
+                    elif active_idx == i:
+                        lines.append(f"▶️ **Ô {i + 1}** ({spd_str}) — **{sp['skill_name']}** *(đang tung xu...)*")
+                    else:
+                        lines.append(f"• **Ô {i + 1}** ({spd_str}) — **{sp['skill_name']}**")
+            is_all_done = done_count >= n_slots
+            if is_all_done:
+                st_title = f"{title} — Hoàn Tất ({n_slots}/{n_slots} Ô)"
+                col = 0x2ECC71
+            elif speed_revealed < n_slots:
+                st_title = f"{title} — Đang tung tốc độ ({speed_revealed}/{n_slots})"
+                col = 0x5865F2
+            else:
+                st_title = f"{title} — Đang thực thi ({done_count + 1}/{n_slots})"
+                col = 0xF39C12
+            e = discord.Embed(
+                title=st_title,
+                description=f"**{actor_name}** thực thi **{n_slots} Ô Hành Động**{target_desc}:\n\n" + "\n".join(lines),
+                color=col,
+            )
+            if idle_img:
+                e.set_image(url=idle_img)
+            return e
+
+        paired_frames: list[list[discord.Embed]] = []
+        # Pha 1: tung tốc độ cho cả N Ô (1 embed)
+        for rev in range(1, n_slots + 1):
+            paired_frames.append([_make_slot_embed(None, rev, 0)])
+        # Pha 2: lần lượt chạy từng Ô 1..N (2 embed: Slots + Tung xu của Ô hiện tại)
+        for s_idx, sp in enumerate(slot_plans):
+            for c_frame in sp["frames"]:
+                done_now = s_idx + 1 if c_frame is sp["frames"][-1] else s_idx
+                paired_frames.append([
+                    _make_slot_embed(None if done_now > s_idx else s_idx, n_slots, done_now),
+                    c_frame,
+                ])
+
+        await _play_frames(ctx, paired_frames)
         return True
 
     if action == "attack":
