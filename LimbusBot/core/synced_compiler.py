@@ -215,6 +215,9 @@ def _apply_identities(synced_dir: Path, warnings: list[str]) -> tuple[int, list[
 
         applied += 1
 
+    if "arbiter - garion" in active_keys and "garion" not in active_keys:
+        db.pop("garion", None)
+
     SYNCED_RESTRICTED_KEYS.clear()
     SYNCED_RESTRICTED_KEYS.update(restricted_keys)
     _sync_restricted_cog_set(restricted_keys)

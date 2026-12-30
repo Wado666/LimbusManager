@@ -55,19 +55,23 @@ def save(key: str, stage: str, data: bytes) -> bool:
     animated = bool(getattr(image, "is_animated", False) and getattr(image, "n_frames", 1) > 1)
 
     if animated:
-        frames: list[Image.Image] = []
-        durations: list[int] = []
         step = max(1, (int(image.n_frames) + MAX_GIF_FRAMES - 1) // MAX_GIF_FRAMES)
-        default_dur = int(image.info.get("duration", 80) or 80)
+        default_dur = int(image.info.get("duration", 60) or 60)
+        all_durs: list[int] = []
+        raw_frames: list[Image.Image] = []
         for idx, frame in enumerate(ImageSequence.Iterator(image)):
             if idx % step != 0:
                 continue
             fr = frame.convert("RGBA")
             fr.thumbnail(MAX_GIF_SIZE)
-            frames.append(fr)
-            durations.append(int(frame.info.get("duration", default_dur) or default_dur) * step)
-        if not frames:
+            raw_frames.append(fr)
+            d = int(frame.info.get("duration", default_dur) or default_dur)
+            all_durs.append(max(20, d))
+        if not raw_frames:
             raise ValueError("không đọc được khung hình GIF")
+        frames = raw_frames
+        # Giữ đúng tốc độ gốc (nhân step nhưng không để khung hình đầu bị hold làm chậm cả GIF)
+        durations = [min(120, max(30, d * step)) for d in all_durs]
         target = _ext_path(key, stage, "gif")
         tmp = target + ".tmp"
         frames[0].save(
@@ -137,14 +141,20 @@ def load_frames(key: str, stage: str, max_frames: int = 40) -> tuple[list[Image.
             fr.info["card"] = True
             return [fr], 100
         step = max(1, (int(img.n_frames) + max_frames - 1) // max_frames)
-        dur = int(img.info.get("duration", 80) or 80) * step
+        default_dur = int(img.info.get("duration", 60) or 60)
         frames: list[Image.Image] = []
+        durs: list[int] = []
         for idx, frame in enumerate(ImageSequence.Iterator(img)):
             if idx % step != 0:
                 continue
             fr = frame.convert("RGBA")
             fr.info["card"] = True
             frames.append(fr)
-        return (frames, max(40, dur)) if frames else None
+            durs.append(max(20, int(frame.info.get("duration", default_dur) or default_dur)))
+        if not frames:
+            return None
+        avg_dur = int(sum(durs) / len(durs))
+        scaled_dur = min(100, max(40, avg_dur * step))
+        return frames, scaled_dur
     except OSError:
         return None
