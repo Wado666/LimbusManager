@@ -153,3 +153,7 @@ SKILL_POWER.update(qoh_don_kit.skill_power_entries())
 
 # Lobotomy E.G.O::The Sword Sharpened with Tears Rodion: 6 skill + 2 Defense theo thẻ wiki (data/sword_rodion_kit.py). Coin Power ÂM ở dạng Despair.
 SKILL_POWER.update(sword_rodion_kit.skill_power_entries())
+
+# Garion: số tự thiết kế, xem data/garion_kit.py
+from data import garion_kit
+SKILL_POWER.update(garion_kit.skill_power_entries())

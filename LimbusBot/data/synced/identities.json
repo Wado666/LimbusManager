@@ -71,6 +71,48 @@
       }
     }
   },
+  "arbiter - garion": {
+    "name": "Garion - Arbiter of The Head",
+    "sinner_key": null,
+    "tier": "waw",
+    "hp": "999999",
+    "atk": "50-80",
+    "df": "50-80",
+    "speed": "30% extra turn",
+    "resists": "Slash: 0.2x\nPierce: 0.2x\nBlunt: 0.2x",
+    "skills": "**Fairy:** 2 Dice, 12-21 DMG, 0 CD\n\n**Chain:** 1 Dice, 27-48 DMG, 0 CD\n\n**Pillar:** 2 Dice, 24-36 DMG, 0 CD\n\n**Lock:** 1 Dice, 27-60 DMG, 0 CD\n\n**Shockwave:** 3 Dice, 30-50 DMG, 0 CD",
+    "is_restricted_boss": true,
+    "can_burn": false,
+    "image_url": "https://cdn.discordapp.com/attachments/1517544848918450191/1587690301579989012/nhan_vat_tach_nen.gif?ex=6b35db51\u0026is=6b3489d1\u0026hm=0c401eacacc444ec49a2f28d67403da7a5f29ac0e2cb0787458136b9871c65a5\u0026",
+    "attack_image_url": "https://libraryofruina.wiki.gg/images/BinahCombatSlash.png",
+    "evade_image_url": "https://libraryofruina.wiki.gg/images/BinahCombatSpecial2.png",
+    "block_image_url": "https://libraryofruina.wiki.gg/images/BinahCombatBlock.png",
+    "extra": {
+      "atk_damage_type": "slash",
+      "status_kit": {
+        "confidence": "configured_in_studio",
+        "follow_up_consumer": {
+          "skill_name": "Zelkova Workshop",
+          "bonus_percent": 0.3
+        }
+      },
+      "secondary_attack_image_url": "https://libraryofruina.wiki.gg/images/BinahCombatSpecial2.png",
+      "clash_image_url": "https://libraryofruina.wiki.gg/images/BinahCombatSpecial3.png",
+      "idle_images": [
+        "https://cdn.discordapp.com/attachments/1517544848918450191/1587690301579989012/nhan_vat_tach_nen.gif?ex=6b35db51\u0026is=6b3489d1\u0026hm=0c401eacacc444ec49a2f28d67403da7a5f29ac0e2cb0787458136b9871c65a5\u0026",
+        "https://cdn.discordapp.com/attachments/1517544848918450191/1587690433771872407/nhan_vat_nham_mat.gif?ex=6b35db71\u0026is=6b3489f1\u0026hm=e9bfd05e802586d6838267949cbcd490bf1e1f04b7528151b59ac66e97dc3288\u0026",
+        "https://cdn.discordapp.com/attachments/1517544848918450191/1587690576969732106/nhan_vat_2.gif?ex=6b35db93\u0026is=6b348a13\u0026hm=3306f2a0063e995d881666b2acd1741540aeaefb3f518a568a13a22ea0ffb70b\u0026",
+        "https://cdn.discordapp.com/attachments/1517544848918450191/1587690740673282180/nhan_vat_3.gif?ex=6b35dbba\u0026is=6b348a3a\u0026hm=22aec67992472d0c32e4f948dc84c3f554490ca951f8273211df507187800057\u0026"
+      ],
+      "skill_images": {
+        "Fairy \u0026 Lock": "https://cdn.discordapp.com/attachments/1517544848918450191/1587694654508503180/0W6QjrXp73Uiexdp.gif?ex=6b35df5f\u0026is=6b348ddf\u0026hm=2d0f2f941bee2f1ddf2eaef09a01198fa12a75709e59518fd46ae7a3af4228d8\u0026",
+        "Chain \u0026 Executioners": "https://cdn.discordapp.com/attachments/1517544848918450191/1587695485446135929/3a2XlqRDsVWyxdRb.gif?ex=6b35e025\u0026is=6b348ea5\u0026hm=0a8a95a7d2d0a057ac4678fd3f0d34eafc02af9a591c727e5747c56756ed40c7\u0026",
+        "Pillar": "https://cdn.discordapp.com/attachments/1517544848918450191/1587695835481772126/2MQ9Soh6hTRuzN39.gif?ex=6b35e079\u0026is=6b348ef9\u0026hm=370a5fa648f6f696954bdd183ae46e07ca14e8dad4d152e3400cbf74dfd8b13d\u0026",
+        "Shockwave": "https://cdn.discordapp.com/attachments/1517544848918450191/1587696227330298058/4bMQSbF55sktj1Rl.gif?ex=6b35e0d6\u0026is=6b348f56\u0026hm=a8569156a8ec06182bbd9352db9d9c6a4685c6e38efc4a3b0f5cb9c04ed1ec77\u0026",
+        "Pillar of the Arbiter": "https://cdn.discordapp.com/attachments/1517544848918450191/1587696458411544597/ontYje9Naekgjact.gif?ex=6b35e10d\u0026is=6b348f8d\u0026hm=dce7eaeca08c551bc6d19fbe9cb118708a9b7d49ba0b07ffe9ea58cb21ae3ec7\u0026"
+      }
+    }
+  },
   "ardor blossom": {
     "name": "Ardor Blossom",
     "sinner_key": "faust",

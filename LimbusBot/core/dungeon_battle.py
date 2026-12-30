@@ -122,6 +122,8 @@ from data.black_silence_bygone_phases import (
 import core.clash_bridge as clash_bridge
 from core import mao_faust_state
 from core import npc_profile
+from core import garion_state
+from data import garion_kit
 from core.models import get_def_range
 from data.defense_skills import get_guard_skill, get_evade_skill, is_counter  # Guard/Evade/Counter thật theo thẻ
 from core.clash_engine import flip_coins, attack_coins as _engine_attack_coins, level_damage_modifier as _level_dmg_mod, level_clash_bonus as _level_clash_bonus
@@ -423,7 +425,7 @@ BOSS_ID_WEIGHTS: dict = {
     sword_rodion_kit.SWORD_KEY: 1.0,
     RIEN_BOSS_KEY: 0.35,        # hiếm: ~5% mỗi Tầng Boss (0.35 / 7.35)
 }
-BOSS_ID_EXCLUDED_KEYS = ("the black silence", "angelica")   # Roland + Angelica: không bao giờ xuất hiện trong Dungeon
+BOSS_ID_EXCLUDED_KEYS = ("the black silence", "angelica", "garion")   # Roland + Angelica + Garion: không bao giờ xuất hiện trong Dungeon
 BOSS_ID_MAX_BASE_HP = 1000  # HP gốc (chưa nhân) từ mức này trở lên = Boss Id chưa remake -> không vào Dungeon
 RIEN_BOSS_LUNACY = 2000     # thưởng thêm khi hạ Rien (mỗi người còn sống)
 RIEN_BOSS_TICKETS = 10      # số Vé Quay khi hạ Rien (thay cho roll_boss_ticket_reward(); vẫn tính vào trần 3 lần/tuần)
@@ -2300,6 +2302,8 @@ class DungeonRun:
 
     def roll_skill(self, user_id: int, query: str, target_id: int = 1):
         player = self.players.get(user_id)
+        if garion_state.is_locked(player):
+            return {"ok": False, "reason": "garion_locked", "skill": None}
         bygone_phase = player.get("bygone_phase") if player else None
         skill = self._find_skill(player, query)
         is_corrosion_skill = getattr(skill, "is_corrosion", False) if skill else False
@@ -3514,6 +3518,12 @@ class DungeonRun:
                 sk = random.choice(_all) if _all else None
             if sk is None:
                 return None
+        elif sk_override is None and garion_state.is_garion(enemy):
+            _name = garion_state.pick_skill(enemy)
+            _all = self._enemy_skill_pool(enemy, ignore_cd=True)
+            sk = next((x for x in _all if x.name == _name), None) or (random.choice(_all) if _all else None)
+            if sk is None:
+                return None
         elif sk_override is not None:   # 🌲 E.G.O của Ryōshū AI (xem _roll_enemy_ego_action)
             sk = sk_override
         else:
@@ -3540,6 +3550,7 @@ class DungeonRun:
         if _unopposed_bonus:       # Remember This: không ai Clash được -> Coin Power +2
             prof.coin_power += 2
         self._apply_enemy_pw(enemy, prof)   # 📈 Scale Power của quái theo Tầng
+        garion_state.adjust_profile(enemy, sk.name, prof)
         status = ensure_status(enemy)
         shin_active = is_shin_active(status)
         specs = [(i, t, False) for i, t in enumerate(prof.coin_types)]
@@ -4409,6 +4420,7 @@ class DungeonRun:
         # (dù chỉ mới có 3 key cũ hay đã persist từ save_state.json) luôn đủ 13 key trước
         # khi tick, không lỗi KeyError với 4 hiệu ứng mới.
         mao_faust_state.new_turn(entity)
+        logs.extend(garion_state.new_turn(entity))
         promote_next_turn(ensure_status(entity))  # đầu lượt: hiệu ứng "lượt sau" thành hiệu lực
         ensure_status(entity)
         rien_state.tick_weapon_debuffs(entity["status"])   # Fragility theo loại / Defense Level Down do vũ khí Rien gây: hết hạn đầu lượt
@@ -4805,6 +4817,8 @@ class DungeonRun:
             self._qoh_adjust_profile(owner, act, prof, target)
         if target is not None and act.get("type") == "skill" and not act.get("enemy_skill") and "_mao" not in act:
             mao_faust_state.adjust_profile(owner, act, prof, target, *owner.get("_mao_speeds", (0, 0)))
+        if act.get("type") == "skill" and garion_state.is_garion(owner):
+            garion_state.adjust_profile(owner, act.get("skill_name"), prof)
         if target is not None and self._is_sword_skill(owner, act.get("skill_name")):
             self._sword_adjust_profile(owner, act, prof, target)
         if target is not None and not act.get("enemy_skill") and act.get("type") == "skill":
@@ -5977,6 +5991,8 @@ class DungeonRun:
                 self._prescript_clear_embed(dealer, target, _eid2)
         if atk and act.get("_mao"):
             act.setdefault("effect_logs", []).extend(mao_faust_state.after_attack(dealer, act, target, atk.get("coins", [])))
+        if atk and act.get("type") == "skill":
+            act.setdefault("effect_logs", []).extend(garion_state.after_attack(dealer, act, target, atk.get("coins", [])))
             if mao_faust_state.take_aura_triggered(dealer):
                 self.coin_trigger_events.append({
                     "kind": "shin", "name": dealer["name"],
@@ -8212,6 +8228,7 @@ class DungeonRun:
             self._qoh_turn_end(logs)
             self._sword_turn_end(logs)
             self._mao_turn_end(logs)
+            logs.extend(garion_state.status_lines(self.enemies, self.players))
             dungeon_gift_engine.on_turn_end(self, logs)
 
             self.turn += 1

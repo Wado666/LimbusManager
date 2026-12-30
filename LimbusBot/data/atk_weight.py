@@ -118,6 +118,11 @@ def plan_weight_beats(skill_name: str | None, primary_eid, primary: dict | None,
     return [[primary_entry] + list(extra)]
 
 
+# Garion
+from data import garion_kit
+ATK_WEIGHT.update(garion_kit.atk_weight_entries())
+
+
 if __name__ == "__main__":
     es = [(1, {"slot_weight": 1}), (2, {"slot_weight": 1}), (3, {"slot_weight": 2}), (4, {})]
     assert get_atk_weight("Rend Space - String Connection") == 5 and get_atk_weight("x") == 1

@@ -62,10 +62,12 @@ from core.rodion import RODION_KEY as _RODION_KEY, is_shin_roll_active as _rodio
 # "the index nursefather - rien" (Rien) và "the index proxy - don quixote" (Don) — MỚI khoá thành id giới hạn, mỗi id có
 # banner Rate-Up riêng (data/gacha_banners.py: limbus_rateup_rien / limbus_rateup_don) -> ai roll trúng thì equip được,
 # Owner/Admin luôn equip được, mem khác cần /grant_beta.
+OWNER_ONLY_IDENTITY_KEYS = {"garion"}   # collection / grant_beta KHÔNG mở khoá được
 RESTRICTED_IDENTITY_KEYS = {"the black silence", "angelica", "ryoshu blade", "mortenax blade", "the thumb nursefather - rodion",
                             "the index nursefather - rien", "the index proxy - don quixote",
                             "in the name of love and hate - don quixote",   # 💗 QoH: id giới hạn (banner riêng)
                             "heishou pack mao branch adept - faust",        # 🐇 Mao Branch Adept Faust: id giới hạn
+                            "garion",                                       # storyteller: chỉ Owner/Admin (xem OWNER_ONLY_IDENTITY_KEYS)
                             sword_rodion_kit.SWORD_KEY}   # 🗡️ Rodion Sword: id giới hạn (banner limbus_rateup_sword)
 
 # Id duy nhất hiện có 2 Dạng Cận Chiến/Tầm Xa (xem data/identities.py — ranged_atk/
@@ -324,6 +326,9 @@ class IdentityCog(commands.Cog):
           xem property beta_access) — quyền này có thể bị `/revoke_beta` thu hồi bất cứ lúc nào."""
         if self._is_owner_or_admin(user):
             return True
+
+        if id_name in OWNER_ONLY_IDENTITY_KEYS:
+            return False
 
         unlocked = getattr(self.bot, "player_collection", {}).get(user.id, set())
         if id_name in unlocked:

@@ -593,3 +593,12 @@ apply_coin_kit(IDENTITY_DB)
 from data.damage_kit import apply_damage_kit
 
 apply_damage_kit(IDENTITY_DB)
+
+# Garion (storyteller, chỉ Owner/Admin)
+from data import garion_kit
+IDENTITY_DB[garion_kit.KEY] = Identity(
+    name=garion_kit.NAME, hp=garion_kit.HP, atk=garion_kit.ATK, df=garion_kit.DEF,
+    speed=garion_kit.SPEED_TEXT, resists=garion_kit.RESISTS, skills=garion_kit.skills_text(),
+    image_url=garion_kit.IMAGE_URL, attack_image_url=garion_kit.ATTACK_IMAGE_URL,
+    evade_image_url=garion_kit.EVADE_IMAGE_URL,
+)

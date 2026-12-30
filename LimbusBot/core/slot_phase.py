@@ -42,6 +42,7 @@ BOSS_SLOT_CAP_BY_KEY: dict[str, int] = {
     "ryoshu blade": 5,
     "the thumb nursefather - rodion": 5,
     "the index nursefather - rien": 5,
+    "garion": 5,
 }
 BOSS_SLOT_CAP_MAX = 7
 
@@ -57,6 +58,7 @@ SPEED_RANGE_BY_KEY: dict[str, tuple[int, int]] = {
     "sancho": (4, 7),                        # The Manager of La Manchaland Don Quixote
     "the sword sharpened with tears - rodion": (4, 7),   # 🗡️ Rodion Sword wiki Uptie IV 4~7 (= sword_rodion_kit.SPEED); thiếu dòng này thì rơi về DEFAULT (2, 6)
     "the index nursefather - rien": (1, 2),  # wiki Rien/Enemy: boss Speed 1~2 (KHÔNG phải thẻ Identity người chơi 3~8)
+    "garion": (2, 7),
     "shi faust": (3, 7),                     # Shi Assoc. East Section 3 Faust
     # CHƯA tra được (bảng wiki bị cắt): talisman, butler, priest, ryoshu blade, the thumb nursefather - rodion
     # -> đang dùng DEFAULT_SPEED_RANGE. Điền khi có số.

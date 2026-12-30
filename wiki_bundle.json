@@ -1,6 +1,6 @@
 ﻿{
   "bundleVersion": 1,
-  "generatedAtUtc": "2026-12-30T01:10:07.8517798Z",
+  "generatedAtUtc": "2026-12-30T05:05:45.2473202Z",
   "sinners": [
     {
       "key": "yi sang",
@@ -84,6 +84,27 @@
       "extraJson": "{\u0022secondary_attack_image_url\u0022:[\u0022https://media.discordapp.net/attachments/1517544848918450191/1529675343403941989/image_2026-07-22_120315200-removebg-preview.png?ex=6a62ccad\\u0026is=6a617b2d\\u0026hm=d0335e577d3a1ab64c60600a1a806b6876abfa4ecf202634ebc62af33a7a4f77\\u0026=\\u0026format=webp\\u0026quality=lossless\\u0026width=603\\u0026height=648\u0022,\u0022https://media.discordapp.net/attachments/1517544848918450191/1529675387037290728/image_2026-07-22_121011721-jukebox-bg-removed.png?ex=6a62ccb8\\u0026is=6a617b38\\u0026hm=3d53161e429d27e2d7b10d31ac2d08e8493a2ba6db10a7ede213497875868916\\u0026=\\u0026format=webp\\u0026quality=lossless\\u0026width=1173\\u0026height=1010\u0022],\u0022atk_damage_type\u0022:\u0022pierce\u0022,\u0022ranged_atk_damage_type\u0022:\u0022pierce\u0022,\u0022attack_image_url\u0022:[\u0022https://media.discordapp.net/attachments/1517544848918450191/1529675343403941989/image_2026-07-22_120315200-removebg-preview.png?ex=6a62ccad\\u0026is=6a617b2d\\u0026hm=d0335e577d3a1ab64c60600a1a806b6876abfa4ecf202634ebc62af33a7a4f77\\u0026=\\u0026format=webp\\u0026quality=lossless\\u0026width=603\\u0026height=648\u0022,\u0022https://media.discordapp.net/attachments/1517544848918450191/1529675387037290728/image_2026-07-22_121011721-jukebox-bg-removed.png?ex=6a62ccb8\\u0026is=6a617b38\\u0026hm=3d53161e429d27e2d7b10d31ac2d08e8493a2ba6db10a7ede213497875868916\\u0026=\\u0026format=webp\\u0026quality=lossless\\u0026width=1173\\u0026height=1010\u0022],\u0022status_kit\u0022:{\u0022confidence\u0022:\u0022mixed (xem comment t\\u1EEBng d\\u00F2ng)\u0022,\u0022follow_up_consumer\u0022:{\u0022skill_name\u0022:\u0022Zelkova Workshop\u0022,\u0022bonus_percent\u0022:0.3},\u0022on_attack\u0022:[{\u0022effect\u0022:\u0022bleed\u0022,\u0022target\u0022:\u0022enemy\u0022,\u0022amount\u0022:1}],\u0022skills\u0022:{\u0022Zelkova Workshop\u0022:[{\u0022effect\u0022:\u0022bleed\u0022,\u0022target\u0022:\u0022enemy\u0022,\u0022amount\u0022:3}],\u0022Allas Workshop\u0022:[{\u0022effect\u0022:\u0022power\u0022,\u0022target\u0022:\u0022ally_highest_hp\u0022,\u0022stacks\u0022:1}],\u0022Atelier Logic\u0022:[{\u0022effect\u0022:\u0022freeze\u0022,\u0022target\u0022:\u0022enemy\u0022,\u0022turns\u0022:1}],\u0022Vigilant Stand\u0022:[{\u0022effect\u0022:\u0022follow_up\u0022,\u0022target\u0022:\u0022self\u0022}]}}}",
       "description": "",
       "updatedAtUtc": "2026-12-29T09:01:57.3934388"
+    },
+    {
+      "key": "arbiter - garion",
+      "name": "Garion - Arbiter of The Head",
+      "sinnerKey": null,
+      "tier": "waw",
+      "hp": "999999",
+      "atk": "50-80",
+      "def": "50-80",
+      "speed": "30% extra turn",
+      "resists": "Slash: 0.2x\nPierce: 0.2x\nBlunt: 0.2x",
+      "skillsSummary": "**Fairy:** 2 Dice, 12-21 DMG, 0 CD\n\n**Chain:** 1 Dice, 27-48 DMG, 0 CD\n\n**Pillar:** 2 Dice, 24-36 DMG, 0 CD\n\n**Lock:** 1 Dice, 27-60 DMG, 0 CD\n\n**Shockwave:** 3 Dice, 30-50 DMG, 0 CD",
+      "isRestrictedBoss": true,
+      "canBurn": false,
+      "idleImageUrl": "https://cdn.discordapp.com/attachments/1517544848918450191/1587690301579989012/nhan_vat_tach_nen.gif?ex=6b35db51\u0026is=6b3489d1\u0026hm=0c401eacacc444ec49a2f28d67403da7a5f29ac0e2cb0787458136b9871c65a5\u0026",
+      "attackImageUrl": "https://libraryofruina.wiki.gg/images/BinahCombatSlash.png",
+      "evadeImageUrl": "https://libraryofruina.wiki.gg/images/BinahCombatSpecial2.png",
+      "blockImageUrl": "https://libraryofruina.wiki.gg/images/BinahCombatBlock.png",
+      "extraJson": "{\u0022atk_damage_type\u0022:\u0022slash\u0022,\u0022status_kit\u0022:{\u0022confidence\u0022:\u0022configured_in_studio\u0022,\u0022follow_up_consumer\u0022:{\u0022skill_name\u0022:\u0022Zelkova Workshop\u0022,\u0022bonus_percent\u0022:0.3}},\u0022secondary_attack_image_url\u0022:\u0022https://libraryofruina.wiki.gg/images/BinahCombatSpecial2.png\u0022,\u0022clash_image_url\u0022:\u0022https://libraryofruina.wiki.gg/images/BinahCombatSpecial3.png\u0022,\u0022idle_images\u0022:[\u0022https://cdn.discordapp.com/attachments/1517544848918450191/1587690301579989012/nhan_vat_tach_nen.gif?ex=6b35db51\\u0026is=6b3489d1\\u0026hm=0c401eacacc444ec49a2f28d67403da7a5f29ac0e2cb0787458136b9871c65a5\\u0026\u0022,\u0022https://cdn.discordapp.com/attachments/1517544848918450191/1587690433771872407/nhan_vat_nham_mat.gif?ex=6b35db71\\u0026is=6b3489f1\\u0026hm=e9bfd05e802586d6838267949cbcd490bf1e1f04b7528151b59ac66e97dc3288\\u0026\u0022,\u0022https://cdn.discordapp.com/attachments/1517544848918450191/1587690576969732106/nhan_vat_2.gif?ex=6b35db93\\u0026is=6b348a13\\u0026hm=3306f2a0063e995d881666b2acd1741540aeaefb3f518a568a13a22ea0ffb70b\\u0026\u0022,\u0022https://cdn.discordapp.com/attachments/1517544848918450191/1587690740673282180/nhan_vat_3.gif?ex=6b35dbba\\u0026is=6b348a3a\\u0026hm=22aec67992472d0c32e4f948dc84c3f554490ca951f8273211df507187800057\\u0026\u0022],\u0022skill_images\u0022:{\u0022Fairy \\u0026 Lock\u0022:\u0022https://cdn.discordapp.com/attachments/1517544848918450191/1587694654508503180/0W6QjrXp73Uiexdp.gif?ex=6b35df5f\\u0026is=6b348ddf\\u0026hm=2d0f2f941bee2f1ddf2eaef09a01198fa12a75709e59518fd46ae7a3af4228d8\\u0026\u0022,\u0022Chain \\u0026 Executioners\u0022:\u0022https://cdn.discordapp.com/attachments/1517544848918450191/1587695485446135929/3a2XlqRDsVWyxdRb.gif?ex=6b35e025\\u0026is=6b348ea5\\u0026hm=0a8a95a7d2d0a057ac4678fd3f0d34eafc02af9a591c727e5747c56756ed40c7\\u0026\u0022,\u0022Pillar\u0022:\u0022https://cdn.discordapp.com/attachments/1517544848918450191/1587695835481772126/2MQ9Soh6hTRuzN39.gif?ex=6b35e079\\u0026is=6b348ef9\\u0026hm=370a5fa648f6f696954bdd183ae46e07ca14e8dad4d152e3400cbf74dfd8b13d\\u0026\u0022,\u0022Shockwave\u0022:\u0022https://cdn.discordapp.com/attachments/1517544848918450191/1587696227330298058/4bMQSbF55sktj1Rl.gif?ex=6b35e0d6\\u0026is=6b348f56\\u0026hm=a8569156a8ec06182bbd9352db9d9c6a4685c6e38efc4a3b0f5cb9c04ed1ec77\\u0026\u0022,\u0022Pillar of the Arbiter\u0022:\u0022https://cdn.discordapp.com/attachments/1517544848918450191/1587696458411544597/ontYje9Naekgjact.gif?ex=6b35e10d\\u0026is=6b348f8d\\u0026hm=dce7eaeca08c551bc6d19fbe9cb118708a9b7d49ba0b07ffe9ea58cb21ae3ec7\\u0026\u0022}}",
+      "description": "",
+      "updatedAtUtc": "2026-12-30T04:59:11.8309919"
     },
     {
       "key": "ardor blossom",

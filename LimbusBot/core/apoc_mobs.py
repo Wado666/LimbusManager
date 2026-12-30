@@ -281,3 +281,5 @@ def total_escape_weight(mobs: list["ChannelMob"]) -> int:
     sạch"), KHÔNG dùng để trừ trực tiếp (việc trừ thật chỉ xảy ra khi con đó CHẾT THẬT
     trong trận, xem cogs/combat.py)."""
     return sum(m.escape_weight for m in mobs)
+
+_EXCLUDED_KEYS = set(_EXCLUDED_KEYS) | {"garion"}   # storyteller: không bao giờ làm quái

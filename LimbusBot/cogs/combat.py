@@ -890,6 +890,7 @@ class AutoPlanView(discord.ui.View):
         reasons = {"not_found": "không tìm thấy skill", "panic": "đang Hoảng Loạn", "cooldown": "đang hồi chiêu",
                    "not_enough_dice": "không đủ Dice", "needs_follow_up": "cần [Follow-Up]", "invalid_target": "mục tiêu đã chết",
                    "ryoshu_locked": "skill bị khoá", "rien_needs_hermes": "cần đủ 9 Hermes", "rodion_locked": "skill bị khoá",
+                   "garion_locked": "bị LOCK (Garion khóa cứng Skill/E.G.O)",
                    "ryoshu_needs_severance": "cần String Severance"}
         out = []
         for k in self.slots:
@@ -4164,6 +4165,8 @@ class CombatCog(commands.Cog):
                 return await ctx.send("❌ Không tìm thấy Skill này! Hãy gõ đúng số thứ tự (1, 2, 3...) hoặc đúng tên Skill.", ephemeral=True)
             if reason == "panic":
                 return await ctx.send("❌ Bạn đang **Hoảng Loạn** (Sanity ≤ -20) nên không thể dùng Skill!", ephemeral=True)
+            if reason == "garion_locked":
+                return await ctx.send("🔒 Bạn đang bị **LOCK** (Garion khóa cứng toàn bộ Skill/E.G.O trong lượt này)!", ephemeral=True)
             if reason == "ryoshu_locked":
                 # 🕸️ RYŌSHŪ — "Rend Space - String Connection" (S3-3) LUÔN auto-only;
                 # "Rend Space" (S3-2) chỉ mở khoá tay được ĐÚNG 1 lượt ngay sau khi Dihui
