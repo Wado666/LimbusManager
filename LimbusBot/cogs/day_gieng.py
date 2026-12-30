@@ -126,7 +126,11 @@ class _GatePersuasionView(discord.ui.View):
             self.stop()
             res = self.run.resolve_gate_persuasion(opt_key)
             self.cog._persist()
-            await interaction.response.edit_message(view=None)
+            await interaction.response.defer()
+            try:
+                await interaction.message.delete()
+            except Exception:
+                pass
             if interaction.channel is None:
                 return
             if res["passed"]:
@@ -1417,7 +1421,11 @@ class _GarionPhase2TriggerView(discord.ui.View):
             return
         self.done = True
         self.stop()
-        await interaction.response.edit_message(view=None)
+        await interaction.response.defer()
+        try:
+            await interaction.message.delete()
+        except Exception:
+            pass
         channel = interaction.channel
         if channel is None:
             return
@@ -1589,7 +1597,11 @@ class _FinishBranchAView(discord.ui.View):
     async def finish(self, interaction: discord.Interaction, button: discord.ui.Button):
         res = self.run.finalize_ending("walk_away")
         self.cog._persist()
-        await interaction.response.edit_message(view=None)
+        await interaction.response.defer()
+        try:
+            await interaction.message.delete()
+        except Exception:
+            pass
         if interaction.channel is not None:
             await cinema.send_rp_block(
                 interaction.channel,
@@ -1700,7 +1712,11 @@ class _BattleGateView(discord.ui.View):
                     )
         self.done = True
         self.stop()
-        await interaction.response.edit_message(view=None)
+        await interaction.response.defer()
+        try:
+            await interaction.message.delete()
+        except Exception:
+            pass
         if interaction.channel is not None:
             await self.cog._continue_chapter_after_battle(interaction.channel, self.run, self.ch)
 
@@ -1731,7 +1747,11 @@ class _ContinueView(discord.ui.View):
             return
         self.done = True
         self.stop()
-        await interaction.response.edit_message(view=None)
+        await interaction.response.defer()
+        try:
+            await interaction.message.delete()
+        except Exception:
+            pass
         if interaction.channel is None:
             return
         idx = self.run.chapter_index
@@ -1795,7 +1815,9 @@ class _ContinueView(discord.ui.View):
             return await interaction.response.send_message("❌ Bạn không ở trong đội.", ephemeral=True)
         await interaction.response.send_message(content=f"-# Đang chiếu 5 hồi Boss Room {self.boss_ban}...", ephemeral=True)
         if interaction.channel is not None and self.boss_ban is not None:
-            await cinema.play_boss_room_cinema(interaction.channel, self.boss_ban, self.run)
+            await cinema.run_boss_room_cinematic(
+                interaction.channel, self.boss_ban, self.run, persuaded=True, on_alert_change=self.cog._persist
+            )
 
 
 async def setup(bot: commands.Bot):
