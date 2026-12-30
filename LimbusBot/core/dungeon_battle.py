@@ -121,6 +121,7 @@ from data.black_silence_bygone_phases import (
 # ⚔️🎲 CLASH ENGINE v2 (core/clash_engine.py + core/clash_bridge.py) — mirror core/battle.py.
 import core.clash_bridge as clash_bridge
 from core import mao_faust_state
+from core import npc_profile
 from core.models import get_def_range
 from data.defense_skills import get_guard_skill, get_evade_skill, is_counter  # Guard/Evade/Counter thật theo thẻ
 from core.clash_engine import flip_coins, attack_coins as _engine_attack_coins, level_damage_modifier as _level_dmg_mod, level_clash_bonus as _level_clash_bonus
@@ -856,7 +857,7 @@ class DungeonRun:
                 return int(entity["max_hp"] * self.RIEN_PHASE_HP)
             if not entity.get("finale_done") and not self._is_player_rien(entity):   # chỉ BOSS Rien (Ryōshū ảo); Rien người chơi chết bình thường
                 return max(1, int(entity["max_hp"] * 0.01))   # wiki: 1% HP -> lượt kết thúc, cảnh Forest for the Flames
-        return 0
+        return npc_profile.apply_immortal_floor(entity, 0)
 
     def _check_phase_transition(self, entity, logs):
         """Hàm helper kiểm tra chuyển Phase 2 của Rien khi máu về 0 (hồi phục Full HP) và từ Phase 2-1 sang Phase 2-2 khi máu <= 25%."""
@@ -4819,6 +4820,7 @@ class DungeonRun:
         if owner.get("pw_delta") and (act.get("enemy_skill") or act.get("type") in ("attack", "skill", "clash", "ego")):
             self._apply_enemy_pw(owner, prof)   # 📈 Scale Power của quái theo Tầng
         prof.paralyzed = max(0, int(ensure_status(owner).get("paralyze", 0)))   # Paralyze: Power của X xu đầu = 0 (wiki)
+        npc_profile.apply_clash_profile(owner, prof, is_defense=act.get("type") in ("block", "evade"))
         return prof
 
     @staticmethod
@@ -4924,6 +4926,7 @@ class DungeonRun:
             lg.append("🔷 Mark of the Prescript")
 
     def _don_defense_hook(self, player: dict, d: dict, prof, logs: list) -> None:
+        npc_profile.apply_clash_profile(player, prof, is_defense=True)
         if mao_faust_state.is_mao(player):   # 🗡️ It Shall be Done. (Clashable Counter): +5 TSB, Strider [Mao] 3, Base Power theo Speed
             mao_faust_state.on_defense(player, d, prof, logs)
             if mao_faust_state.take_aura_triggered(player):
@@ -5764,6 +5767,9 @@ class DungeonRun:
         Trả tổng sát thương (đã gồm Fragile/Kháng); chi tiết từng xu lưu vào res["attacks"]."""
         if act.get("value", 0) <= 0:
             return 0
+        _npc_fd = npc_profile.fixed_damage(dealer)
+        if _npc_fd is not None:
+            return _npc_fd
         type_mult = self._resist_mult(dealer, act, target["identity"])
         static = (clash_bridge.resist_modifier(type_mult) + res.get("clash_count", 0) * clash_bridge.CLASH_COUNT_DAMAGE_STEP
                   + self._level_damage_mod(dealer, act, target))   # + chênh Offense/Defense Level (wiki Damage Formula)

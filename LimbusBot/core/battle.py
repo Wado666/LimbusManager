@@ -1485,6 +1485,8 @@ class Battle:
         prof = clash_bridge.make_profile(name, n, lo, hi, act.get("coin_types"), damage_type=str(dtype))
         if not is_block and act.get("type") == "skill":
             self._apply_skill_effects(uid, act, prof)
+        from core import npc_profile as _npcp
+        _npcp.apply_clash_profile(player, prof, is_defense=is_block)
         return prof
 
     def _apply_skill_effects(self, uid, act: dict, prof) -> None:

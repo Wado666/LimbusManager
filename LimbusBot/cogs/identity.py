@@ -150,11 +150,16 @@ class ShiFaustFormView(discord.ui.View):
 
 def unit_stats_embed(run, uid) -> discord.Embed:
     """👥 Thông số HIỆN TẠI trong trận của 1 ID."""
+    from core import npc_profile as _npcp
     p, key = run.players[uid], run.players[uid]["equip_key"]
     total = run.slots_total(uid)
-    lines = [f"{hp_bar(p['hp'], p['max_hp'])} ({p['hp']}/{p['max_hp']})",
-             f"🎲 {p.get('dice', '?')} · 🧠 SP {p.get('sanity', 0)} ({sanity_tag(p.get('sanity', 0))})"
+    _hp_line = "❤️ `???/???`" if _npcp.is_hidden(p) else f"{hp_bar(p['hp'], p['max_hp'])} ({p['hp']}/{p['max_hp']})"
+    lines = [_hp_line,
+             f"🎲 {'???' if _npcp.is_hidden(p) else p.get('dice', '?')} · 🧠 SP {p.get('sanity', 0)} ({sanity_tag(p.get('sanity', 0))})"
              f" · 🎰 Ô đã gán {total - run.slots_remaining(uid)}/{total}"]
+    _np_badge = _npcp.badge_text(p)
+    if _np_badge:
+        lines.append(f"👑 {_np_badge}")
     if has_hardblood(key):
         lines.append(f"🩸 Hardblood {p.get('hardblood', 0)}")
     if has_poise(key):
@@ -758,11 +763,17 @@ class IdentityCog(commands.Cog):
 
             skills_display = annotate_skills_with_coin_badges(char.skills, char.skill_list)
             if m_skill:
-                skills_display += (
-                    f"\n🔓 **{m_skill['name']}** *(chỉ dùng được khi đang Manifest, qua `/skill`)* — "
-                    f"{m_skill['dice']} Dice, {m_skill['dmg_min']}-{m_skill['dmg_max']} DMG, {m_skill['cooldown']} CD"
-                )
+                from core import npc_profile as _npcp
+                if _npcp.hide_ego(equip_key):
+                    skills_display += f"\n🔓 **{m_skill['name']}** *(chỉ dùng được khi đang Manifest, qua `/skill`)* — ??? Dice, ??? DMG, ??? CD"
+                else:
+                    skills_display += (
+                        f"\n🔓 **{m_skill['name']}** *(chỉ dùng được khi đang Manifest, qua `/skill`)* — "
+                        f"{m_skill['dice']} Dice, {m_skill['dmg_min']}-{m_skill['dmg_max']} DMG, {m_skill['cooldown']} CD"
+                    )
 
+            from core import npc_profile as _npcp
+            _m_hidden = _npcp.is_hidden(equip_key)
             embed = discord.Embed(
                 title=f"🌀 {char.name} — Đang Manifest E.G.O: {ego_info.get('name', '')}",
                 description=(
@@ -771,12 +782,15 @@ class IdentityCog(commands.Cog):
                 ),
                 color=0x8E44AD
             )
-            embed.add_field(name="Máu (HP)", value=f"{live_player['hp']}/{live_player['max_hp']}", inline=True)
-            embed.add_field(name="Tấn Công", value=f"{char.atk} {damage_badge(char.atk_damage_type)}", inline=True)
-            embed.add_field(name="Phòng Thủ", value=char.df, inline=True)
-            embed.add_field(name="Tốc Độ", value=speed_text(equip_key, char), inline=False)
-            embed.add_field(name="Kháng Tính", value=annotate_resists_with_damage_badges(char.resists), inline=False)
-            add_field_chunked(embed, "Kỹ Năng", skills_display)
+            embed.add_field(name="Máu (HP)", value="???/???" if _m_hidden else f"{live_player['hp']}/{live_player['max_hp']}", inline=True)
+            embed.add_field(name="Tấn Công", value="???" if _m_hidden else f"{char.atk} {damage_badge(char.atk_damage_type)}", inline=True)
+            embed.add_field(name="Phòng Thủ", value="???" if _m_hidden else char.df, inline=True)
+            embed.add_field(name="Tốc Độ", value="???" if _m_hidden else speed_text(equip_key, char), inline=False)
+            embed.add_field(name="Kháng Tính", value="???" if _m_hidden else annotate_resists_with_damage_badges(char.resists), inline=False)
+            add_field_chunked(embed, "Kỹ Năng", _npcp.mask_skills_text(equip_key, skills_display) if _m_hidden else skills_display)
+            _m_np_badge = _npcp.badge_text(equip_key)
+            if _m_np_badge:
+                embed.add_field(name="👑 Hồ Sơ NPC / Đặc Biệt", value=_m_np_badge, inline=False)
             _m_img = char.block_image_url
             if live_player:
                 try:
@@ -1016,17 +1030,22 @@ class IdentityCog(commands.Cog):
             title_suffix = f" — 🩸 Hardblood Bậc {hardblood_stage}" if hardblood_stage > 1 else ""
             if shin_active:
                 title_suffix += " · 👁️ Shin (心)"
+            from core import npc_profile as _npcp
+            _id_hidden = _npcp.is_hidden(equip_key)
             embed = discord.Embed(
                 title=f"🪪 {author.display_name} đang trang bị {char.name}{title_suffix}",
                 description="Trạng thái hiện tại: **Bình thường** (chưa Ăn Mòn).",
                 color=COLOR_EQUIP
             )
-            embed.add_field(name="Máu (HP)", value=hp_display, inline=True)
-            embed.add_field(name="Tấn Công", value=f"{char.atk} {damage_badge(char.atk_damage_type)}", inline=True)
-            embed.add_field(name="Phòng Thủ", value=char.df, inline=True)
-            embed.add_field(name="Tốc Độ", value=speed_text(equip_key, char), inline=False)
-            embed.add_field(name="Kháng Tính", value=annotate_resists_with_damage_badges(char.resists), inline=False)
-            add_field_chunked(embed, "Kỹ Năng", skills_display)
+            embed.add_field(name="Máu (HP)", value=("???/???" if live_player is not None else "???") if _id_hidden else hp_display, inline=True)
+            embed.add_field(name="Tấn Công", value="???" if _id_hidden else f"{char.atk} {damage_badge(char.atk_damage_type)}", inline=True)
+            embed.add_field(name="Phòng Thủ", value="???" if _id_hidden else char.df, inline=True)
+            embed.add_field(name="Tốc Độ", value="???" if _id_hidden else speed_text(equip_key, char), inline=False)
+            embed.add_field(name="Kháng Tính", value="???" if _id_hidden else annotate_resists_with_damage_badges(char.resists), inline=False)
+            add_field_chunked(embed, "Kỹ Năng", _npcp.mask_skills_text(equip_key, skills_display) if _id_hidden else skills_display)
+            _np_badge = _npcp.badge_text(equip_key)
+            if _np_badge:
+                embed.add_field(name="👑 Hồ Sơ NPC / Đặc Biệt", value=_np_badge, inline=False)
             if has_hardblood(equip_key) and live_player is not None:
                 embed.add_field(
                     name="🩸 Hardblood (Nội Tại)",

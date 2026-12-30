@@ -105,11 +105,13 @@ def _apply_identities(synced_dir: Path, warnings: list[str]) -> tuple[int, list[
     import data.identity_tiers as tier_mod
     import data.status_kit as status_mod
     import data.egos as ego_mod
+    from core import npc_profile
 
     db = id_mod.IDENTITY_DB
     applied = 0
     restricted_keys: set[str] = set()
     active_keys: list[str] = []
+    npc_profile.clear_all()
 
     for raw_key, item in payload.items():
         if not isinstance(item, dict):
@@ -176,6 +178,10 @@ def _apply_identities(synced_dir: Path, warnings: list[str]) -> tuple[int, list[
             compiled_id.ranged_atk_damage_type = getattr(existing, "ranged_atk_damage_type", "slash")
 
         _apply_skill_metadata(compiled_id, extra)
+        npc_cfg = extra.get("npc_profile")
+        if isinstance(npc_cfg, dict) and npc_cfg:
+            compiled_id.npc_profile = copy.deepcopy(npc_cfg)
+            npc_profile.set_profile(key, npc_cfg)
         db[key] = compiled_id
 
         sinner_key = item.get("sinner_key")
