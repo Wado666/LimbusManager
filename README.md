@@ -192,3 +192,12 @@ Limbus_app/
 - **Upload Release `.exe` lớn (~426 MB) qua app có thể bị `HTTP 408`:** khi mạng chậm, nên upload trực tiếp trên trình duyệt tại GitHub Releases.
 - **App desktop chỉ chạy trên Windows** (WinForms + WebView2).
 - **Chỉnh sửa trên app chưa tự push GitHub / restart bot:** cần chạy bước Push & Deploy để thay đổi áp dụng lên Discord.
+
+## Bản quyền & Điều khoản
+
+- **Mục đích dự án:** Đây là dự án cá nhân **phi lợi nhuận** và **mã nguồn mở**, xây dựng phục vụ cộng đồng người chơi và mục đích học tập, **không** thu phí hay phục vụ hoạt động thương mại.
+- **Bản quyền nội dung gốc:** Dự án này **không** trực thuộc hay được bảo trợ bởi Project Moon. Mọi nhân vật, hình ảnh/GIF, âm thanh, cốt truyện, tên gọi và tài sản trí tuệ liên quan đến *Limbus Company* (cùng *Library of Ruina* / *Lobotomy Corporation*) đều thuộc bản quyền của **Project Moon**. Nếu có yêu cầu gỡ bỏ nội dung vì lý do bản quyền, chủ sở hữu có thể liên hệ qua GitHub để được xử lý ngay.
+- **Điều khoản & Chính sách:**
+  - [Điều khoản dịch vụ (Terms of Service)](https://sites.google.com/view/terms-of-service-faust-system/trang-ch%E1%BB%A7)
+  - [Chính sách bảo mật (Privacy Policy)](https://sites.google.com/view/privacy-policy-faust-system/trang-ch%E1%BB%A7)
+  - [PRIVACY.md](PRIVACY.md) (bản lưu trong kho mã nguồn)
