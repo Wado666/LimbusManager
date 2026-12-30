@@ -452,7 +452,8 @@ MULTI_SAVED = ("multi_owner", "multi_owner_name", "multi_growth", "multi_forum_i
 
 class DungeonRun:
     def __init__(self, players_info: list[dict], custom_enemies: dict | None = None,
-                 offense_levels: dict | None = None, multi_owner: int | None = None):
+                 offense_levels: dict | None = None, multi_owner: int | None = None,
+                 is_event_encounter: bool = False, event_tag: str | None = None):
         """`custom_enemies` (tuỳ chọn) — dict đúng cấu trúc `self.enemies` (xem
         _spawn_enemies() bên dưới), dùng khi 1 phiên Dungeon KHÔNG sinh quái random
         Tầng 1 như bình thường mà "vào trận" với 1 danh sách quái CÓ SẴN — hiện CHỈ dùng
@@ -536,8 +537,10 @@ class DungeonRun:
         # silence" cùng team đang Ăn Mòn, trong LẦN Ăn Mòn hiện tại (reset về 0 mỗi khi
         # Black Silence rời trạng thái Ăn Mòn/hồi sinh, xem attempt_angelica_kill_pull()).
         self.angelica_kill_pull_stage = 0
-        self.is_apoc_encounter = custom_enemies is not None
-        if self.is_apoc_encounter:
+        self.is_event_encounter = bool(is_event_encounter)
+        self.event_tag = event_tag
+        self.is_apoc_encounter = (custom_enemies is not None) and not self.is_event_encounter
+        if custom_enemies is not None:
             self.enemies = custom_enemies
         else:
             self._spawn_enemies()
@@ -736,6 +739,8 @@ class DungeonRun:
             "admin_forced_kills": list(self.admin_forced_kills),
             "angelica_kill_pull_stage": self.angelica_kill_pull_stage,
             "is_apoc_encounter": self.is_apoc_encounter,
+            "is_event_encounter": getattr(self, "is_event_encounter", False),
+            "event_tag": getattr(self, "event_tag", None),
             # apoc_is_boss_wave KHÔNG được set trong __init__ — chỉ gán TỪ NGOÀI ngay sau
             # khi khởi tạo, riêng cho phiên Đợt Tràn (xem cogs/apocalypse.py::
             # apoc_engage(), core/apoc_idle.py::_auto_engage_random_victim()) -> getattr()
@@ -800,6 +805,8 @@ class DungeonRun:
         run.admin_forced_kills = set(data.get("admin_forced_kills", []))
         run.angelica_kill_pull_stage = data.get("angelica_kill_pull_stage", 0)
         run.is_apoc_encounter = data.get("is_apoc_encounter", False)
+        run.is_event_encounter = data.get("is_event_encounter", False)
+        run.event_tag = data.get("event_tag")
         run.apoc_is_boss_wave = data.get("apoc_is_boss_wave", False)
         run.apoc_idle_window_start = data.get("apoc_idle_window_start", time.time())
         run.apoc_last_seen_activity = data.get("apoc_last_seen_activity", time.time())
@@ -8229,6 +8236,9 @@ class DungeonRun:
             self._sword_turn_end(logs)
             self._mao_turn_end(logs)
             logs.extend(garion_state.status_lines(self.enemies, self.players))
+            if getattr(self, "event_tag", None) == "day_gieng":
+                from core import day_gieng_garion
+                logs.extend(day_gieng_garion.check_battle_phase2_trigger(self))
             dungeon_gift_engine.on_turn_end(self, logs)
 
             self.turn += 1

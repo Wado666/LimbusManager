@@ -1,0 +1,1219 @@
+"""cogs/day_gieng.py — Đợt 1 sự kiện cốt truyện ĐÁY GIẾNG (L Corp v6 / thiết kế dungeon v2).
+
+Gồm:
+- !dg_forum #forum : [Admin/Owner] chọn kênh Forum mặc định cho Đáy Giếng.
+- !dg              : Mở Sảnh Chờ (ghim trên Forum nếu đã cấu hình) với nút Tham gia / Rời,
+                     Chọn vai trò, chọn Bot/Người cầm Vergilius / Kali / Garion, Bắt đầu Cổng.
+- !dg_cong         : Chạy Cổng Vergilius (3 câu hỏi mỗi câu 30s -> Đòn thử/Clash/Thuyết phục cuối).
+- !dg_status       : Xem trạng thái lượt chạy (Niềm Tin, Gắn Kết, Thẻ Tên, Chìa Khóa, Cảnh Báo...).
+"""
+from __future__ import annotations
+
+import asyncio
+import logging
+
+import discord
+from discord.ext import commands
+
+from config import CREATOR_ID
+from core.day_gieng_run import DayGiengRun, load_runs, save_runs
+from data import day_gieng_story as S
+from data import day_gieng_chapters as C
+
+LOG = logging.getLogger("limbus.day_gieng")
+
+
+def _get_scene_image(scene_key: str) -> str | None:
+    """Lấy URL ảnh/GIF riêng trong S.SCENE_IMAGES; nếu trống thì tự fallback về IDENTITY_DB."""
+    raw = (S.SCENE_IMAGES.get(scene_key) or "").strip()
+    if raw.startswith(("http://", "https://")):
+        return raw
+    try:
+        from core.day_gieng_battle import BOT_KEY_MAP
+        from data.identities import IDENTITY_DB
+        db_key = BOT_KEY_MAP.get(scene_key, scene_key)
+        if db_key == "garion":
+            db_key = "arbiter - garion" if "arbiter - garion" in IDENTITY_DB else "garion"
+        char = IDENTITY_DB.get(db_key)
+        if char is not None:
+            url = getattr(char, "image_url", None)
+            if isinstance(url, str) and url.strip().startswith(("http://", "https://")):
+                return url.strip()
+    except Exception:
+        pass
+    return None
+
+
+def _apply_img(embed: discord.Embed, scene_key: str) -> discord.Embed:
+    url = _get_scene_image(scene_key)
+    if url:
+        embed.set_image(url=url)
+    return embed
+
+
+async def _play_beats(channel: discord.abc.Messageable, beats: list[tuple[str, str, int, str | None]],
+                      delay: float = S.DRAMATIC_PAUSE_SECONDS) -> None:
+    """Chạy chuỗi nhịp thoại có khoảng nghỉ (giống hồi ức Roland/Angelica)."""
+    for idx, (title, desc, color, img_key) in enumerate(beats):
+        emb = discord.Embed(title=title, description=desc, color=color)
+        if img_key:
+            _apply_img(emb, img_key)
+        await channel.send(embed=emb)
+        if idx < len(beats) - 1 and delay > 0:
+            await asyncio.sleep(delay)
+
+
+class _RememberedNameModal(discord.ui.Modal, title="Kể tên một người bạn chưa cứu được"):
+    name_input = discord.ui.TextInput(
+        label="Tên người đó",
+        placeholder="Gõ một cái tên...",
+        max_length=80,
+        required=True,
+    )
+
+    def __init__(self, cog: "DayGiengCog", run: DayGiengRun):
+        super().__init__(timeout=60)
+        self.cog = cog
+        self.run = run
+
+    async def on_submit(self, interaction: discord.Interaction):
+        res = self.run.resolve_gate_persuasion("name", str(self.name_input.value))
+        self.cog._persist()
+        if res["passed"]:
+            emb = discord.Embed(
+                title="🚪 Cánh cửa mở ra",
+                description=(
+                    f"Bạn đã gõ: **{res['name']}**\n\n"
+                    f"**Vergilius:** {res['reply']}\n\n"
+                    f"{S.GATE_PASS_LINE}\n\n"
+                    f"{self.run.status_summary()}"
+                ),
+                color=0x2ECC71,
+            )
+        else:
+            emb = discord.Embed(title="❌ Thất bại", description=res["reply"], color=0xE74C3C)
+        await interaction.response.send_message(embed=emb)
+
+
+class _GatePersuasionView(discord.ui.View):
+    def __init__(self, cog: "DayGiengCog", run: DayGiengRun):
+        super().__init__(timeout=60)
+        self.cog = cog
+        self.run = run
+        self.done = False
+        for opt in S.GATE_PERSUASION_OPTIONS:
+            btn = discord.ui.Button(
+                label=opt["label"][:80],
+                style=discord.ButtonStyle.primary if opt["kind"] == "input" else discord.ButtonStyle.secondary,
+            )
+            btn.callback = self._make_cb(opt["key"])
+            self.add_item(btn)
+
+    def _make_cb(self, opt_key: str):
+        async def callback(interaction: discord.Interaction):
+            if interaction.user.id not in self.run.members:
+                return await interaction.response.send_message("❌ Chỉ thành viên trong đội mới chọn được.", ephemeral=True)
+            if self.done:
+                return await interaction.response.send_message("Đã chốt lựa chọn rồi.", ephemeral=True)
+            if opt_key == "name":
+                self.done = True
+                self.stop()
+                return await interaction.response.send_modal(_RememberedNameModal(self.cog, self.run))
+            self.done = True
+            self.stop()
+            res = self.run.resolve_gate_persuasion(opt_key)
+            self.cog._persist()
+            if res["passed"]:
+                emb = discord.Embed(
+                    title="🚪 Cánh cửa mở ra",
+                    description=f"**Vergilius:** {res['reply']}\n\n{S.GATE_PASS_LINE}\n\n{self.run.status_summary()}",
+                    color=0x2ECC71,
+                )
+            else:
+                emb = discord.Embed(
+                    title="↩️ Quay về Sảnh Chờ",
+                    description=f"**Vergilius:** {res['reply']}\n\nThất bại ở cổng. Đội có thể chuẩn bị lại và thử `!dg_cong` sau.",
+                    color=0xE74C3C,
+                )
+            await interaction.response.edit_message(embed=emb, view=None)
+
+        return callback
+
+
+class _GateQuestionView(discord.ui.View):
+    def __init__(self, run: DayGiengRun, question: dict):
+        super().__init__(timeout=S.GATE_QUESTION_TIMEOUT)
+        self.run = run
+        self.question = question
+        self.votes: dict[int, str] = {}
+        self.resolved_event = asyncio.Event()
+        self.chosen_key: str | None = None
+        for opt in question["options"]:
+            btn = discord.ui.Button(label=opt["label"][:80], style=discord.ButtonStyle.primary)
+            btn.callback = self._make_cb(opt["key"])
+            self.add_item(btn)
+
+    def _make_cb(self, opt_key: str):
+        async def callback(interaction: discord.Interaction):
+            if interaction.user.id not in self.run.members:
+                return await interaction.response.send_message("❌ Bạn không ở trong đội Đáy Giếng.", ephemeral=True)
+            self.votes[interaction.user.id] = opt_key
+            await interaction.response.send_message(
+                f"✅ Đã ghi nhận phiếu của bạn ({len(self.votes)}/{len(self.run.members)}).",
+                ephemeral=True,
+            )
+            if len(self.votes) >= len(self.run.members):
+                self.chosen_key = self.run.resolve_vote(self.votes, opt_key)
+                self.resolved_event.set()
+                self.stop()
+
+        return callback
+
+    async def on_timeout(self):
+        if self.votes:
+            self.chosen_key = self.run.resolve_vote(self.votes, None)  # type: ignore[arg-type]
+        else:
+            self.chosen_key = None
+        self.resolved_event.set()
+
+
+class _LobbyView(discord.ui.View):
+    def __init__(self, cog: "DayGiengCog", run: DayGiengRun):
+        super().__init__(timeout=3600)
+        self.cog = cog
+        self.run = run
+        self._build()
+
+    def _build(self):
+        self.clear_items()
+        btn_join = discord.ui.Button(label="Tham gia", style=discord.ButtonStyle.success, emoji="➕", row=0)
+        btn_join.callback = self._join
+        btn_leave = discord.ui.Button(label="Rời đội", style=discord.ButtonStyle.secondary, emoji="🚪", row=0)
+        btn_leave.callback = self._leave
+        btn_start = discord.ui.Button(label="Bắt đầu Cổng Vergilius", style=discord.ButtonStyle.danger, emoji="🔥", row=0)
+        btn_start.callback = self._start_gate
+        self.add_item(btn_join)
+        self.add_item(btn_leave)
+        self.add_item(btn_start)
+
+        role_opts = [
+            discord.SelectOption(label=r["label"], value=k, emoji=r["emoji"], description=r["desc"][:100])
+            for k, r in S.TEAM_ROLES.items()
+        ]
+        sel_role = discord.ui.Select(placeholder="Chọn vai trò (không đổi chỉ số)", options=role_opts, row=1)
+        sel_role.callback = self._pick_role(sel_role)
+        self.add_item(sel_role)
+
+        for slot_key, label, row in (("vergilius", "Vergilius", 2), ("kali", "Kali", 2), ("garion", "Garion", 2)):
+            cur = self.run.controllers.get(slot_key)
+            tag = "Bot" if cur is None else "Người"
+            btn = discord.ui.Button(
+                label=f"{label}: {tag}",
+                style=discord.ButtonStyle.primary if cur is not None else discord.ButtonStyle.secondary,
+                row=row,
+            )
+            btn.callback = self._toggle_controller(slot_key)
+            self.add_item(btn)
+
+    async def _redraw(self, interaction: discord.Interaction):
+        self.cog._persist()
+        self._build()
+        await interaction.response.edit_message(embed=self.cog._lobby_embed(self.run), view=self)
+
+    async def _join(self, interaction: discord.Interaction):
+        added = self.run.join(interaction.user.id)
+        if not added:
+            return await interaction.response.send_message("Bạn đã ở trong đội rồi.", ephemeral=True)
+        await self._redraw(interaction)
+
+    async def _leave(self, interaction: discord.Interaction):
+        removed = self.run.leave(interaction.user.id)
+        if not removed:
+            return await interaction.response.send_message("Đội trưởng không rời được hoặc bạn chưa tham gia.", ephemeral=True)
+        await self._redraw(interaction)
+
+    def _pick_role(self, sel: discord.ui.Select):
+        async def callback(interaction: discord.Interaction):
+            if interaction.user.id not in self.run.members:
+                self.run.join(interaction.user.id)
+            self.run.set_role(interaction.user.id, sel.values[0])
+            await self._redraw(interaction)
+
+        return callback
+
+    def _toggle_controller(self, slot_key: str):
+        async def callback(interaction: discord.Interaction):
+            cur = self.run.controllers.get(slot_key)
+            new_owner = None if cur == interaction.user.id else interaction.user.id
+            ok, msg = self.run.set_controller(slot_key, new_owner)
+            if not ok:
+                return await interaction.response.send_message(f"❌ {msg}", ephemeral=True)
+            await self._redraw(interaction)
+
+        return callback
+
+    async def _start_gate(self, interaction: discord.Interaction):
+        if interaction.user.id != self.run.leader_id and interaction.user.id != CREATOR_ID:
+            return await interaction.response.send_message("❌ Chỉ đội trưởng mới mở Cổng Vergilius.", ephemeral=True)
+        await interaction.response.send_message("🚪 Đang mở **Cổng Vergilius**...", ephemeral=True)
+        await self.cog.run_vergilius_gate(interaction.channel, self.run)
+
+
+class DayGiengCog(commands.Cog):
+    def __init__(self, bot: commands.Bot):
+        self.bot = bot
+        self.runs: dict[int, DayGiengRun] = load_runs()
+        self.forum_channels: dict[int, int] = {
+            gid: int(r.forum_channel_id)
+            for gid, r in self.runs.items()
+            if r.forum_channel_id
+        }
+
+    def _persist(self) -> None:
+        try:
+            for gid, fid in self.forum_channels.items():
+                if gid in self.runs:
+                    self.runs[gid].forum_channel_id = fid
+            save_runs(self.runs)
+        except Exception:
+            LOG.warning("Không lưu được data/day_gieng_state.json", exc_info=True)
+
+    def _is_admin(self, member: discord.abc.User) -> bool:
+        if member.id == CREATOR_ID:
+            return True
+        perms = getattr(member, "guild_permissions", None)
+        return bool(perms and perms.administrator)
+
+    def _lobby_embed(self, run: DayGiengRun) -> discord.Embed:
+        members_lines = []
+        for uid in run.members:
+            rk = run.roles.get(uid)
+            r_txt = f" — {S.TEAM_ROLES[rk]['emoji']} {S.TEAM_ROLES[rk]['label']}" if rk in S.TEAM_ROLES else ""
+            crown = " 👑" if uid == run.leader_id else ""
+            members_lines.append(f"• <@{uid}>{crown}{r_txt}")
+
+        def _ctrl_str(k: str) -> str:
+            cid = run.controllers.get(k)
+            return "🤖 Bot" if cid is None else f"<@{cid}>"
+
+        emb = discord.Embed(
+            title=f"🕯️ {S.INTRO_TITLE} — Sảnh Chờ",
+            description=f"{S.INTRO_VERSE}\n\n{run.status_summary()}",
+            color=0x8E1E24,
+        )
+        _apply_img(emb, "intro")
+        emb.add_field(
+            name=f"Đội ({len(run.members)} người)",
+            value="\n".join(members_lines) if members_lines else "*(Chưa có ai)*",
+            inline=False,
+        )
+        emb.add_field(
+            name="Điều khiển (Bot / Người)",
+            value=(
+                f"• **Vergilius:** {_ctrl_str('vergilius')} *(trong đội)*\n"
+                f"• **Kali:** {_ctrl_str('kali')} *(trong đội)*\n"
+                f"• **Garion:** {_ctrl_str('garion')} *(ngoài đội)*"
+            ),
+            inline=False,
+        )
+        return emb
+
+    @commands.command(name="dg_forum", help="[Admin/Owner] Đặt kênh Forum mặc định cho sự kiện Đáy Giếng.")
+    @commands.guild_only()
+    async def dg_forum(self, ctx: commands.Context, channel: discord.ForumChannel):
+        if not self._is_admin(ctx.author):
+            return await ctx.send("❌ Chỉ Admin hoặc Owner mới đặt được kênh Forum.", ephemeral=True)
+        self.forum_channels[ctx.guild.id] = channel.id
+        if ctx.guild.id in self.runs:
+            self.runs[ctx.guild.id].forum_channel_id = channel.id
+            self._persist()
+        await ctx.send(f"✅ Đã đặt kênh Forum cho **Đáy Giếng**: {channel.mention}")
+
+    @commands.command(name="dg", aliases=["daygieng"], help="Mở Sảnh Chờ sự kiện cốt truyện Đáy Giếng (bản 6).")
+    @commands.guild_only()
+    async def dg(self, ctx: commands.Context):
+        gid = ctx.guild.id
+        forum_id = self.forum_channels.get(gid)
+        run = self.runs.get(gid)
+        if run is None or run.phase in ("ended", "failed"):
+            run = DayGiengRun(
+                guild_id=gid,
+                leader_id=ctx.author.id,
+                lobby_channel_id=ctx.channel.id,
+                forum_channel_id=forum_id,
+            )
+            self.runs[gid] = run
+            self._persist()
+
+        view = _LobbyView(self, run)
+        emb = self._lobby_embed(run)
+
+        if forum_id and not run.lobby_thread_id:
+            forum = ctx.guild.get_channel(forum_id)
+            if isinstance(forum, discord.ForumChannel):
+                try:
+                    created = await forum.create_thread(name="Sảnh Chờ — Đáy Giếng", embed=emb, view=view)
+                    thread = created.thread
+                    run.lobby_thread_id = thread.id
+                    try:
+                        await created.message.pin()
+                    except Exception:
+                        pass
+                    self._persist()
+                    return await ctx.send(f"🕯️ Đã mở Sảnh Chờ trên Forum: {thread.mention}")
+                except Exception:
+                    LOG.warning("Không tạo được bài Forum cho Đáy Giếng, fallback về kênh hiện tại", exc_info=True)
+
+        await ctx.send(embed=emb, view=view)
+
+    @commands.command(name="dg_status", help="Xem trạng thái lượt chạy Đáy Giếng hiện tại.")
+    @commands.guild_only()
+    async def dg_status(self, ctx: commands.Context):
+        run = self.runs.get(ctx.guild.id)
+        if run is None:
+            return await ctx.send("❌ Chưa có lượt chạy Đáy Giếng nào. Gõ `!dg` để mở Sảnh Chờ.", ephemeral=True)
+        await ctx.send(embed=self._lobby_embed(run))
+
+    @commands.command(name="dg_cong", help="Bắt đầu / thử lại Cổng Vergilius (Đáy Giếng).")
+    @commands.guild_only()
+    async def dg_cong(self, ctx: commands.Context):
+        run = self.runs.get(ctx.guild.id)
+        if run is None:
+            return await ctx.send("❌ Chưa có Sảnh Chờ. Gõ `!dg` trước nhé.", ephemeral=True)
+        if ctx.author.id != run.leader_id and not self._is_admin(ctx.author):
+            return await ctx.send("❌ Chỉ đội trưởng hoặc Admin mới mở Cổng Vergilius.", ephemeral=True)
+        await self.run_vergilius_gate(ctx.channel, run)
+
+    async def run_vergilius_gate(self, channel: discord.abc.Messageable, run: DayGiengRun) -> None:
+        run.start_gate()
+        self._persist()
+
+        intro = discord.Embed(title="🚪 Mở Màn: Người Gác Cổng", description=S.GATE_INTRO, color=0x992D22)
+        _apply_img(intro, "vergilius")
+        await channel.send(embed=intro)
+        await asyncio.sleep(S.DRAMATIC_PAUSE_SECONDS)
+
+        for q in S.GATE_QUESTIONS:
+            q_emb = discord.Embed(
+                title=q["title"],
+                description="Bình chọn trong **30 giây** (đa số thắng; hoà thì đội trưởng quyết).",
+                color=0xC0392B,
+            )
+            q_view = _GateQuestionView(run, q)
+            msg = await channel.send(embed=q_emb, view=q_view)
+            await q_view.resolved_event.wait()
+            res = run.answer_gate_question(q_view.chosen_key)
+            self._persist()
+            res_emb = discord.Embed(
+                title=q["title"],
+                description=f"→ **{res['label']}** *(Niềm Tin `{res['delta']:+d}` → `{res['trust']}`)*\n\n**Vergilius:** {res['reply']}",
+                color=0x34495E,
+            )
+            try:
+                await msg.edit(embed=res_emb, view=None)
+            except Exception:
+                await channel.send(embed=res_emb)
+
+        branch = run.gate_branch()
+        if branch == "survive_hit":
+            run.pass_gate()
+            self._persist()
+            emb = discord.Embed(
+                title="✅ Qua Cổng (Niềm Tin ≥ 3)",
+                description=(
+                    f"Niềm Tin đạt **{run.trust}** — Vergilius hạ bớt đòn thử, đội chỉ cần trụ qua một đòn và đã bước qua cổng!\n\n"
+                    f"{S.GATE_PASS_LINE}\n\n{run.status_summary()}"
+                ),
+                color=0x2ECC71,
+            )
+            await channel.send(embed=emb)
+            return
+
+        if branch == "clash":
+            clash_res = run.resolve_gate_clash()
+            self._persist()
+            note = "*(chỉ số tạm của Vergilius trong `data/day_gieng_story.py`)*"
+            if clash_res["won"]:
+                emb = discord.Embed(
+                    title="⚔️ Thắng Clash Cổng Vergilius!",
+                    description=(
+                        f"Đội: **`{clash_res['player_power']}`** vs Vergilius: **`{clash_res['vergilius_power']}`** {note}\n\n"
+                        f"{S.GATE_PASS_LINE}\n\n{run.status_summary()}"
+                    ),
+                    color=0x2ECC71,
+                )
+                await channel.send(embed=emb)
+                return
+            emb = discord.Embed(
+                title="⚔️ Thua Clash — Cơ Hội Thuyết Phục Cuối",
+                description=(
+                    f"Đội: **`{clash_res['player_power']}`** vs Vergilius: **`{clash_res['vergilius_power']}`** {note}\n\n"
+                    "**Vergilius:** “Ngươi có gì để ta tin?”"
+                ),
+                color=0xE67E22,
+            )
+            await channel.send(embed=emb, view=_GatePersuasionView(self, run))
+            return
+
+        # branch == "persuasion"
+        emb = discord.Embed(
+            title="🗣️ Cơ Hội Thuyết Phục Cuối (Niềm Tin < 0)",
+            description="**Vergilius:** “Ngươi có gì để ta tin?”",
+            color=0xE67E22,
+        )
+        await channel.send(embed=emb, view=_GatePersuasionView(self, run))
+
+    # ------------------------------------------------------------------
+    # Đợt 2–4: Chạy liền mạch Tầng 1 → 9 Ban → Huyết Vụ → Tầng 19 → Tầng 20 → Hậu kết
+    # ------------------------------------------------------------------
+    @commands.command(name="dg_tiep", help="Chuyển sang cảnh / tầng tiếp theo của sự kiện Đáy Giếng.")
+    @commands.guild_only()
+    async def dg_tiep(self, ctx: commands.Context):
+        run = self.runs.get(ctx.guild.id)
+        if run is None:
+            return await ctx.send("❌ Chưa có lượt chạy Đáy Giếng. Gõ `!dg` trước nhé.", ephemeral=True)
+        if run.phase == "lobby" or run.phase == "gate":
+            return await ctx.send("⚠️ Hãy vượt qua **Cổng Vergilius** trước (`!dg_cong`).", ephemeral=True)
+        if run.phase == "ended":
+            return await ctx.send(f"📖 Lượt chạy đã khép lại với kết cục: **{run.ending or 'Hoàn thành'}**. Gõ `!dg` để bắt đầu lượt mới.")
+
+        idx = run.chapter_index
+        if idx == 0:
+            emb = discord.Embed(
+                title="Tầng 1: Cô thư ký ca đêm",
+                description=(
+                    "Sảnh tiếp tân sáng trắng. Một cô gái ngồi sau bàn với cuốn sổ chấm công dày cộp.\n"
+                    "Trên cổ cô là chiếc bao thẻ trống. Tên cô viết nhỏ ở góc bìa cuốn sổ.\n\n"
+                    "Bấm nút bên dưới để **gọi đúng tên cô**."
+                ),
+                color=0x5D6D7E,
+            )
+            _apply_img(emb, "mira")
+            return await ctx.send(embed=emb, view=_MiraView(self, run))
+
+        if 1 <= idx <= len(C.CHAPTERS):
+            ch = C.CHAPTERS[idx - 1]
+            emb = discord.Embed(
+                title=f"Tầng {ch['floors']} · Ban {ch['ban']}: “{ch['title']}”",
+                description=f"{ch['fragment']}\n\n**Chọn 1 trong 3 phòng trước khi vào Boss Room:**",
+                color=0x8E1E24,
+            )
+            return await ctx.send(embed=emb, view=_RoomView(self, run, ch))
+
+        if idx == 10:
+            name_echo = f"\n\n*Cái tên bạn đã gõ ở cổng hiện lên mặt nước: **{run.remembered_name}***" if run.remembered_name else ""
+            emb = discord.Embed(
+                title="Tầng 19 · Ban Kiến Trúc: “Giọng dưới đáy”",
+                description=(
+                    "**Mảnh 7 — Thứ còn lại.** Sàn là mặt nước. Một giọng nữ ấm đến mức ai cũng muốn ngồi xuống:\n"
+                    "“Mọi người mệt rồi. Để mình giữ hết cho. Chỉ cần đừng đi nữa.”"
+                    f"{name_echo}"
+                ),
+                color=0x2980B9,
+            )
+            _apply_img(emb, "floor_19")
+            return await ctx.send(embed=emb, view=_Floor19View(self, run))
+
+        # idx >= 11: Tầng 20 Garion
+        await self._send_garion_scene(ctx.channel, run)
+
+    @commands.command(name="dg_garion", help="Mở thẳng cảnh Tầng 20 (Garion) nếu muốn kiểm thử nhanh.")
+    @commands.guild_only()
+    async def dg_garion(self, ctx: commands.Context):
+        run = self.runs.get(ctx.guild.id)
+        if run is None:
+            return await ctx.send("❌ Chưa có lượt chạy. Gõ `!dg` trước nhé.", ephemeral=True)
+        if not self._is_admin(ctx.author) and ctx.author.id != run.leader_id:
+            return await ctx.send("❌ Chỉ đội trưởng hoặc Admin mới dùng lệnh này.", ephemeral=True)
+        run.chapter_index = 11
+        run.floor = 20
+        self._persist()
+        await self._send_garion_scene(ctx.channel, run)
+
+    @commands.command(name="dg_doi", help="Chọn tối đa 2 Elite ra sân (Vergilius & Kali không chiếm suất).")
+    @commands.guild_only()
+    async def dg_doi(self, ctx: commands.Context):
+        run = self.runs.get(ctx.guild.id)
+        if run is None:
+            return await ctx.send("❌ Chưa có lượt chạy Đáy Giếng. Gõ `!dg` trước nhé.", ephemeral=True)
+        if not run.recruited_elites:
+            return await ctx.send("Chưa có Elite nào đi cùng. Hãy thuyết phục Elite ở các ban trước.", ephemeral=True)
+        names = {e["key"]: e["name"] for e in S.ELITES}
+        active_txt = ", ".join(names.get(k, k) for k in run.active_elites) or "*(Chưa chọn)*"
+        emb = discord.Embed(
+            title="👥 Chọn tối đa 2 Elite ra sân",
+            description=(
+                f"Đang ra sân: **{active_txt}**\n"
+                "*(Vergilius & Kali không chiếm 2 suất này.)*"
+            ),
+            color=0x3498DB,
+        )
+        await ctx.send(embed=emb, view=_ActiveElitesView(self, run))
+
+    @commands.command(name="dg_lamlai", help="Dùng Phiếu làm lại (chỉ Boss Room / Trạm Nghỉ trước tầng 19; không gồm cần gạt tầng 14).")
+    @commands.guild_only()
+    async def dg_lamlai(self, ctx: commands.Context, scene: str = "boss_room"):
+        run = self.runs.get(ctx.guild.id)
+        if run is None:
+            return await ctx.send("❌ Chưa có lượt chạy Đáy Giếng. Gõ `!dg` trước nhé.", ephemeral=True)
+        if ctx.author.id != run.leader_id and not self._is_admin(ctx.author):
+            return await ctx.send("❌ Chỉ đội trưởng hoặc Admin mới dùng Phiếu làm lại.", ephemeral=True)
+        scene_key = scene.strip().lower()
+        if not run.can_use_redo(scene_key):
+            return await ctx.send(
+                "❌ Không dùng được Phiếu làm lại (chỉ dùng **1 lần** cho `boss_room` / `rest_stop` trước tầng 19; **không** gồm `lever_14`).",
+                ephemeral=True,
+            )
+        run.consume_redo(scene_key)
+        self._persist()
+        await ctx.send(f"🔄 Đã dùng **Phiếu làm lại** (còn `{run.redo_ticket}`). Đội có thể gõ `!dg_tiep` để chọn lại ban hiện tại.")
+
+    @commands.command(name="dg_danh", help="Mở trận đánh thật (DungeonRun) cho Boss/Elite của tầng Đáy Giếng hiện tại.")
+    @commands.guild_only()
+    async def dg_danh(self, ctx: commands.Context, enemy_override: str = ""):
+        run = self.runs.get(ctx.guild.id)
+        if run is None:
+            return await ctx.send("❌ Chưa có lượt chạy Đáy Giếng. Gõ `!dg` trước nhé.", ephemeral=True)
+        if ctx.author.id != run.leader_id and not self._is_admin(ctx.author):
+            return await ctx.send("❌ Chỉ đội trưởng hoặc Admin mới mở trận.", ephemeral=True)
+
+        if enemy_override.strip():
+            enemy_key = enemy_override.strip().lower()
+        elif run.chapter_index >= 11:
+            enemy_key = "garion"
+        elif 1 <= run.chapter_index <= len(C.CHAPTERS):
+            enemy_key = C.CHAPTERS[run.chapter_index - 1]["elite_key"]
+        else:
+            return await ctx.send("⚠️ Tầng hiện tại chưa có trận Boss. Gõ `!dg_tiep` hoặc truyền tên enemy (vd: `!dg_danh lantern_don`).", ephemeral=True)
+
+        equips = getattr(self.bot, "player_equips", {})
+        players_info = []
+        for uid in run.members:
+            eq = equips.get(uid)
+            if not eq:
+                continue
+            member = ctx.guild.get_member(uid)
+            players_info.append({
+                "id": uid,
+                "name": member.display_name if member else str(uid),
+                "equip_key": eq,
+            })
+        if not players_info:
+            return await ctx.send("❌ Chưa thành viên nào `/equip` Identity để vào trận!", ephemeral=True)
+
+        from core.day_gieng_battle import create_event_dungeon_run
+        try:
+            drun = create_event_dungeon_run(players_info, enemy_key, alert_level=run.alert)
+        except KeyError:
+            return await ctx.send(f"❌ Không tìm thấy enemy `{enemy_key}`.", ephemeral=True)
+
+        if not hasattr(self.bot, "active_dungeons"):
+            self.bot.active_dungeons = {}
+        self.bot.active_dungeons[ctx.channel.id] = drun
+        enemy = drun.enemies[1]
+        note = " *(chỉ số tạm)*" if enemy.get("is_temporary_profile") else ""
+        emb = discord.Embed(
+            title=f"⚔️ Đáy Giếng — Vào Trận: {enemy['name']}",
+            description=(
+                f"HP: **`{enemy['hp']}/{enemy['max_hp']}`** · Cảnh Báo: **`{run.alert}/5`**{note}\n"
+                f"Đội ra sân: **{len(players_info)}** người · Cờ: `event_tag=day_gieng`\n\n"
+                "Dùng lệnh chiến đấu bình thường: `!slots`, `!skill`, `!attack`, `!block`, `!evade`, `!ego`, `/result`."
+            ),
+            color=0xC0392B,
+        )
+        await ctx.send(embed=emb)
+
+    async def _send_garion_scene(self, channel: discord.abc.Messageable, run: DayGiengRun) -> None:
+        branch = run.garion_branch()
+        ctrl = run.controllers.get("garion")
+        ctrl_txt = "🤖 Bot" if ctrl is None else f"<@{ctrl}>"
+        if branch == "A":
+            stages = "\n".join(f"• **Lượt {a}–{b}:** `{name}` — {desc}" for a, b, name, desc in C.GARION_BRANCH_A_STAGES)
+            emb = discord.Embed(
+                title="Tầng 20 · Trọng Tài — Nhánh A: Đêm không có Huyết Vụ",
+                description=(
+                    f"**Garion · Arbiter of The Head** · Chỉ số `???` · Điều khiển: {ctrl_txt}\n\n"
+                    "**Vergilius:** “Mười lượt. Ta mua cho các người mười lượt. Đừng phí vào việc nhìn lưng ta.”\n\n"
+                    f"{stages}\n\n"
+                    "Kết thúc lượt 10: Vergilius ném Cành Vàng ra sau để đội rút lui và **giữ lại Thẻ Tên** cho lần sau."
+                ),
+                color=0x7B241C,
+            )
+            _apply_img(emb, "garion")
+            return await channel.send(embed=emb, view=_FinishBranchAView(self, run))
+
+        emb = discord.Embed(
+            title="Tầng 20 · Trọng Tài — Nhánh B: Huyết Vụ (Pha 1)",
+            description=(
+                f"**Garion · Arbiter of The Head** · Chỉ số `???` · Điều khiển: {ctrl_txt}\n\n"
+                "• **Pha 1 (Cuộc săn):** Kali đánh chính diện. Người chơi phá `Lock` & `Chain` để kéo Garion xuống **35% HP**.\n"
+                "• Khi trận đánh thật (`!dg_danh`) kéo Garion xuống **≤ 35% HP**, Pha 2 tự kích hoạt!\n"
+                "• Hoặc bấm nút bên dưới để chạy ngay **Pha 2 (10 cột trụ) → Đối thoại Kali → Pha 3 (Mimicry cuối)**."
+            ),
+            color=0x992D22,
+        )
+        _apply_img(emb, "garion")
+        await channel.send(embed=emb, view=_GarionPhase2TriggerView(self, run))
+
+
+class _MiraModal(discord.ui.Modal, title="Gọi tên cô thư ký ca đêm"):
+    name_input = discord.ui.TextInput(label="Tên cô thư ký", placeholder="Nhìn kỹ bìa cuốn sổ...", max_length=40, required=True)
+
+    def __init__(self, cog: DayGiengCog, run: DayGiengRun):
+        super().__init__(timeout=60)
+        self.cog = cog
+        self.run = run
+
+    async def on_submit(self, interaction: discord.Interaction):
+        res = self.run.meet_mira(str(self.name_input.value))
+        self.cog._persist()
+        emb = discord.Embed(
+            title="✅ Mira nhập đội!" if res["ok"] else "❌ Chưa đúng",
+            description=res["reply"] + ("\n\nGõ **`!dg_tiep`** để sang **Ban Điều Khiển (Tầng 2)**." if res["ok"] else ""),
+            color=0x2ECC71 if res["ok"] else 0xE74C3C,
+        )
+        await interaction.response.send_message(embed=emb)
+
+
+class _MiraView(discord.ui.View):
+    def __init__(self, cog: DayGiengCog, run: DayGiengRun):
+        super().__init__(timeout=300)
+        self.cog = cog
+        self.run = run
+
+    @discord.ui.button(label="Gọi tên cô thư ký", style=discord.ButtonStyle.primary, emoji="📓")
+    async def call_name(self, interaction: discord.Interaction, button: discord.ui.Button):
+        if interaction.user.id not in self.run.members:
+            return await interaction.response.send_message("❌ Bạn không ở trong đội.", ephemeral=True)
+        await interaction.response.send_modal(_MiraModal(self.cog, self.run))
+
+
+class _RoomView(discord.ui.View):
+    def __init__(self, cog: DayGiengCog, run: DayGiengRun, ch: dict):
+        super().__init__(timeout=300)
+        self.cog = cog
+        self.run = run
+        self.ch = ch
+        self.done = False
+        for rc in C.ROOM_CHOICES:
+            btn = discord.ui.Button(label=rc["label"][:80], style=discord.ButtonStyle.secondary)
+            btn.callback = self._cb(rc["key"])
+            self.add_item(btn)
+
+    def _cb(self, room_key: str):
+        async def callback(interaction: discord.Interaction):
+            if interaction.user.id not in self.run.members:
+                return await interaction.response.send_message("❌ Bạn không ở trong đội.", ephemeral=True)
+            if self.done:
+                return
+            self.done = True
+            self.stop()
+            res = self.run.apply_room_choice(room_key)
+            self.cog._persist()
+            if self.ch.get("npc_event") == "lever_14" and "lever_14_done" not in self.run.flags:
+                emb = discord.Embed(
+                    title="⚠️ Tầng 14: Cần gạt buồng giam (KHÔNG dùng Phiếu làm lại)",
+                    description=(
+                        f"Phòng trước: **{res['label']}** ({res['desc']})\n\n"
+                        "**Daniel:** “Mở ra thì Dị Thể tràn khắp nơi. Cô ta cũng sẽ bị giữ chân. Tôi có nên không?”"
+                    ),
+                    color=0xD35400,
+                )
+                _apply_img(emb, "lever_14")
+                return await interaction.response.edit_message(embed=emb, view=_Lever14View(self.cog, self.run, self.ch))
+            npc_ev = self.ch.get("npc_event")
+            if npc_ev == "ong_ta" and "ong_ta_done" not in self.run.flags:
+                emb = discord.Embed(
+                    title="🔧 Tầng 5: Ông Tạ (Thợ điện)",
+                    description=(
+                        f"Phòng trước: **{res['label']}** ({res['desc']})\n\n"
+                        "**Ông Tạ:** “Đừng hứa cứu tôi. Tôi nghe nhiều rồi. Phụ tôi giữ cái thang là được.”"
+                    ),
+                    color=0x7F8C8D,
+                )
+                _apply_img(emb, "ong_ta")
+                return await interaction.response.edit_message(
+                    embed=emb,
+                    view=_NpcEventView(self.cog, self.run, self.ch, C.ONG_TA_OPTIONS, "ong_ta_done", timeout=60.0),
+                )
+            if npc_ev == "call_8" and "call_8_done" not in self.run.flags:
+                emb = discord.Embed(
+                    title="📞 Tầng 8: Cuộc gọi (30 giây)",
+                    description=(
+                        f"Phòng trước: **{res['label']}** ({res['desc']})\n\n"
+                        "Một ống nghe lủng lẳng. Cô gái tóc cam vừa đọc tọa độ vừa khóc.\n"
+                        "**Vergilius:** “Đây là chỗ đầu tiên. Nhìn cho kỹ xem tay mình định làm gì.”"
+                    ),
+                    color=0xC0392B,
+                )
+                _apply_img(emb, "call_8")
+                return await interaction.response.edit_message(
+                    embed=emb,
+                    view=_NpcEventView(self.cog, self.run, self.ch, C.CALL_8_OPTIONS, "call_8_done", timeout=30.0),
+                )
+            if npc_ev == "tea_18" and "tea_18_done" not in self.run.flags:
+                emb = discord.Embed(
+                    title="🍵 Tầng 18: Tách trà (30 giây)",
+                    description=(
+                        f"Phòng trước: **{res['label']}** ({res['desc']})\n\n"
+                        "Một ấm trà đang sôi, một sợi dây ròng rọc thả xuống giếng, và một chiếc tách rót sẵn cho bạn."
+                    ),
+                    color=0x8E44AD,
+                )
+                _apply_img(emb, "tea_18")
+                return await interaction.response.edit_message(
+                    embed=emb,
+                    view=_NpcEventView(self.cog, self.run, self.ch, C.TEA_18_OPTIONS, "tea_18_done", timeout=30.0),
+                )
+            emb = discord.Embed(
+                title=f"⚔️ Elite: {self.ch['elite_name']}",
+                description=f"Phòng trước: **{res['label']}** ({res['desc']})\n\n{self.ch['elite_prompt']}",
+                color=0x9B59B6,
+            )
+            _apply_img(emb, self.ch["elite_key"])
+            await interaction.response.edit_message(embed=emb, view=_EliteView(self.cog, self.run, self.ch))
+
+        return callback
+
+
+class _NpcEventView(discord.ui.View):
+    def __init__(self, cog: DayGiengCog, run: DayGiengRun, ch: dict, options: list[dict], done_flag: str, timeout: float = 30.0):
+        super().__init__(timeout=timeout)
+        self.cog = cog
+        self.run = run
+        self.ch = ch
+        self.done_flag = done_flag
+        self.done = False
+        for opt in options:
+            btn = discord.ui.Button(label=opt["label"][:80], style=discord.ButtonStyle.primary)
+            btn.callback = self._cb(opt)
+            self.add_item(btn)
+
+    def _cb(self, opt: dict):
+        async def callback(interaction: discord.Interaction):
+            if interaction.user.id not in self.run.members:
+                return await interaction.response.send_message("❌ Bạn không ở trong đội.", ephemeral=True)
+            if self.done:
+                return
+            self.done = True
+            self.stop()
+            if opt.get("alert"):
+                self.run.add_alert(int(opt["alert"]))
+            if opt.get("flag"):
+                self.run.flags.add(str(opt["flag"]))
+            self.run.flags.add(self.done_flag)
+            self.cog._persist()
+            emb = discord.Embed(
+                title=f"⚔️ Elite: {self.ch['elite_name']}",
+                description=f"**Kết quả:** {opt['reply']}\n\n{self.ch['elite_prompt']}",
+                color=0x9B59B6,
+            )
+            _apply_img(emb, self.ch["elite_key"])
+            await interaction.response.edit_message(embed=emb, view=_EliteView(self.cog, self.run, self.ch))
+
+        return callback
+
+
+class _ActiveElitesView(discord.ui.View):
+    def __init__(self, cog: DayGiengCog, run: DayGiengRun):
+        super().__init__(timeout=180)
+        self.cog = cog
+        self.run = run
+        names = {e["key"]: e["name"] for e in S.ELITES}
+        opts = [
+            discord.SelectOption(
+                label=names.get(k, k)[:100],
+                value=k,
+                default=k in run.active_elites,
+            )
+            for k in sorted(run.recruited_elites)
+        ]
+        sel = discord.ui.Select(
+            placeholder="Chọn tối đa 2 Elite ra sân",
+            min_values=1,
+            max_values=min(S.MAX_ACTIVE_ELITES, len(opts)),
+            options=opts,
+        )
+
+        async def on_pick(interaction: discord.Interaction):
+            if interaction.user.id != run.leader_id and interaction.user.id != CREATOR_ID:
+                return await interaction.response.send_message("❌ Chỉ đội trưởng mới đổi đội hình Elite.", ephemeral=True)
+            chosen = run.set_active_elites(list(sel.values))
+            cog._persist()
+            txt = ", ".join(names.get(k, k) for k in chosen)
+            await interaction.response.edit_message(
+                content=f"✅ Đã chọn Elite ra sân (**{len(chosen)}/2**): **{txt}**",
+                embed=None,
+                view=None,
+            )
+
+        sel.callback = on_pick
+        self.add_item(sel)
+
+
+class _Lever14View(discord.ui.View):
+    def __init__(self, cog: DayGiengCog, run: DayGiengRun, ch: dict):
+        super().__init__(timeout=300)
+        self.cog = cog
+        self.run = run
+        self.ch = ch
+        self.done = False
+        for opt in C.LEVER_14_OPTIONS:
+            btn = discord.ui.Button(label=opt["label"][:80], style=discord.ButtonStyle.danger if opt["key"] == "open" else discord.ButtonStyle.primary)
+            btn.callback = self._cb(opt["key"])
+            self.add_item(btn)
+
+    def _cb(self, opt_key: str):
+        async def callback(interaction: discord.Interaction):
+            if interaction.user.id not in self.run.members:
+                return await interaction.response.send_message("❌ Bạn không ở trong đội.", ephemeral=True)
+            if self.done:
+                return
+            self.done = True
+            self.stop()
+            res = self.run.apply_lever_14(opt_key)
+            self.cog._persist()
+            note = " (Nhận Thẻ Tên **Daniel**!)" if res["gained_daniel"] else " (Không nhận thẻ Daniel)"
+            emb = discord.Embed(
+                title=f"⚔️ Elite: {self.ch['elite_name']}",
+                description=f"**Kết quả cần gạt:** {res['reply']}{note}\n\n{self.ch['elite_prompt']}",
+                color=0x9B59B6,
+            )
+            await interaction.response.edit_message(embed=emb, view=_EliteView(self.cog, self.run, self.ch))
+
+        return callback
+
+
+class _EliteView(discord.ui.View):
+    def __init__(self, cog: DayGiengCog, run: DayGiengRun, ch: dict):
+        super().__init__(timeout=300)
+        self.cog = cog
+        self.run = run
+        self.ch = ch
+        self.done = False
+        for opt in ch["elite_options"]:
+            btn = discord.ui.Button(label=opt["label"][:80], style=discord.ButtonStyle.primary)
+            btn.callback = self._cb(opt["key"])
+            self.add_item(btn)
+
+    def _cb(self, opt_key: str):
+        async def callback(interaction: discord.Interaction):
+            if interaction.user.id not in self.run.members:
+                return await interaction.response.send_message("❌ Bạn không ở trong đội.", ephemeral=True)
+            if self.done:
+                return
+            self.done = True
+            self.stop()
+            res = self.run.apply_elite_choice(self.ch["index"], opt_key)
+            self.cog._persist()
+            card_txt = f"\n🪪 Nhận Thẻ Tên: **{res['gained_card']}**" if res.get("gained_card") else ""
+            if res.get("correct"):
+                header = f"✅ **{res['recruited']}** đồng ý đi cùng!{card_txt}"
+            else:
+                header = "❌ Chọn sai — **không** nhận Thẻ Tên hay đồng đội."
+            emb = discord.Embed(
+                title=self.ch["rest_title"],
+                description=f"{header}\n> {res['reply']}\n\n{self.ch['rest_body']}",
+                color=0x2ECC71 if res.get("correct") else 0xE67E22,
+            )
+            await interaction.response.edit_message(embed=emb, view=_RestView(self.cog, self.run, self.ch))
+
+        return callback
+
+
+class _RestLineModal(discord.ui.Modal, title="Trạm Nghỉ 9: Câu của bạn"):
+    line_input = discord.ui.TextInput(label="Bạn xuống tiếp vì cái gì?", max_length=200, required=True)
+
+    def __init__(self, cog: DayGiengCog, run: DayGiengRun, ch: dict):
+        super().__init__(timeout=120)
+        self.cog = cog
+        self.run = run
+        self.ch = ch
+
+    async def on_submit(self, interaction: discord.Interaction):
+        res = self.run.apply_rest_choice(self.ch["index"], "write_line", user_id=interaction.user.id, typed_line=str(self.line_input.value))
+        self.cog._persist()
+        key_txt = f"\n🔑 Nhận Chìa Khóa: **{res['gained_key']}** ({res['all_keys']}/9)" if res.get("gained_key") else "\n*(Chờ đủ mọi thành viên gõ câu của mình)*"
+        await interaction.response.send_message(f"✍️ Đã lưu câu của {interaction.user.mention}.{key_txt}\nGõ **`!dg_tiep`** để xuống **Tầng 19**.")
+
+
+class _RestView(discord.ui.View):
+    def __init__(self, cog: DayGiengCog, run: DayGiengRun, ch: dict):
+        super().__init__(timeout=300)
+        self.cog = cog
+        self.run = run
+        self.ch = ch
+        self.done = False
+        for opt in ch["rest_options"]:
+            btn = discord.ui.Button(label=opt["label"][:80], style=discord.ButtonStyle.success)
+            btn.callback = self._cb(opt)
+            self.add_item(btn)
+
+    def _cb(self, opt: dict):
+        async def callback(interaction: discord.Interaction):
+            if interaction.user.id not in self.run.members:
+                return await interaction.response.send_message("❌ Bạn không ở trong đội.", ephemeral=True)
+            if opt.get("modal"):
+                return await interaction.response.send_modal(_RestLineModal(self.cog, self.run, self.ch))
+            if self.done:
+                return
+            self.done = True
+            self.stop()
+            res = self.run.apply_rest_choice(self.ch["index"], opt["key"])
+            self.cog._persist()
+            key_txt = f"\n🔑 Nhận Chìa Khóa: **{res['gained_key']}** ({res['all_keys']}/9)" if res.get("gained_key") else ""
+            # Roll Hành lang Huyết Vụ sau tầng 11, 13, 15, 17 (tương ứng sau ban 6, 7, 8)
+            roll_after = {5: 11, 6: 13, 7: 15, 8: 17}.get(self.ch["index"])
+            if roll_after and self.run.roll_kali_corridor(roll_after):
+                self.cog._persist()
+                emb = discord.Embed(
+                    title="🩸 Tầng ???: Hành Lang Huyết Vụ",
+                    description=(
+                        f"Gắn Kết: **{res['bond']}/9**{key_txt}\n\n"
+                        "**Kali:** “Giết xong chúng sống lại. Cứu được một người thì ngày mai họ chết kiểu khác. Tôi nghỉ.”\n"
+                        "Chọn cách thuyết phục Huyết Vụ:"
+                    ),
+                    color=0xC0392B,
+                )
+                _apply_img(emb, "kali")
+                return await interaction.response.edit_message(embed=emb, view=_KaliView(self.cog, self.run))
+            emb = discord.Embed(
+                title=f"✅ Hoàn thành Ban {self.ch['ban']}",
+                description=f"Gắn Kết: **{res['bond']}/9**{key_txt}\n\n{self.run.status_summary()}\n\nGõ **`!dg_tiep`** để sang ban tiếp theo.",
+                color=0x2ECC71,
+            )
+            await interaction.response.edit_message(embed=emb, view=None)
+
+        return callback
+
+
+class _KaliView(discord.ui.View):
+    def __init__(self, cog: DayGiengCog, run: DayGiengRun):
+        super().__init__(timeout=300)
+        self.cog = cog
+        self.run = run
+        self.done = False
+
+    async def _finish(self, interaction: discord.Interaction, choice: str):
+        if interaction.user.id not in self.run.members:
+            return await interaction.response.send_message("❌ Bạn không ở trong đội.", ephemeral=True)
+        if self.done:
+            return
+        res = self.run.resolve_kali_corridor(choice)
+        if res["recruited"]:
+            self.done = True
+            self.stop()
+        self.cog._persist()
+        emb = discord.Embed(
+            title="🩸 Huyết Vụ" + (" — ĐÃ NHẬP ĐỘI!" if res["recruited"] else ""),
+            description=res["reply"] + "\n\nGõ **`!dg_tiep`** để tiếp tục hành trình.",
+            color=0x2ECC71 if res["recruited"] else 0xE67E22,
+        )
+        await interaction.response.edit_message(embed=emb, view=None if res["recruited"] else self)
+
+    @discord.ui.button(label="Đặt Thẻ Tên xuống sàn (cần ≥ 3 thẻ)", style=discord.ButtonStyle.success)
+    async def by_cards(self, interaction: discord.Interaction, button: discord.ui.Button):
+        await self._finish(interaction, "cards")
+
+    @discord.ui.button(label="Clash một đòn để chứng minh", style=discord.ButtonStyle.primary)
+    async def by_clash(self, interaction: discord.Interaction, button: discord.ui.Button):
+        await self._finish(interaction, "clash")
+
+    @discord.ui.button(label="Nhờ Vergilius lên tiếng", style=discord.ButtonStyle.secondary)
+    async def by_verg(self, interaction: discord.Interaction, button: discord.ui.Button):
+        await self._finish(interaction, "vergilius")
+
+
+class _Floor19View(discord.ui.View):
+    def __init__(self, cog: DayGiengCog, run: DayGiengRun):
+        super().__init__(timeout=60)
+        self.cog = cog
+        self.run = run
+        self.done = False
+
+    @discord.ui.button(label="Ở lại (Kết cục Giấc Mơ Đẹp)", style=discord.ButtonStyle.secondary)
+    async def stay(self, interaction: discord.Interaction, button: discord.ui.Button):
+        if self.done:
+            return
+        self.done = True
+        self.stop()
+        res = self.run.finalize_ending("dream")
+        self.cog._persist()
+        emb = discord.Embed(title=f"🌙 Kết cục: {res['ending']}", description=res["desc"], color=0x5D6D7E)
+        _apply_img(emb, "ending_dream")
+        await interaction.response.edit_message(embed=emb, view=None)
+
+    @discord.ui.button(label="Đi tiếp xuống Tầng 20", style=discord.ButtonStyle.danger)
+    async def go(self, interaction: discord.Interaction, button: discord.ui.Button):
+        if self.done:
+            return
+        self.done = True
+        self.stop()
+        self.run.chapter_index = 11
+        self.run.floor = 20
+        self.cog._persist()
+        await interaction.response.edit_message(content="Đội đã hồi phục và bước xuống **Tầng 20: Trọng Tài**.", embed=None, view=None)
+        await self.cog._send_garion_scene(interaction.channel, self.run)
+
+
+class _GarionPhase2TriggerView(discord.ui.View):
+    def __init__(self, cog: DayGiengCog, run: DayGiengRun):
+        super().__init__(timeout=600)
+        self.cog = cog
+        self.run = run
+        self.done = False
+
+    @discord.ui.button(label="Pha 2: 35% HP · 10 cột trụ", style=discord.ButtonStyle.danger, emoji="🏛️")
+    async def trigger_p2(self, interaction: discord.Interaction, button: discord.ui.Button):
+        if interaction.user.id != self.run.leader_id and not self.cog._is_admin(interaction.user):
+            return await interaction.response.send_message("❌ Chỉ đội trưởng hoặc Admin mới chuyển pha.", ephemeral=True)
+        if self.done:
+            return
+        self.done = True
+        self.stop()
+        from core import day_gieng_garion as G
+        pr = G.compute_pillar_resolution(self.run.recruited_elites, len(self.run.members))
+        quotes_txt = "\n".join(f"• {q}" for q in pr["quotes"]) if pr["quotes"] else "• *(Không có Elite đi cùng — đội gánh trọn 10 cột!)*"
+        emb = discord.Embed(
+            title="🏛️ Pha 2: Mười cột trụ (Mốc 35% HP)",
+            description=(
+                "Garion bật cười, lần đầu đứng hẳn dậy. **Mười cột trụ** xuyên qua cả mười ban. Vergilius bị ghim xuống.\n\n"
+                f"**Elite chặn cột (`{pr['elite_blocked']}/10`):**\n{quotes_txt}\n\n"
+                f"**Cột thiếu do đội chịu thay:** `{pr['player_absorbed']}` cột.\n\n"
+                "Kali đã mất một mắt. Cô quay lưng về phía các bạn:\n"
+                "**Kali:** *“Này. Nói thật đi, các người từ sau này đến đúng không? Sau hôm nay… tụi nó có ổn không?”*"
+            ),
+            color=0xC0392B,
+        )
+        _apply_img(emb, "pillars_10")
+        await interaction.response.edit_message(embed=emb, view=_KaliDialogueView(self.cog, self.run, pr["player_absorbed"]))
+
+
+class _KaliDialogueView(discord.ui.View):
+    def __init__(self, cog: DayGiengCog, run: DayGiengRun, pillar_absorbed: int):
+        super().__init__(timeout=300)
+        self.cog = cog
+        self.run = run
+        self.pillar_absorbed = pillar_absorbed
+        self.answered_remembered = False
+        self.cards_read = False
+        self.done = False
+
+    async def _run_phase3(self, interaction: discord.Interaction, lead_line: str):
+        if self.done:
+            return
+        self.done = True
+        self.stop()
+        from core import day_gieng_garion as G
+        cards_for_manifest = len(self.run.cards) if self.cards_read else 0
+        ms = G.compute_mimicry_strike(
+            cards_for_manifest,
+            answered_remembered=self.answered_remembered,
+            bond=self.run.bond,
+            pillar_absorbed=self.pillar_absorbed,
+        )
+        detail = "\n".join(ms["lines"])
+        emb = discord.Embed(
+            title="⚔️ Pha 3: Đòn Mimicry cuối",
+            description=(
+                f"{lead_line}\n\n"
+                f"{detail}\n\n"
+                f"{ms['narration']}\n\n"
+                "**Lựa chọn cuối — Đừng nhắm mắt:**"
+            ),
+            color=0x992D22,
+        )
+        _apply_img(emb, "mimicry_final")
+        await interaction.response.edit_message(embed=emb, view=_FinalChoiceView(self.cog, self.run))
+
+    @discord.ui.button(label="Ổn cả.", style=discord.ButtonStyle.secondary, row=0)
+    async def opt_fine(self, interaction: discord.Interaction, button: discord.ui.Button):
+        await self._run_phase3(interaction, "**Kali:** “Nói dối dở quá.” *(Không có hiệu ứng)*")
+
+    @discord.ui.button(label="Không. Nhưng có người còn nhớ.", style=discord.ButtonStyle.success, row=0)
+    async def opt_rem(self, interaction: discord.Interaction, button: discord.ui.Button):
+        self.answered_remembered = True
+        await self._run_phase3(interaction, "**Kali:** “Vậy đủ rồi.” *(+Power cho đòn cuối!)*")
+
+    @discord.ui.button(label="Đừng đánh nữa.", style=discord.ButtonStyle.secondary, row=1)
+    async def opt_stop(self, interaction: discord.Interaction, button: discord.ui.Button):
+        await self._run_phase3(interaction, "Cô mỉm cười và vẫn bước lên.")
+
+    @discord.ui.button(label="Đọc Thẻ Tên (+Manifest cho Mimicry)", style=discord.ButtonStyle.primary, row=1)
+    async def opt_cards(self, interaction: discord.Interaction, button: discord.ui.Button):
+        self.cards_read = True
+        self.answered_remembered = True
+        await self._run_phase3(
+            interaction,
+            f"Bạn đọc lên **{len(self.run.cards)} Thẻ Tên** — mỗi tên thêm **1 lớp Manifest** cho Mimicry!",
+        )
+
+
+class _FinishBranchAView(discord.ui.View):
+    def __init__(self, cog: DayGiengCog, run: DayGiengRun):
+        super().__init__(timeout=300)
+        self.cog = cog
+        self.run = run
+
+    @discord.ui.button(label="Kết thúc lượt 10 (Rút lui giữ Thẻ Tên)", style=discord.ButtonStyle.primary)
+    async def finish(self, interaction: discord.Interaction, button: discord.ui.Button):
+        res = self.run.finalize_ending("walk_away")
+        self.cog._persist()
+        emb = discord.Embed(
+            title=f"📖 Kết cục: {res['ending']}",
+            description=f"Đội rút lui thành công ở lượt 10, giữ lại **{len(self.run.cards)}/10 Thẻ Tên**.\n\n{res['desc']}",
+            color=0x34495E,
+        )
+        await interaction.response.edit_message(embed=emb, view=None)
+
+
+class _TrueEndingModal(discord.ui.Modal, title="Hậu kết: Dòng thứ mười một"):
+    mira_input = discord.ui.TextInput(label="Dòng thứ mười một còn trống. Gọi tên cô ấy:", max_length=40, required=True)
+
+    def __init__(self, cog: DayGiengCog, run: DayGiengRun):
+        super().__init__(timeout=120)
+        self.cog = cog
+        self.run = run
+
+    async def on_submit(self, interaction: discord.Interaction):
+        res = self.run.finalize_ending("stay_watch", mira_typed_name=str(self.mira_input.value))
+        self.cog._persist()
+        col = 0xF1C40F if res["true_ending"] else 0x5D6D7E
+        title = f"🌟 Kết cục thật: {res['ending']}" if res["true_ending"] else f"📖 Kết cục: {res['ending']}"
+        emb = discord.Embed(title=title, description=f"{res['desc']}\n\n{self.run.status_summary()}", color=col)
+        _apply_img(emb, "ending_true" if res["true_ending"] else "mira")
+        await interaction.response.send_message(embed=emb)
+
+
+class _FinalChoiceView(discord.ui.View):
+    def __init__(self, cog: DayGiengCog, run: DayGiengRun):
+        super().__init__(timeout=300)
+        self.cog = cog
+        self.run = run
+        self.done = False
+        for opt in C.FINAL_CHOICES:
+            btn = discord.ui.Button(
+                label=opt["label"][:80],
+                style=discord.ButtonStyle.danger if opt["key"] == "stop_a" else (discord.ButtonStyle.success if opt["key"] == "stay_watch" else discord.ButtonStyle.secondary),
+            )
+            btn.callback = self._cb(opt["key"])
+            self.add_item(btn)
+
+    def _cb(self, choice_key: str):
+        async def callback(interaction: discord.Interaction):
+            if choice_key == "stay_watch":
+                return await interaction.response.send_modal(_TrueEndingModal(self.cog, self.run))
+            if self.done:
+                return
+            self.done = True
+            self.stop()
+            res = self.run.finalize_ending(choice_key)
+            self.cog._persist()
+            emb = discord.Embed(title=f"📖 Kết cục: {res['ending']}", description=res["desc"], color=0x7B241C)
+            await interaction.response.edit_message(embed=emb, view=None)
+
+        return callback
+
+
+async def setup(bot: commands.Bot):
+    await bot.add_cog(DayGiengCog(bot))
