@@ -85,7 +85,7 @@
     "can_burn": false,
     "image_url": "https://cdn.discordapp.com/attachments/1517544848918450191/1587690301579989012/nhan_vat_tach_nen.gif?ex=6b35db51\u0026is=6b3489d1\u0026hm=0c401eacacc444ec49a2f28d67403da7a5f29ac0e2cb0787458136b9871c65a5\u0026",
     "attack_image_url": "https://libraryofruina.wiki.gg/images/BinahCombatSlash.png",
-    "evade_image_url": "https://libraryofruina.wiki.gg/images/BinahCombatSpecial2.png",
+    "evade_image_url": "https://libraryofruina.wiki.gg/images/BinahCombatEvade.png",
     "block_image_url": "https://libraryofruina.wiki.gg/images/BinahCombatBlock.png",
     "extra": {
       "atk_damage_type": "slash",
