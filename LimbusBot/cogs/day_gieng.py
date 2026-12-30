@@ -451,76 +451,70 @@ class DayGiengCog(commands.Cog):
         await cinema.play_beats(channel, CN.GATE_BEATS)
 
         for q in S.GATE_QUESTIONS:
-            q_emb = discord.Embed(
-                title=q["title"],
-                description="Bình chọn trong **30 giây** — phương án nhiều phiếu nhất thắng (**hoà phiếu sẽ tự động poll lại!**).",
-                color=0xC0392B,
-            )
             chosen_key, _counts = await cinema.run_poll(
                 channel,
+                prompt=q["title"],
                 options=[(o["key"], o["label"]) for o in q["options"]],
-                embed=q_emb,
                 allowed_voters=run.members,
                 timeout=S.GATE_QUESTION_TIMEOUT,
                 tag=f"gate_{q['id']}",
             )
             res = run.answer_gate_question(chosen_key)
             self._persist()
-            res_emb = discord.Embed(
-                title=q["title"],
-                description=f"→ **{res['label']}** *(Niềm Tin `{res['delta']:+d}` → `{res['trust']}`)*\n\n**Vergilius:** {res['reply']}",
-                color=0x34495E,
+            await cinema.send_rp_block(
+                channel,
+                (
+                    f"-# Đã chọn: {res['label']} (Niềm Tin {res['delta']:+d} → {res['trust']})\n"
+                    f"**Vergilius:** {res['reply']}"
+                ),
             )
-            await channel.send(embed=res_emb)
 
         branch = run.gate_branch()
         if branch == "survive_hit":
             run.pass_gate()
             self._persist()
-            emb = discord.Embed(
-                title="✅ Qua Cổng (Niềm Tin ≥ 3)",
-                description=(
-                    f"Niềm Tin đạt **{run.trust}** — Vergilius hạ bớt đòn thử, đội chỉ cần trụ qua một đòn và đã bước qua cổng!\n\n"
-                    f"{S.GATE_PASS_LINE}\n\n{run.status_summary()}"
+            await cinema.send_rp_block(
+                channel,
+                (
+                    f"*Niềm Tin đạt {run.trust}. Vergilius hạ bớt đòn thử, đội chỉ cần trụ qua một đòn và bước qua cổng.*\n"
+                    f"**Vergilius:** {S.GATE_PASS_LINE}\n"
+                    f"-# Gõ !dg_tiep để bước vào Tầng 1 · !dg_status để xem chỉ số."
                 ),
-                color=0x2ECC71,
             )
-            await channel.send(embed=emb)
             return
 
         if branch == "clash":
             clash_res = run.resolve_gate_clash()
             self._persist()
-            note = "*(chỉ số tạm của Vergilius trong `data/day_gieng_story.py`)*"
             if clash_res["won"]:
-                emb = discord.Embed(
-                    title="⚔️ Thắng Clash Cổng Vergilius!",
-                    description=(
-                        f"Đội: **`{clash_res['player_power']}`** vs Vergilius: **`{clash_res['vergilius_power']}`** {note}\n\n"
-                        f"{S.GATE_PASS_LINE}\n\n{run.status_summary()}"
+                await cinema.send_rp_block(
+                    channel,
+                    (
+                        f"*Thắng Clash! ({clash_res['player_power']} vs {clash_res['vergilius_power']})*\n"
+                        f"**Vergilius:** {S.GATE_PASS_LINE}\n"
+                        f"-# Gõ !dg_tiep để bước vào Tầng 1 · !dg_status để xem chỉ số."
                     ),
-                    color=0x2ECC71,
                 )
-                await channel.send(embed=emb)
                 return
-            emb = discord.Embed(
-                title="⚔️ Thua Clash — Cơ Hội Thuyết Phục Cuối",
-                description=(
-                    f"Đội: **`{clash_res['player_power']}`** vs Vergilius: **`{clash_res['vergilius_power']}`** {note}\n\n"
-                    "**Vergilius:** “Ngươi có gì để ta tin?”"
+            await cinema.send_rp_block(
+                channel,
+                (
+                    f"*Thua Clash. ({clash_res['player_power']} vs {clash_res['vergilius_power']})*\n"
+                    f"**Vergilius:** “Ngươi có gì để ta tin?”"
                 ),
-                color=0xE67E22,
             )
-            await channel.send(embed=emb, view=_GatePersuasionView(self, run))
+            await channel.send(view=_GatePersuasionView(self, run))
             return
 
         # branch == "persuasion"
-        emb = discord.Embed(
-            title="🗣️ Cơ Hội Thuyết Phục Cuối (Niềm Tin < 0)",
-            description="**Vergilius:** “Ngươi có gì để ta tin?”",
-            color=0xE67E22,
+        await cinema.send_rp_block(
+            channel,
+            (
+                f"*Niềm Tin xuống thấp ({run.trust}). Cánh cửa không chịu mở.*\n"
+                f"**Vergilius:** “Ngươi có gì để ta tin?”"
+            ),
         )
-        await channel.send(embed=emb, view=_GatePersuasionView(self, run))
+        await channel.send(view=_GatePersuasionView(self, run))
 
     # ------------------------------------------------------------------
     # Đợt 2–4: Chạy liền mạch Tầng 1 → 9 Ban → Huyết Vụ → Tầng 19 → Tầng 20 → Hậu kết
@@ -538,43 +532,282 @@ class DayGiengCog(commands.Cog):
 
         idx = run.chapter_index
         if idx == 0:
-            emb = discord.Embed(
-                title="Tầng 1: Cô thư ký ca đêm",
-                description=(
-                    "Sảnh tiếp tân sáng trắng. Một cô gái ngồi sau bàn với cuốn sổ chấm công dày cộp.\n"
-                    "Trên cổ cô là chiếc bao thẻ trống. Tên cô viết nhỏ ở góc bìa cuốn sổ.\n\n"
-                    "Bấm nút bên dưới để **gọi đúng tên cô**."
+            await cinema.send_rp_block(
+                ctx.channel,
+                (
+                    f"```ansi\n[HỆ THỐNG] Tầng 1 · Sảnh tiếp tân\n```\n"
+                    "*Sảnh tiếp tân sáng trắng. Một cô gái ngồi sau bàn với cuốn sổ chấm công dày cộp.*\n"
+                    "*Trên cổ cô là chiếc bao thẻ trống. Tên cô viết nhỏ ở góc bìa cuốn sổ.*\n"
+                    "-# Bấm nút bên dưới để gọi đúng tên cô."
                 ),
-                color=0x5D6D7E,
             )
-            _apply_img(emb, "mira")
-            return await ctx.send(embed=emb, view=_MiraView(self, run))
+            mira_url = _get_scene_image("mira")
+            if mira_url:
+                await ctx.channel.send(content=mira_url)
+            return await ctx.send(view=_MiraView(self, run))
 
         if 1 <= idx <= len(C.CHAPTERS):
             ch = C.CHAPTERS[idx - 1]
-            emb = discord.Embed(
-                title=f"Tầng {ch['floors']} · Ban {ch['ban']}: “{ch['title']}”",
-                description=f"{ch['fragment']}\n\n**Chọn 1 trong 3 phòng trước khi vào Boss Room:**",
-                color=0x8E1E24,
-            )
-            return await ctx.send(embed=emb, view=_RoomView(self, run, ch))
+            return await self._run_chapter_rp_flow(ctx.channel, run, ch)
 
         if idx == 10:
-            name_echo = f"\n\n*Cái tên bạn đã gõ ở cổng hiện lên mặt nước: **{run.remembered_name}***" if run.remembered_name else ""
-            emb = discord.Embed(
-                title="Tầng 19 · Ban Kiến Trúc: “Giọng dưới đáy”",
-                description=(
-                    "**Mảnh 7 — Thứ còn lại.** Sàn là mặt nước. Một giọng nữ ấm đến mức ai cũng muốn ngồi xuống:\n"
-                    "“Mọi người mệt rồi. Để mình giữ hết cho. Chỉ cần đừng đi nữa.”"
+            name_echo = f"\n-# *Cái tên bạn đã gõ ở cổng hiện lên mặt nước: {run.remembered_name}*" if run.remembered_name else ""
+            await cinema.send_rp_block(
+                ctx.channel,
+                (
+                    f"```ansi\n[HỆ THỐNG] Tầng 19 · Ban Kiến Trúc · “Giọng dưới đáy”\n```\n"
+                    "-# **Mảnh 7 — Thứ còn lại.** Sàn là mặt nước. Một giọng nữ ấm đến mức ai cũng muốn ngồi xuống.\n"
+                    "**Giọng dưới đáy:** “Mọi người mệt rồi. Để mình giữ hết cho. Chỉ cần đừng đi nữa.”"
                     f"{name_echo}"
                 ),
-                color=0x2980B9,
             )
-            _apply_img(emb, "floor_19")
-            return await ctx.send(embed=emb, view=_Floor19View(self, run))
+            f19_url = _get_scene_image("floor_19")
+            if f19_url:
+                await ctx.channel.send(content=f19_url)
+            picked, _ = await cinema.run_poll(
+                ctx.channel,
+                prompt="Tầng 19 — Bạn sẽ ở lại hay đi tiếp?",
+                options=[
+                    ("stay", "Ở lại (Kết cục Giấc Mơ Đẹp)"),
+                    ("go", "Đi tiếp xuống Tầng 20"),
+                ],
+                allowed_voters=run.members,
+                timeout=45.0,
+                tag="floor_19",
+            )
+            if picked == "stay":
+                res = run.finalize_ending("dream")
+                self._persist()
+                await cinema.send_rp_block(
+                    ctx.channel,
+                    f"```ansi\n[KẾT CỤC] {res['ending']}\n```\n*{res['desc']}*",
+                )
+                return
+            run.chapter_index = 11
+            run.floor = 20
+            self._persist()
+            await cinema.send_rp_block(
+                ctx.channel,
+                "*Đội đã hồi phục và bước xuống Tầng 20: Trọng Tài.*",
+            )
+            return await self._send_garion_scene(ctx.channel, run)
 
         # idx >= 11: Tầng 20 Garion
         await self._send_garion_scene(ctx.channel, run)
+
+    async def _run_chapter_rp_flow(self, channel: discord.abc.Messageable, run: DayGiengRun, ch: dict) -> None:
+        """Chạy trọn một ban theo định dạng roleplay thuần chữ (không embed) + native Discord Poll."""
+        # 1. Mảnh ký ức (dạng -# thì thầm / ký ức)
+        clean_frag = str(ch.get("fragment", "")).replace("**", "").strip()
+        await cinema.send_rp_block(
+            channel,
+            (
+                f"```ansi\n[HỆ THỐNG] Tầng {ch['floors']} · Ban {ch['ban']} · “{ch['title']}”\n```\n"
+                f"-# {clean_frag}"
+            ),
+        )
+
+        # 2. Poll chọn phòng trước Boss Room
+        room_key, _ = await cinema.run_poll(
+            channel,
+            prompt=f"Ban {ch['ban']} — Chọn phòng trước khi vào Boss Room:",
+            options=[(rc["key"], rc["label"]) for rc in C.ROOM_CHOICES],
+            allowed_voters=run.members,
+            timeout=35.0,
+            tag=f"ch{ch['index']}_room",
+        )
+        room_key = room_key or C.ROOM_CHOICES[0]["key"]
+        room_res = run.apply_room_choice(room_key)
+        self._persist()
+        await cinema.send_rp_block(
+            channel,
+            f"*Cả đội rẽ vào: **{room_res['label']}**.*\n-# {room_res['desc']}",
+        )
+
+        # 3. Sự kiện NPC phụ (nếu ban này có)
+        npc_ev = ch.get("npc_event")
+        if npc_ev == "lever_14" and "lever_14_done" not in run.flags:
+            await cinema.send_rp_block(
+                channel,
+                (
+                    "*Trước mặt đội là chiếc cần gạt buồng giam. Đèn cảnh báo nhấp nháy.*\n"
+                    "-# (Lựa chọn này không thể dùng Phiếu làm lại.)\n"
+                    "**Daniel:** “Mở ra thì Dị Thể tràn khắp nơi. Cô ta cũng sẽ bị giữ chân. Tôi có nên không?”"
+                ),
+            )
+            opt_key, _ = await cinema.run_poll(
+                channel,
+                prompt="Tầng 14 — Cần gạt buồng giam:",
+                options=[(o["key"], o["label"]) for o in C.LEVER_14_OPTIONS],
+                allowed_voters=run.members,
+                timeout=45.0,
+                tag="lever_14",
+            )
+            opt_key = opt_key or C.LEVER_14_OPTIONS[0]["key"]
+            lres = run.apply_lever_14(opt_key)
+            self._persist()
+            card_note = "\n-# Nhận Thẻ Tên: **Daniel**" if lres["gained_daniel"] else "\n-# Không nhận được Thẻ Tên Daniel."
+            await cinema.send_rp_block(channel, f"*{lres['reply']}*{card_note}")
+
+        elif npc_ev == "ong_ta" and "ong_ta_done" not in run.flags:
+            await cinema.send_rp_block(
+                channel,
+                (
+                    "*Một ông thợ điện đứng cạnh bảng cầu chì, tay dính đầy bụi.*\n"
+                    "**Ông Tạ:** “Đừng hứa cứu tôi. Tôi nghe nhiều rồi. Phụ tôi giữ cái thang là được.”"
+                ),
+            )
+            await self._run_npc_poll(channel, run, "Tầng 5 — Ông Tạ:", C.ONG_TA_OPTIONS, "ong_ta_done", timeout=45.0)
+
+        elif npc_ev == "call_8" and "call_8_done" not in run.flags:
+            await cinema.send_rp_block(
+                channel,
+                (
+                    "*Một ống nghe lủng lẳng giữa hành lang. Cô gái tóc cam vừa đọc tọa độ vừa khóc.*\n"
+                    "**Vergilius:** “Đây là chỗ đầu tiên. Nhìn cho kỹ xem tay mình định làm gì.”"
+                ),
+            )
+            await self._run_npc_poll(channel, run, "Tầng 8 — Cuộc gọi:", C.CALL_8_OPTIONS, "call_8_done", timeout=30.0)
+
+        elif npc_ev == "tea_18" and "tea_18_done" not in run.flags:
+            await cinema.send_rp_block(
+                channel,
+                "*Một ấm trà đang sôi, một sợi dây ròng rọc thả xuống giếng, và một chiếc tách rót sẵn cho bạn.*",
+            )
+            await self._run_npc_poll(channel, run, "Tầng 18 — Tách trà:", C.TEA_18_OPTIONS, "tea_18_done", timeout=30.0)
+
+        # 4. Elite xuất hiện — dẫn chuyện RP + Poll thuyết phục
+        elite_img = _get_scene_image(ch["elite_key"])
+        if elite_img:
+            await channel.send(content=elite_img)
+        await cinema.send_rp_block(
+            channel,
+            (
+                f"*Bóng dáng **{ch['elite_name']}** chặn trước cửa Boss Room.*\n"
+                f"**{ch['elite_name']}:** {ch['elite_prompt']}"
+            ),
+        )
+        elite_key, _ = await cinema.run_poll(
+            channel,
+            prompt=f"{ch['elite_name']} — Chọn câu trả lời:",
+            options=[(o["key"], o["label"]) for o in ch["elite_options"]],
+            allowed_voters=run.members,
+            timeout=45.0,
+            tag=f"ch{ch['index']}_elite",
+        )
+        elite_key = elite_key or ch["elite_options"][0]["key"]
+        eres = run.apply_elite_choice(ch["index"], elite_key)
+        self._persist()
+        if eres.get("correct"):
+            card_line = f"\n-# Nhận Thẻ Tên: **{eres['gained_card']}**" if eres.get("gained_card") else ""
+            await cinema.send_rp_block(
+                channel,
+                (
+                    f"**{ch['elite_name']}:** {eres['reply']}\n"
+                    f"*({eres['recruited']} đồng ý đi cùng.)*{card_line}"
+                ),
+            )
+        else:
+            await cinema.send_rp_block(
+                channel,
+                (
+                    f"**{ch['elite_name']}:** {eres['reply']}\n"
+                    f"-# Chọn sai — không nhận được Thẻ Tên hay đồng đội."
+                ),
+            )
+
+        # 5. Trạm Nghỉ — dẫn chuyện RP + Poll
+        await cinema.send_rp_block(
+            channel,
+            (
+                f"```ansi\n[TRẠM NGHỈ] {ch['rest_title']}\n```\n"
+                f"*{ch['rest_body']}*"
+            ),
+        )
+        rest_key, _ = await cinema.run_poll(
+            channel,
+            prompt=f"{ch['rest_title']} — Chọn hành động:",
+            options=[(o["key"], o["label"]) for o in ch["rest_options"]],
+            allowed_voters=run.members,
+            timeout=40.0,
+            tag=f"ch{ch['index']}_rest",
+        )
+        picked_opt = next((o for o in ch["rest_options"] if o["key"] == rest_key), ch["rest_options"][0])
+        if picked_opt.get("modal"):
+            return await channel.send(
+                content="-# *Bấm nút bên dưới để viết câu của riêng bạn ở Trạm Nghỉ 9:*",
+                view=_RestView(self, run, ch),
+            )
+        rres = run.apply_rest_choice(ch["index"], picked_opt["key"])
+        self._persist()
+        key_txt = f" · Nhận Chìa Khóa: **{rres['gained_key']}** ({rres['all_keys']}/9)" if rres.get("gained_key") else ""
+
+        # Roll Hành lang Huyết Vụ sau các ban 5, 6, 7, 8
+        roll_after = {5: 11, 6: 13, 7: 15, 8: 17}.get(ch["index"])
+        if roll_after and run.roll_kali_corridor(roll_after):
+            self._persist()
+            await cinema.send_rp_block(channel, f"-# Gắn Kết: {rres['bond']}/9{key_txt}")
+            await cinema.play_beats(channel, CN.KALI_CORRIDOR_BEATS)
+            kali_img = _get_scene_image("kali")
+            if kali_img:
+                await channel.send(content=kali_img)
+            await cinema.send_rp_block(channel, "*Cô không ngẩng lên.*")
+            k_choice, _ = await cinema.run_poll(
+                channel,
+                prompt="Chọn cách thuyết phục Huyết Vụ:",
+                options=[
+                    ("cards", "Đặt Thẻ Tên xuống sàn (cần ≥ 3 thẻ)"),
+                    ("clash", "Clash một đòn để chứng minh"),
+                    ("vergilius", "Nhờ Vergilius lên tiếng"),
+                ],
+                allowed_voters=run.members,
+                timeout=45.0,
+                tag="kali_corridor",
+            )
+            k_res = run.resolve_kali_corridor(k_choice or "vergilius")
+            self._persist()
+            await cinema.send_rp_block(
+                channel,
+                f"**Kali:** {k_res['reply']}\n-# Gõ !dg_tiep để tiếp tục hành trình.",
+            )
+            return
+
+        await cinema.send_rp_block(
+            channel,
+            (
+                f"-# Hoàn thành Ban {ch['ban']} · Gắn Kết: {rres['bond']}/9{key_txt}\n"
+                f"-# Gõ !dg_tiep để sang ban tiếp theo · !dg_boss {ch['index']} để xem 5 hồi Boss Room · !dg_danh để vào trận."
+            ),
+        )
+        if ch["index"] == 4:
+            await cinema.play_beats(channel, CN.GARION_TRANSITION_BEATS)
+
+    async def _run_npc_poll(
+        self,
+        channel: discord.abc.Messageable,
+        run: DayGiengRun,
+        prompt: str,
+        options: list[dict],
+        done_flag: str,
+        *,
+        timeout: float = 35.0,
+    ) -> None:
+        opt_key, _ = await cinema.run_poll(
+            channel,
+            prompt=prompt,
+            options=[(o["key"], o["label"]) for o in options],
+            allowed_voters=run.members,
+            timeout=timeout,
+            tag=done_flag,
+        )
+        picked = next((o for o in options if o["key"] == opt_key), options[0])
+        if picked.get("alert"):
+            run.add_alert(int(picked["alert"]))
+        if picked.get("flag"):
+            run.flags.add(str(picked["flag"]))
+        run.flags.add(done_flag)
+        self._persist()
+        await cinema.send_rp_block(channel, f"*{picked['reply']}*")
 
     @commands.command(name="dg_garion", help="Mở thẳng cảnh Tầng 20 (Garion) nếu muốn kiểm thử nhanh.")
     @commands.guild_only()

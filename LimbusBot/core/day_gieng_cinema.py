@@ -179,6 +179,11 @@ class PollView(discord.ui.View):
         self.done_event.set()
 
 
+async def send_rp_block(channel: discord.abc.Messageable, text: str, *, speed: float = 1.0, last_wait: float = 0.0) -> None:
+    """Phát chuỗi thoại/dẫn chuyện kiểu roleplay từng dòng một (không dùng Embed)."""
+    await _send_line_by_line(channel, text, speed=speed, last_wait=last_wait)
+
+
 async def _run_native_poll_round(
     channel: discord.abc.Messageable,
     question: str,
