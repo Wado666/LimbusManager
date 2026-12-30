@@ -6,7 +6,17 @@ Người chơi tương tác qua **Discord** (`/` slash & `!` prefix). Người d
 
 ## Ảnh giao diện
 
-> Thêm ảnh chụp màn hình vào `docs/anh/` (Đăng nhập, Tổng quan Wiki, Danh tính & E.G.O, Nhập liệu Data Studio, Đồng bộ & Chạy Bot) để hiển thị tại đây.
+| Đăng nhập | Tổng quan Wiki |
+| :---: | :---: |
+| ![Đăng nhập](docs/anh/dang-nhap.png) | ![Tổng quan Wiki](docs/anh/tong-quan.png) |
+
+| Danh tính & E.G.O | Nhập liệu Data Studio |
+| :---: | :---: |
+| ![Danh tính & E.G.O](docs/anh/danh-tinh.png) | ![Nhập liệu Data Studio](docs/anh/data-studio.png) |
+
+| Đồng bộ & Chạy Bot |
+| :---: |
+| ![Đồng bộ & Chạy Bot](docs/anh/dong-bo.png) |
 
 ## Hệ thống làm được gì
 
