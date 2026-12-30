@@ -90,10 +90,10 @@ class _RememberedNameModal(discord.ui.Modal, title="Kể tên một người b�
                 (
                     f"*Bạn đã gõ: **{res['name']}***\n"
                     f"**Vergilius:** {res['reply']}\n"
-                    f"**Vergilius:** {S.GATE_PASS_LINE}\n"
-                    f"-# Gõ !dg_tiep để bước vào Tầng 1 · !dg_status để xem chỉ số."
+                    f"{S.GATE_PASS_LINE}"
                 ),
             )
+            await interaction.channel.send(view=_ContinueView(self.cog, self.run, label="Bước vào Tầng 1"))
         else:
             await cinema.send_rp_block(interaction.channel, f"-# {res['reply']}")
 
@@ -135,10 +135,10 @@ class _GatePersuasionView(discord.ui.View):
                     (
                         f"*Cánh cửa mở ra.*\n"
                         f"**Vergilius:** {res['reply']}\n"
-                        f"**Vergilius:** {S.GATE_PASS_LINE}\n"
-                        f"-# Gõ !dg_tiep để bước vào Tầng 1 · !dg_status để xem chỉ số."
+                        f"{S.GATE_PASS_LINE}"
                     ),
                 )
+                await interaction.channel.send(view=_ContinueView(self.cog, self.run, label="Bước vào Tầng 1"))
             else:
                 await cinema.send_rp_block(
                     interaction.channel,
@@ -486,10 +486,10 @@ class DayGiengCog(commands.Cog):
                 channel,
                 (
                     f"*Niềm Tin đạt {run.trust}. Vergilius hạ bớt đòn thử, đội chỉ cần trụ qua một đòn và bước qua cổng.*\n"
-                    f"**Vergilius:** {S.GATE_PASS_LINE}\n"
-                    f"-# Gõ !dg_tiep để bước vào Tầng 1 · !dg_status để xem chỉ số."
+                    f"{S.GATE_PASS_LINE}"
                 ),
             )
+            await channel.send(view=_ContinueView(self, run, label="Bước vào Tầng 1"))
             return
 
         if branch == "clash":
@@ -500,10 +500,10 @@ class DayGiengCog(commands.Cog):
                     channel,
                     (
                         f"*Thắng Clash! ({clash_res['player_power']} vs {clash_res['vergilius_power']})*\n"
-                        f"**Vergilius:** {S.GATE_PASS_LINE}\n"
-                        f"-# Gõ !dg_tiep để bước vào Tầng 1 · !dg_status để xem chỉ số."
+                        f"{S.GATE_PASS_LINE}"
                     ),
                 )
+                await channel.send(view=_ContinueView(self, run, label="Bước vào Tầng 1"))
                 return
             await cinema.send_rp_block(
                 channel,
@@ -577,7 +577,7 @@ class DayGiengCog(commands.Cog):
                 ctx.channel,
                 prompt="Tầng 19 — Bạn sẽ ở lại hay đi tiếp?",
                 options=[
-                    ("stay", "Ở lại (Kết cục Giấc Mơ Đẹp)"),
+                    ("stay", "Ở lại."),
                     ("go", "Đi tiếp xuống Tầng 20"),
                 ],
                 allowed_voters=run.members,
@@ -687,14 +687,25 @@ class DayGiengCog(commands.Cog):
 
         # 4. Elite xuất hiện — dẫn chuyện RP + Poll thuyết phục
         elite_img = _get_scene_image(ch["elite_key"])
-        if elite_img:
-            await channel.send(content=elite_img)
+        # 4. Cổng chiến đấu thật (DungeonRun — hỗ trợ 1 ID hoặc nhiều ID)
         await cinema.send_rp_block(
             channel,
             (
+                f"```ansi\n[BOSS ROOM] {ch['elite_name']}\n```\n"
                 f"*Bóng dáng **{ch['elite_name']}** chặn trước cửa Boss Room.*\n"
-                f"**{ch['elite_name']}:** {ch['elite_prompt']}"
+                "-# Bấm **Vào trận** để mở DungeonRun thật (1 ID hoặc nhiều ID) — đánh xong bấm **Đã đánh xong / Tiếp tục**."
             ),
+        )
+        elite_img = _get_scene_image(ch["elite_key"])
+        if elite_img:
+            await channel.send(content=elite_img)
+        return await channel.send(view=_BattleGateView(self, run, ch))
+
+    async def _continue_chapter_after_battle(self, channel: discord.abc.Messageable, run: DayGiengRun, ch: dict) -> None:
+        """Sau khi xong trận Boss Room → chạy thuyết phục Elite (Poll) & Trạm Nghỉ (Poll)."""
+        await cinema.send_rp_block(
+            channel,
+            f"**{ch['elite_name']}:** {ch['elite_prompt']}",
         )
         elite_key, _ = await cinema.run_poll(
             channel,
@@ -765,7 +776,7 @@ class DayGiengCog(commands.Cog):
                 channel,
                 prompt="Chọn cách thuyết phục Huyết Vụ:",
                 options=[
-                    ("cards", "Đặt Thẻ Tên xuống sàn (cần ≥ 3 thẻ)"),
+                    ("cards", "Đặt Thẻ Tên xuống sàn."),
                     ("clash", "Clash một đòn để chứng minh"),
                     ("vergilius", "Nhờ Vergilius lên tiếng"),
                 ],
@@ -777,19 +788,18 @@ class DayGiengCog(commands.Cog):
             self._persist()
             await cinema.send_rp_block(
                 channel,
-                f"**Kali:** {k_res['reply']}\n-# Gõ !dg_tiep để tiếp tục hành trình.",
+                f"**Kali:** {k_res['reply']}",
             )
+            await channel.send(view=_ContinueView(self, run, label="Tiếp tục hành trình"))
             return
 
         await cinema.send_rp_block(
             channel,
-            (
-                f"-# Hoàn thành Ban {ch['ban']} · Gắn Kết: {rres['bond']}/9{key_txt}\n"
-                f"-# Gõ !dg_tiep để sang ban tiếp theo · !dg_boss {ch['index']} để xem 5 hồi Boss Room · !dg_danh để vào trận."
-            ),
+            f"-# Hoàn thành Ban {ch['ban']} · Gắn Kết: {rres['bond']}/9{key_txt}",
         )
         if ch["index"] == 4:
             await cinema.play_beats(channel, CN.GARION_TRANSITION_BEATS)
+        await channel.send(view=_ContinueView(self, run, label="Sang ban tiếp theo", boss_ban=ch["index"]))
 
     async def _run_npc_poll(
         self,
@@ -880,6 +890,52 @@ class DayGiengCog(commands.Cog):
             ctx.channel, idx, run, persuaded=True, on_alert_change=self._persist
         )
 
+    async def launch_event_battle(
+        self,
+        guild: discord.Guild,
+        channel: discord.abc.Messageable,
+        run: DayGiengRun,
+        enemy_key: str,
+    ) -> tuple[bool, str]:
+        """Khởi tạo trận DungeonRun thật (1 ID hoặc nhiều ID) cho event THE WELL: BENEATH L CORP."""
+        equips = getattr(self.bot, "player_equips", {})
+        players_info = []
+        for uid in run.members:
+            eq = equips.get(uid)
+            if not eq:
+                continue
+            member = guild.get_member(uid)
+            players_info.append({
+                "id": uid,
+                "name": member.display_name if member else str(uid),
+                "equip_key": eq,
+            })
+        if not players_info:
+            return False, "❌ Chưa thành viên nào `/equip` Identity để vào trận!"
+
+        from core.day_gieng_battle import create_event_dungeon_run
+        try:
+            drun = create_event_dungeon_run(players_info, enemy_key, alert_level=run.alert)
+        except KeyError:
+            return False, f"❌ Không tìm thấy enemy `{enemy_key}`."
+
+        if not hasattr(self.bot, "active_dungeons"):
+            self.bot.active_dungeons = {}
+        self.bot.active_dungeons[channel.id] = drun
+        enemy = drun.enemies[1]
+        note = " *(chỉ số tạm)*" if enemy.get("is_temporary_profile") else ""
+        emb = discord.Embed(
+            title=f"⚔️ THE WELL: BENEATH L CORP — Vào Trận: {enemy['name']}",
+            description=(
+                f"HP: **`{enemy['hp']}/{enemy['max_hp']}`** · Cảnh Báo: **`{run.alert}/5`**{note}\n"
+                f"Đội ra sân: **{len(players_info)}** người · Cờ: `event_tag=day_gieng`\n\n"
+                "Dùng lệnh chiến đấu bình thường: `!slots`, `!skill`, `!attack`, `!block`, `!evade`, `!ego`, `/result`."
+            ),
+            color=0xC0392B,
+        )
+        await channel.send(embed=emb)
+        return True, enemy["name"]
+
     @commands.command(name="dg_danh", help="Mở trận đánh thật (DungeonRun) cho Boss/Elite của tầng THE WELL: BENEATH L CORP hiện tại.")
     @commands.guild_only()
     async def dg_danh(self, ctx: commands.Context, enemy_override: str = ""):
@@ -898,42 +954,9 @@ class DayGiengCog(commands.Cog):
         else:
             return await ctx.send("⚠️ Tầng hiện tại chưa có trận Boss. Gõ `!dg_tiep` hoặc truyền tên enemy (vd: `!dg_danh lantern_don`).", ephemeral=True)
 
-        equips = getattr(self.bot, "player_equips", {})
-        players_info = []
-        for uid in run.members:
-            eq = equips.get(uid)
-            if not eq:
-                continue
-            member = ctx.guild.get_member(uid)
-            players_info.append({
-                "id": uid,
-                "name": member.display_name if member else str(uid),
-                "equip_key": eq,
-            })
-        if not players_info:
-            return await ctx.send("❌ Chưa thành viên nào `/equip` Identity để vào trận!", ephemeral=True)
-
-        from core.day_gieng_battle import create_event_dungeon_run
-        try:
-            drun = create_event_dungeon_run(players_info, enemy_key, alert_level=run.alert)
-        except KeyError:
-            return await ctx.send(f"❌ Không tìm thấy enemy `{enemy_key}`.", ephemeral=True)
-
-        if not hasattr(self.bot, "active_dungeons"):
-            self.bot.active_dungeons = {}
-        self.bot.active_dungeons[ctx.channel.id] = drun
-        enemy = drun.enemies[1]
-        note = " *(chỉ số tạm)*" if enemy.get("is_temporary_profile") else ""
-        emb = discord.Embed(
-            title=f"⚔️ THE WELL: BENEATH L CORP — Vào Trận: {enemy['name']}",
-            description=(
-                f"HP: **`{enemy['hp']}/{enemy['max_hp']}`** · Cảnh Báo: **`{run.alert}/5`**{note}\n"
-                f"Đội ra sân: **{len(players_info)}** người · Cờ: `event_tag=day_gieng`\n\n"
-                "Dùng lệnh chiến đấu bình thường: `!slots`, `!skill`, `!attack`, `!block`, `!evade`, `!ego`, `/result`."
-            ),
-            color=0xC0392B,
-        )
-        await ctx.send(embed=emb)
+        ok, msg = await self.launch_event_battle(ctx.guild, ctx.channel, run, enemy_key)
+        if not ok:
+            await ctx.send(msg, ephemeral=True)
 
     async def _send_garion_scene(self, channel: discord.abc.Messageable, run: DayGiengRun) -> None:
         await cinema.play_beats(channel, CN.FLOOR20_OPEN_BEATS)
@@ -986,11 +1009,9 @@ class _MiraModal(discord.ui.Modal, title="Gọi tên cô thư ký ca đêm"):
         if res["ok"]:
             await cinema.send_rp_block(
                 interaction.channel,
-                (
-                    f"*{res['reply']}*\n"
-                    "-# Mira đã nhập đội. Gõ !dg_tiep để sang Ban Điều Khiển (Tầng 2)."
-                ),
+                f"*{res['reply']}*",
             )
+            await interaction.channel.send(view=_ContinueView(self.cog, self.run, label="Sang Ban Điều Khiển (Tầng 2)"))
         else:
             await cinema.send_rp_block(
                 interaction.channel,
@@ -1336,7 +1357,7 @@ class _KaliView(discord.ui.View):
         )
         await interaction.response.edit_message(embed=emb, view=None if res["recruited"] else self)
 
-    @discord.ui.button(label="Đặt Thẻ Tên xuống sàn (cần ≥ 3 thẻ)", style=discord.ButtonStyle.success)
+    @discord.ui.button(label="Đặt Thẻ Tên xuống sàn.", style=discord.ButtonStyle.success)
     async def by_cards(self, interaction: discord.Interaction, button: discord.ui.Button):
         await self._finish(interaction, "cards")
 
@@ -1356,7 +1377,7 @@ class _Floor19View(discord.ui.View):
         self.run = run
         self.done = False
 
-    @discord.ui.button(label="Ở lại (Kết cục Giấc Mơ Đẹp)", style=discord.ButtonStyle.secondary)
+    @discord.ui.button(label="Ở lại.", style=discord.ButtonStyle.secondary)
     async def stay(self, interaction: discord.Interaction, button: discord.ui.Button):
         if self.done:
             return
@@ -1427,7 +1448,7 @@ class _GarionPhase2TriggerView(discord.ui.View):
                 ("fine", "Ổn cả."),
                 ("remember", "Không. Nhưng có người còn nhớ."),
                 ("stop", "Đừng đánh nữa."),
-                ("cards", "Đọc Thẻ Tên (+Manifest cho Mimicry)"),
+                ("cards", "Đọc lên các Thẻ Tên."),
             ],
             allowed_voters=self.run.members,
             timeout=45.0,
@@ -1548,7 +1569,7 @@ class _KaliDialogueView(discord.ui.View):
     async def opt_stop(self, interaction: discord.Interaction, button: discord.ui.Button):
         await self._run_phase3(interaction, "Cô mỉm cười và vẫn bước lên.")
 
-    @discord.ui.button(label="Đọc Thẻ Tên (+Manifest cho Mimicry)", style=discord.ButtonStyle.primary, row=1)
+    @discord.ui.button(label="Đọc lên các Thẻ Tên.", style=discord.ButtonStyle.primary, row=1)
     async def opt_cards(self, interaction: discord.Interaction, button: discord.ui.Button):
         self.cards_read = True
         self.answered_remembered = True
@@ -1637,6 +1658,144 @@ class _FinalChoiceView(discord.ui.View):
             await interaction.response.edit_message(embed=emb, view=None)
 
         return callback
+
+
+class _BattleGateView(discord.ui.View):
+    """Cổng chiến đấu thật tích hợp trực tiếp vào mỗi Ban trước khi thuyết phục Elite & vào Trạm Nghỉ."""
+
+    def __init__(self, cog: "DayGiengCog", run: DayGiengRun, ch: dict):
+        super().__init__(timeout=900)
+        self.cog = cog
+        self.run = run
+        self.ch = ch
+        self.done = False
+
+    @discord.ui.button(label="Vào trận (DungeonRun)", style=discord.ButtonStyle.danger, emoji="⚔️")
+    async def start_battle(self, interaction: discord.Interaction, button: discord.ui.Button):
+        if interaction.user.id not in self.run.members:
+            return await interaction.response.send_message("❌ Bạn không ở trong đội.", ephemeral=True)
+        if interaction.guild is None or interaction.channel is None:
+            return
+        await interaction.response.defer(ephemeral=True)
+        ok, msg = await self.cog.launch_event_battle(interaction.guild, interaction.channel, self.run, self.ch["elite_key"])
+        if not ok:
+            return await interaction.followup.send(msg, ephemeral=True)
+        await interaction.followup.send(f"⚔️ Đã mở trận **{msg}**! Đánh xong thì bấm **Đã đánh xong / Tiếp tục**.", ephemeral=True)
+
+    @discord.ui.button(label="Đã đánh xong / Tiếp tục", style=discord.ButtonStyle.success, emoji="✅")
+    async def finish_battle(self, interaction: discord.Interaction, button: discord.ui.Button):
+        if interaction.user.id not in self.run.members:
+            return await interaction.response.send_message("❌ Bạn không ở trong đội.", ephemeral=True)
+        if self.done:
+            return
+        # Nếu trận thật đang chạy và boss còn sống thì nhắc đánh xong trước
+        if interaction.channel is not None:
+            active = getattr(self.cog.bot, "active_dungeons", {}).get(interaction.channel.id)
+            if active is not None and getattr(active, "event_tag", None) == "day_gieng":
+                enemy = getattr(active, "enemies", {}).get(1)
+                if enemy and enemy.get("hp", 0) > 0:
+                    return await interaction.response.send_message(
+                        f"⚠️ Boss **{enemy['name']}** vẫn còn **`{enemy['hp']}/{enemy['max_hp']}` HP**! Đánh hạ trước hoặc dùng `!dg_quit` để reset.",
+                        ephemeral=True,
+                    )
+        self.done = True
+        self.stop()
+        await interaction.response.edit_message(view=None)
+        if interaction.channel is not None:
+            await self.cog._continue_chapter_after_battle(interaction.channel, self.run, self.ch)
+
+
+class _ContinueView(discord.ui.View):
+    """Nút bấm nhanh để đi tiếp cảnh/ban kế tiếp mà không cần nhớ gõ lệnh."""
+
+    def __init__(self, cog: "DayGiengCog", run: DayGiengRun, *, label: str = "Tiếp tục", boss_ban: int | None = None):
+        super().__init__(timeout=600)
+        self.cog = cog
+        self.run = run
+        self.boss_ban = boss_ban
+        self.done = False
+
+        btn_next = discord.ui.Button(label=label[:80], style=discord.ButtonStyle.success, emoji="▶️")
+        btn_next.callback = self._go_next
+        self.add_item(btn_next)
+
+        if boss_ban is not None:
+            btn_boss = discord.ui.Button(label=f"Xem 5 hồi Boss Room {boss_ban}", style=discord.ButtonStyle.primary, emoji="🎬")
+            btn_boss.callback = self._watch_boss
+            self.add_item(btn_boss)
+
+    async def _go_next(self, interaction: discord.Interaction):
+        if interaction.user.id not in self.run.members:
+            return await interaction.response.send_message("❌ Bạn không ở trong đội.", ephemeral=True)
+        if self.done:
+            return
+        self.done = True
+        self.stop()
+        await interaction.response.edit_message(view=None)
+        if interaction.channel is None:
+            return
+        idx = self.run.chapter_index
+        if idx == 0:
+            await cinema.send_rp_block(
+                interaction.channel,
+                (
+                    "```ansi\n[HỆ THỐNG] Tầng 1 · Sảnh tiếp tân\n```\n"
+                    "*Sảnh tiếp tân sáng trắng. Một cô gái ngồi sau bàn với cuốn sổ chấm công dày cộp.*\n"
+                    "*Trên cổ cô là chiếc bao thẻ trống. Tên cô viết nhỏ ở góc bìa cuốn sổ.*\n"
+                    "-# Bấm nút bên dưới để gọi đúng tên cô."
+                ),
+            )
+            mira_url = _get_scene_image("mira")
+            if mira_url:
+                await interaction.channel.send(content=mira_url)
+            return await interaction.channel.send(view=_MiraView(self.cog, self.run))
+        if 1 <= idx <= len(C.CHAPTERS):
+            return await self.cog._run_chapter_rp_flow(interaction.channel, self.run, C.CHAPTERS[idx - 1])
+        if idx == 10:
+            name_echo = f"\n-# *Cái tên bạn đã gõ ở cổng hiện lên mặt nước: {self.run.remembered_name}*" if self.run.remembered_name else ""
+            await cinema.send_rp_block(
+                interaction.channel,
+                (
+                    "```ansi\n[HỆ THỐNG] Tầng 19 · Ban Kiến Trúc · “Giọng dưới đáy”\n```\n"
+                    "-# **Mảnh 7 — Thứ còn lại.** Sàn là mặt nước. Một giọng nữ ấm đến mức ai cũng muốn ngồi xuống.\n"
+                    "**Giọng dưới đáy:** “Mọi người mệt rồi. Để mình giữ hết cho. Chỉ cần đừng đi nữa.”"
+                    f"{name_echo}"
+                ),
+            )
+            f19_url = _get_scene_image("floor_19")
+            if f19_url:
+                await interaction.channel.send(content=f19_url)
+            picked, _ = await cinema.run_poll(
+                interaction.channel,
+                prompt="Tầng 19 — Bạn sẽ ở lại hay đi tiếp?",
+                options=[
+                    ("stay", "Ở lại."),
+                    ("go", "Đi tiếp xuống Tầng 20"),
+                ],
+                allowed_voters=self.run.members,
+                timeout=45.0,
+                tag="floor_19",
+            )
+            if picked == "stay":
+                res = self.run.finalize_ending("dream")
+                self.cog._persist()
+                return await cinema.send_rp_block(
+                    interaction.channel,
+                    f"```ansi\n[KẾT CỤC] {res['ending']}\n```\n*{res['desc']}*",
+                )
+            self.run.chapter_index = 11
+            self.run.floor = 20
+            self.cog._persist()
+            await cinema.send_rp_block(interaction.channel, "*Đội đã hồi phục và bước xuống Tầng 20: Trọng Tài.*")
+            return await self.cog._send_garion_scene(interaction.channel, self.run)
+        await self.cog._send_garion_scene(interaction.channel, self.run)
+
+    async def _watch_boss(self, interaction: discord.Interaction):
+        if interaction.user.id not in self.run.members:
+            return await interaction.response.send_message("❌ Bạn không ở trong đội.", ephemeral=True)
+        await interaction.response.send_message(content=f"-# Đang chiếu 5 hồi Boss Room {self.boss_ban}...", ephemeral=True)
+        if interaction.channel is not None and self.boss_ban is not None:
+            await cinema.play_boss_room_cinema(interaction.channel, self.boss_ban, self.run)
 
 
 async def setup(bot: commands.Bot):
