@@ -374,6 +374,25 @@ class DayGiengCog(commands.Cog):
             return await ctx.send("❌ Chưa có lượt chạy Đáy Giếng nào. Gõ `!dg` để mở Sảnh Chờ.", ephemeral=True)
         await ctx.send(embed=self._lobby_embed(run))
 
+    @commands.command(name="dg_quit", aliases=["dg_huy", "dg_reset"], help="Huỷ / thoát lượt chạy Đáy Giếng hiện tại để bắt đầu lại.")
+    @commands.guild_only()
+    async def dg_quit(self, ctx: commands.Context):
+        run = self.runs.get(ctx.guild.id)
+        if run is None:
+            return await ctx.send("❌ Hiện không có lượt chạy Đáy Giếng nào để huỷ.", ephemeral=True)
+        if ctx.author.id != run.leader_id and not self._is_admin(ctx.author):
+            return await ctx.send("❌ Chỉ đội trưởng hoặc Admin/Owner mới huỷ được lượt chạy.", ephemeral=True)
+        # Dọn trận đánh event đang mở ở kênh hiện tại (nếu có)
+        active_d = getattr(self.bot, "active_dungeons", {})
+        cur = active_d.get(ctx.channel.id)
+        if cur is not None and getattr(cur, "event_tag", None) == "day_gieng":
+            active_d.pop(ctx.channel.id, None)
+        run.phase = "ended"
+        run.ending = "Đã huỷ"
+        self.runs.pop(ctx.guild.id, None)
+        self._persist()
+        await ctx.send("🛑 Đã huỷ lượt chạy **Đáy Giếng** hiện tại (và dọn trận event nếu đang mở). Gõ **`!dg`** bất cứ lúc nào để mở lượt mới!")
+
     @commands.command(name="dg_cong", help="Bắt đầu / thử lại Cổng Vergilius (Đáy Giếng).")
     @commands.guild_only()
     async def dg_cong(self, ctx: commands.Context):
