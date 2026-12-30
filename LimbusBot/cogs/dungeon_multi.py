@@ -227,15 +227,15 @@ class TeamView(discord.ui.View):
             picks, owned = list(self.picks), self.owned
             browsing = None if self.group == OTHER else self.group
             portraits = await team_image.load_portraits(picks, self.cog.bot, self.arts)
-            png = await asyncio.to_thread(team_image.render, picks, owned, portraits, browsing)
+            data, fname = await asyncio.to_thread(team_image.render_media, picks, owned, portraits, browsing, self.arts)
         except Exception:
             LOG.exception("Vẽ ảnh chọn đội lỗi")
             return self.embed(), []
         embed = self.embed()
         embed.clear_fields()
         embed.set_thumbnail(url=None)
-        embed.set_image(url="attachment://team.png")
-        return embed, [discord.File(io.BytesIO(png), filename="team.png")]
+        embed.set_image(url=f"attachment://{fname}")
+        return embed, [discord.File(io.BytesIO(data), filename=fname)]
 
     async def _redraw(self, interaction):
         self._build()

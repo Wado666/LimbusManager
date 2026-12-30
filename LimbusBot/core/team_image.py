@@ -187,6 +187,83 @@ def _card(canvas, x, y, *, title, key=None, order=None, portrait=None, note="", 
         draw.rounded_rectangle((x - 4, y - 4, x + CARD_W + 4, y + CARD_H + 4), 15, outline=WHITE, width=3)
 
 
+def render_media(picks: list, owned: list, portraits: dict, browsing: str | None = None,
+                 chosen: dict | None = None) -> tuple[bytes, str]:
+    """Trả (bytes, filename): 'team.gif' nếu trong đội có thẻ GIF động, ngược lại 'team.png'."""
+    chosen = {} if chosen is None else chosen
+    anim_map: dict[str, tuple[list, list[int]]] = {}
+    max_len = 1
+    durations: list[int] = [100]
+    for k in picks:
+        st = chosen.get(k)
+        if not st or not card_art.is_gif(k, st):
+            st = next((s for s in card_art.stages(k) if card_art.is_gif(k, s)), None)
+        if st:
+            data = card_art.load_frames(k, st, max_frames=36)
+            if data and len(data[0]) > 1:
+                anim_map[k] = data
+                if len(data[0]) > max_len:
+                    max_len = len(data[0])
+                    durations = data[1]
+
+    if not anim_map:
+        return render(picks, owned, portraits, browsing), "team.png"
+
+    extras = [k for k in picks if multi_id.sinner_of(k) is None]
+    outside = [k for k in owned if multi_id.sinner_of(k) is None]
+    cells = [dict(title="Ngoài Sinner", key=k) for k in extras]
+    if len(extras) < len(outside) and len(picks) < multi_id.MAX_UNITS:
+        cells.append(dict(title="Ngoài Sinner", plus=True, note="Thêm ID", browsing=browsing is None))
+    total = len(ALL_SINNERS) + len(cells)
+    rows = (total + COLS - 1) // COLS
+    all_cells = []
+    for sinner in ALL_SINNERS:
+        key = next((k for k in picks if multi_id.sinner_of(k) == sinner), None)
+        count = sum(1 for k in owned if multi_id.sinner_of(k) == sinner)
+        all_cells.append(dict(title=sinner_display_name(sinner), key=key, browsing=sinner == browsing,
+                              note=f"{count} ID" if count else "Chưa có ID"))
+
+    def _encode_gif(frame_step: int, scale: float) -> bytes:
+        kept_indices = list(range(0, max_len, frame_step))
+        orig_total = sum(durations)
+        per_dur = max(10, round(orig_total / len(kept_indices)))
+        out_durs = durations if frame_step == 1 else [per_dur] * len(kept_indices)
+        canvases: list[Image.Image] = []
+        base_w = GAP + COLS * (CARD_W + GAP)
+        base_h = HEAD + rows * (CARD_H + GAP)
+        for fi in kept_indices:
+            canvas = Image.new("RGB", (base_w, base_h), (20, 14, 12))
+            ImageDraw.Draw(canvas).text((GAP + 4, HEAD // 2), f"TEAM  ·  {len(picks)}/{multi_id.MAX_UNITS} ID",
+                                        font=_font(36), fill=WHITE, anchor="lm")
+            for i, cell in enumerate(all_cells + cells):
+                c = dict(cell)
+                key = c.get("key")
+                if key:
+                    c["order"] = picks.index(key) + 1
+                    if key in anim_map:
+                        frs = anim_map[key][0]
+                        c["portrait"] = frs[fi % len(frs)]
+                    else:
+                        c["portrait"] = portraits.get(key)
+                _card(canvas, GAP + (i % COLS) * (CARD_W + GAP), HEAD + (i // COLS) * (CARD_H + GAP), **c)
+            if scale < 0.99:
+                canvas = canvas.resize((max(1, int(base_w * scale)), max(1, int(base_h * scale))), Image.BILINEAR)
+            canvases.append(canvas)
+        buf = io.BytesIO()
+        canvases[0].save(
+            buf, format="GIF", save_all=True, append_images=canvases[1:],
+            duration=out_durs, loop=0, disposal=2, optimize=False,
+        )
+        return buf.getvalue()
+
+    # Giữ chất lượng & tốc độ gốc; chỉ tự nén nhẹ nếu vượt trần upload Discord (~9.5 MB)
+    for step, scale in ((1, 1.0), (1, 0.75), (2, 0.65), (3, 0.55)):
+        raw = _encode_gif(step, scale)
+        if len(raw) <= int(9.5 * 1024 * 1024):
+            return raw, "team.gif"
+    return raw, "team.gif"
+
+
 def render(picks: list, owned: list, portraits: dict, browsing: str | None = None) -> bytes:
     """`browsing` = sinner đang mở ở menu (None = nhóm ngoài Sinner)."""
     extras = [k for k in picks if multi_id.sinner_of(k) is None]
