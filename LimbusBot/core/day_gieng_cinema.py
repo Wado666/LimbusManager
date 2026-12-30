@@ -10,7 +10,9 @@ Bộ phát cảnh điện ảnh (Cinematic Beat Player) cho sự kiện THE WELL
 from __future__ import annotations
 
 import asyncio
+import datetime
 import random
+import time
 from typing import Any
 
 import discord
@@ -34,22 +36,41 @@ async def send_media_beat(channel: discord.abc.Messageable, info: dict[str, Any]
     return await channel.send(content=f"> 🎬 **[{label}]**\n> {text.replace(chr(10), chr(10) + '> ')}")
 
 
+async def _send_line_by_line(channel: discord.abc.Messageable, text: str, *, speed: float = 1.0, last_wait: float = 0.0) -> None:
+    """Tách đoạn văn theo từng dòng không rỗng và gửi từng dòng một với nhịp nghỉ vừa đọc."""
+    lines = [ln.strip() for ln in str(text).splitlines() if ln.strip()]
+    if not lines:
+        return
+    for idx, line in enumerate(lines):
+        await channel.send(content=line)
+        if idx < len(lines) - 1:
+            pause = max(1.4, min(3.2, 0.9 + len(line) * 0.025)) * speed
+        else:
+            pause = last_wait
+        if pause > 0:
+            await asyncio.sleep(pause)
+
+
 async def play_beats(channel: discord.abc.Messageable, beats: list[dict[str, Any]], *, speed: float = 1.0) -> None:
-    """Phát chuỗi nhịp điện ảnh từng tin ngắn trên kênh/thread."""
+    """Phát chuỗi nhịp điện ảnh từng dòng một trên kênh/thread."""
     for b in beats:
         kind = b.get("kind", "text")
         text = b.get("text", "")
+        wait_s = max(0.0, float(b.get("wait", CN.BEAT_DELAY)) * speed)
         if kind == "system":
             await channel.send(content=f"```ansi\n[HỆ THỐNG] {text}\n```")
+            if wait_s > 0:
+                await asyncio.sleep(wait_s)
         elif kind == "box":
             await channel.send(content=f"```\n{text}\n```")
+            if wait_s > 0:
+                await asyncio.sleep(wait_s)
         elif kind == "media":
             await send_media_beat(channel, b)
+            if wait_s > 0:
+                await asyncio.sleep(wait_s)
         else:
-            await channel.send(content=text)
-        wait_s = max(0.0, float(b.get("wait", CN.BEAT_DELAY)) * speed)
-        if wait_s > 0:
-            await asyncio.sleep(wait_s)
+            await _send_line_by_line(channel, text, speed=speed, last_wait=wait_s)
 
 
 class FarewellFiveButtonsView(discord.ui.View):
@@ -158,6 +179,79 @@ class PollView(discord.ui.View):
         self.done_event.set()
 
 
+async def _run_native_poll_round(
+    channel: discord.abc.Messageable,
+    question: str,
+    options: list[tuple[str, str]],
+    *,
+    embed: discord.Embed | None = None,
+    allowed_voters: set[int] | list[int] | None = None,
+    timeout: float = 30.0,
+) -> tuple[str | None, list[str], dict[str, int]]:
+    """Gửi Discord native Poll (Create Poll), chờ đủ phiếu hoặc hết giờ rồi tự đóng & kiểm phiếu."""
+    clean_q = (question or "Bình chọn:")[:300]
+    poll = discord.Poll(
+        question=clean_q,
+        duration=datetime.timedelta(hours=1),
+        multiple=False,
+    )
+    keys: list[str] = []
+    for key, label in options[:10]:
+        text = str(label).strip()
+        if len(text) > 55:
+            text = text[:52] + "..."
+        poll.add_answer(text=text or key[:55])
+        keys.append(key)
+
+    if embed is not None:
+        await channel.send(embed=embed)
+    msg = await channel.send(poll=poll)
+
+    expected = len(set(allowed_voters)) if allowed_voters else 0
+    deadline = time.monotonic() + max(timeout, 5.0)
+    poll_interval = 2.0
+
+    while True:
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            break
+        await asyncio.sleep(min(poll_interval, remaining))
+        try:
+            msg = await channel.fetch_message(msg.id)
+            p = msg.poll
+            if p is None or p.is_finalised():
+                break
+            total = sum(getattr(a, "vote_count", 0) for a in p.answers)
+            if expected > 0 and total >= expected:
+                break
+        except Exception:
+            pass
+
+    try:
+        msg = await msg.end_poll()
+    except Exception:
+        try:
+            msg = await channel.fetch_message(msg.id)
+        except Exception:
+            pass
+
+    counts: dict[str, int] = {k: 0 for k in keys}
+    p = getattr(msg, "poll", None)
+    if p is not None:
+        for idx, ans in enumerate(p.answers):
+            if idx < len(keys):
+                counts[keys[idx]] = int(getattr(ans, "vote_count", 0) or 0)
+
+    total_votes = sum(counts.values())
+    if total_votes == 0:
+        return None, [], counts
+    top = max(counts.values())
+    tied = [k for k, v in counts.items() if v == top]
+    if len(tied) == 1:
+        return tied[0], [], counts
+    return None, tied, counts
+
+
 async def run_poll(
     channel: discord.abc.Messageable,
     prompt: str | None = None,
@@ -169,23 +263,48 @@ async def run_poll(
     tag: str = "poll",
     max_repoll: int = 3,
 ) -> tuple[str | None, dict[str, int]]:
-    """Chạy poll chọn phương án nhiều phiếu nhất. Hoà phiếu -> tự động poll lại giữa các lựa chọn hoà."""
+    """Chạy Discord native Poll chọn phương án nhiều phiếu nhất. Hoà phiếu -> tự động poll lại giữa các lựa chọn hoà."""
     current_opts = list(options)
     label_map = dict(options)
     round_no = 1
+    use_native = hasattr(discord, "Poll")
+
+    # Lấy câu hỏi hiển thị cho native Poll từ embed.title/description nếu prompt trống
+    base_question = prompt or ""
+    if not base_question and embed is not None:
+        base_question = (embed.title or "").strip() or (embed.description or "").strip() or "Bình chọn:"
+    # Bỏ markdown đậm/nghiêng để câu hỏi native Poll sạch đẹp
+    base_question = base_question.replace("**", "").replace("*", "").strip()
+
     while True:
-        cur_tag = f"{tag}r{round_no}"
-        view = PollView(current_opts, allowed_voters=allowed_voters, timeout=timeout, tag=cur_tag)
-        if embed is not None:
-            msg = await channel.send(embed=embed, view=view)
+        if use_native and len(current_opts) <= 10:
+            try:
+                winner, tied, counts = await _run_native_poll_round(
+                    channel,
+                    base_question,
+                    current_opts,
+                    embed=embed,
+                    allowed_voters=allowed_voters,
+                    timeout=timeout,
+                )
+            except Exception:
+                # Fallback sang nút bấm nếu quyền/version Discord không hỗ trợ native Poll
+                use_native = False
+                continue
         else:
-            msg = await channel.send(content=prompt or "Bình chọn:", view=view)
-        await view.done_event.wait()
-        winner, tied, counts = view.tally()
-        try:
-            await msg.edit(view=None)
-        except Exception:
-            pass
+            cur_tag = f"{tag}r{round_no}"
+            view = PollView(current_opts, allowed_voters=allowed_voters, timeout=timeout, tag=cur_tag)
+            if embed is not None:
+                msg = await channel.send(embed=embed, view=view)
+            else:
+                msg = await channel.send(content=prompt or "Bình chọn:", view=view)
+            await view.done_event.wait()
+            winner, tied, counts = view.tally()
+            try:
+                await msg.edit(view=None)
+            except Exception:
+                pass
+
         if winner is not None:
             return winner, counts
         if not tied:
@@ -197,6 +316,7 @@ async def run_poll(
         await channel.send(content=f"⚖️ **Hoà phiếu!** Đang **poll lại** (lần {round_no + 1}) giữa: {tied_names}")
         current_opts = [(k, label_map[k]) for k in tied]
         embed = None
+        base_question = f"Poll lại (lần {round_no + 1}) — Chọn phương án:"
         prompt = f"**Poll lại — Chọn phương án:** ({tied_names})"
         round_no += 1
 
