@@ -22,15 +22,15 @@ def preview(key: str) -> tuple[discord.File, str]:
     w, h, gap = team_image.CARD_W, team_image.CARD_H, team_image.GAP
     loaded = {}
     max_len = 1
-    duration = 100
+    durations: list[int] = [100]
     for stage in card_art.STAGES:
-        data = card_art.load_frames(key, stage, max_frames=24)
+        data = card_art.load_frames(key, stage, max_frames=36)
         loaded[stage] = data
         if data:
-            frames, dur = data
+            frames, durs = data
             if len(frames) > max_len:
                 max_len = len(frames)
-                duration = dur
+                durations = durs
 
     out = io.BytesIO()
     if max_len > 1:
@@ -51,7 +51,7 @@ def preview(key: str) -> tuple[discord.File, str]:
             format="GIF",
             save_all=True,
             append_images=canvases[1:],
-            duration=duration,
+            duration=durations,
             loop=0,
             disposal=2,
             optimize=False,

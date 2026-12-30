@@ -14,7 +14,7 @@ CARD_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__
 STAGES = {"uptie3": "Uptie III", "uptie4": "Uptie IV"}
 MAX_UPLOAD = 25 * 1024 * 1024  # 25 MB (giới hạn thực tế khi gửi còn tuỳ cấp Nitro/boost của Discord)
 MAX_GIF_SIZE = (600, 900)
-MAX_GIF_FRAMES = 60
+MAX_GIF_FRAMES = 120
 
 
 def _ext_path(key: str, stage: str, ext: str) -> str:
@@ -55,23 +55,28 @@ def save(key: str, stage: str, data: bytes) -> bool:
     animated = bool(getattr(image, "is_animated", False) and getattr(image, "n_frames", 1) > 1)
 
     if animated:
-        step = max(1, (int(image.n_frames) + MAX_GIF_FRAMES - 1) // MAX_GIF_FRAMES)
-        default_dur = int(image.info.get("duration", 60) or 60)
+        n_frames = int(image.n_frames)
+        step = max(1, (n_frames + MAX_GIF_FRAMES - 1) // MAX_GIF_FRAMES)
+        default_dur = int(image.info.get("duration", 80) or 80)
+        all_frames: list[Image.Image] = []
         all_durs: list[int] = []
-        raw_frames: list[Image.Image] = []
         for idx, frame in enumerate(ImageSequence.Iterator(image)):
-            if idx % step != 0:
-                continue
-            fr = frame.convert("RGBA")
-            fr.thumbnail(MAX_GIF_SIZE)
-            raw_frames.append(fr)
-            d = int(frame.info.get("duration", default_dur) or default_dur)
-            all_durs.append(max(20, d))
-        if not raw_frames:
+            d = max(10, int(frame.info.get("duration", default_dur) or default_dur))
+            all_durs.append(d)
+            if idx % step == 0:
+                fr = frame.convert("RGBA")
+                fr.thumbnail(MAX_GIF_SIZE)
+                all_frames.append(fr)
+        if not all_frames:
             raise ValueError("không đọc được khung hình GIF")
-        frames = raw_frames
-        # Giữ đúng tốc độ gốc (nhân step nhưng không để khung hình đầu bị hold làm chậm cả GIF)
-        durations = [min(120, max(30, d * step)) for d in all_durs]
+        frames = all_frames
+        # Giữ ĐÚNG tổng thời lượng phát của GIF gốc (không kẹp tốc độ làm nhanh/chậm sai)
+        orig_total = sum(all_durs)
+        per_dur = max(10, round(orig_total / len(frames)))
+        if step == 1:
+            durations = all_durs
+        else:
+            durations = [per_dur] * len(frames)
         target = _ext_path(key, stage, "gif")
         tmp = target + ".tmp"
         frames[0].save(
@@ -128,8 +133,8 @@ def load(key: str, chosen: dict):
     return image
 
 
-def load_frames(key: str, stage: str, max_frames: int = 40) -> tuple[list[Image.Image], int] | None:
-    """Trả (danh sách frame RGBA, duration_ms) nếu thẻ tồn tại; None nếu không có."""
+def load_frames(key: str, stage: str, max_frames: int = 40) -> tuple[list[Image.Image], list[int]] | None:
+    """Trả (danh sách frame RGBA, danh sách duration_ms từng frame) giữ nguyên tốc độ gốc."""
     p = existing_path(key, stage)
     if not p:
         return None
@@ -139,22 +144,26 @@ def load_frames(key: str, stage: str, max_frames: int = 40) -> tuple[list[Image.
         if not animated:
             fr = img.convert("RGBA")
             fr.info["card"] = True
-            return [fr], 100
-        step = max(1, (int(img.n_frames) + max_frames - 1) // max_frames)
-        default_dur = int(img.info.get("duration", 60) or 60)
+            return [fr], [100]
+        n_frames = int(img.n_frames)
+        step = max(1, (n_frames + max_frames - 1) // max_frames)
+        default_dur = int(img.info.get("duration", 80) or 80)
         frames: list[Image.Image] = []
-        durs: list[int] = []
+        all_durs: list[int] = []
         for idx, frame in enumerate(ImageSequence.Iterator(img)):
-            if idx % step != 0:
-                continue
-            fr = frame.convert("RGBA")
-            fr.info["card"] = True
-            frames.append(fr)
-            durs.append(max(20, int(frame.info.get("duration", default_dur) or default_dur)))
+            d = max(10, int(frame.info.get("duration", default_dur) or default_dur))
+            all_durs.append(d)
+            if idx % step == 0:
+                fr = frame.convert("RGBA")
+                fr.info["card"] = True
+                frames.append(fr)
         if not frames:
             return None
-        avg_dur = int(sum(durs) / len(durs))
-        scaled_dur = min(100, max(40, avg_dur * step))
-        return frames, scaled_dur
+        if step == 1:
+            return frames, all_durs
+        # Chia đều tổng thời lượng gốc cho các frame được giữ -> tốc độ phát giống hệt GIF gốc
+        orig_total = sum(all_durs)
+        per_dur = max(10, round(orig_total / len(frames)))
+        return frames, [per_dur] * len(frames)
     except OSError:
         return None
