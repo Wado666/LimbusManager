@@ -1,6 +1,6 @@
 """core/day_gieng_battle.py
 
-Lớp nối chiến đấu cho sự kiện ĐÁY GIẾNG với engine DungeonRun sẵn có.
+Lớp nối chiến đấu cho sự kiện THE WELL: BENEATH L CORP với engine DungeonRun sẵn có.
 Tách riêng bằng cờ `is_event_encounter=True, event_tag="day_gieng"` (KHÔNG đụng nhánh Đợt Tràn).
 4 Elite chưa có trong IDENTITY_DB + Vergilius + Kali dùng chỉ số tạm (ghi chú rõ để thay sau).
 """
@@ -116,7 +116,7 @@ def create_event_dungeon_run(
     alert_level: int = 0,
     offense_levels: dict | None = None,
 ):
-    """Tạo DungeonRun riêng cho sự kiện Đáy Giếng (tách khỏi nhánh Đợt Tràn)."""
+    """Tạo DungeonRun riêng cho sự kiện THE WELL: BENEATH L CORP (tách khỏi nhánh Đợt Tràn)."""
     from core.dungeon_battle import DungeonRun
 
     hp_mult = 1.0 + 0.05 * max(0, min(5, int(alert_level)))

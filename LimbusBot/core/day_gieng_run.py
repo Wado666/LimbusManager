@@ -1,6 +1,6 @@
 """core/day_gieng_run.py
 
-Quản lý trạng thái một lượt chạy sự kiện ĐÁY GIẾNG (bản 6, thiết kế dungeon v2).
+Quản lý trạng thái một lượt chạy sự kiện THE WELL: BENEATH L CORP (bản 6, thiết kế dungeon v2).
 Không import discord. Có lưu/nạp JSON riêng để giữ tiến trình qua lần restart bot.
 """
 from __future__ import annotations

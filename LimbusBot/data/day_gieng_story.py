@@ -1,6 +1,6 @@
 """data/day_gieng_story.py
 
-Dữ liệu cốt truyện & cấu hình cho sự kiện ĐÁY GIẾNG (bản 6, thiết kế dungeon v2).
+Dữ liệu cốt truyện & cấu hình cho sự kiện THE WELL: BENEATH L CORP (bản 6, thiết kế dungeon v2).
 Thuần dữ liệu, không import discord. Mọi chỉ số tạm của Vergilius/Kali đều ghi chú rõ để thay sau.
 """
 from __future__ import annotations
@@ -23,7 +23,7 @@ VERGILIUS_TEMP_PROFILE = {
 # ---------------------------------------------------------------------------
 # Lời dẫn & Mở màn: Cổng Vergilius
 # ---------------------------------------------------------------------------
-INTRO_TITLE = "ĐÁY GIẾNG — Sự kiện cốt truyện L Corp"
+INTRO_TITLE = "THE WELL: BENEATH L CORP — Sự kiện cốt truyện L Corp"
 INTRO_VERSE = (
     "*Có hai cuốn sổ được viết trong cơ sở này.*\n"
     "*Một cuốn của Trọng Tài, ghi những người sẽ chết.*\n"
@@ -182,7 +182,7 @@ STORY_ALLIES = ("vergilius", "kali")
 STORY_BOSS = "garion"
 
 # ---------------------------------------------------------------------------
-# Ảnh / GIF riêng cho từng cảnh & nhân vật trong ĐÁY GIẾNG.
+# Ảnh / GIF riêng cho từng cảnh & nhân vật trong THE WELL: BENEATH L CORP.
 # Dán link https://... trực tiếp (ưu tiên Discord CDN) vào các ô bên dưới.
 # Với 5 Elite đã có trong bot + Garion: để trống "" thì bot tự lấy ảnh từ IDENTITY_DB!
 # ---------------------------------------------------------------------------

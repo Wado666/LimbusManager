@@ -1,6 +1,6 @@
 """data/day_gieng_chapters.py
 
-Toàn bộ dữ liệu cốt truyện ĐÁY GIẾNG (Đợt 2–4: Tầng 1–20, 9 Elite, 9 Trạm Nghỉ,
+Toàn bộ dữ liệu cốt truyện THE WELL: BENEATH L CORP (Đợt 2–4: Tầng 1–20, 9 Elite, 9 Trạm Nghỉ,
 Hành lang Huyết Vụ, Garion 3 pha và các kết cục). Thuần dữ liệu, không import discord.
 """
 from __future__ import annotations

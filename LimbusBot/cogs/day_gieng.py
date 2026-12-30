@@ -1,7 +1,7 @@
-"""cogs/day_gieng.py — Đợt 1 sự kiện cốt truyện ĐÁY GIẾNG (L Corp v6 / thiết kế dungeon v2).
+"""cogs/day_gieng.py — Đợt 1 sự kiện cốt truyện THE WELL: BENEATH L CORP (L Corp v6 / thiết kế dungeon v2).
 
 Gồm:
-- !dg_forum #forum : [Admin/Owner] chọn kênh Forum mặc định cho Đáy Giếng.
+- !dg_forum #forum : [Admin/Owner] chọn kênh Forum mặc định cho THE WELL: BENEATH L CORP.
 - !dg              : Mở Sảnh Chờ (ghim trên Forum nếu đã cấu hình) với nút Tham gia / Rời,
                      Chọn vai trò, chọn Bot/Người cầm Vergilius / Kali / Garion, Bắt đầu Cổng.
 - !dg_cong         : Chạy Cổng Vergilius (3 câu hỏi mỗi câu 30s -> Đòn thử/Clash/Thuyết phục cuối).
@@ -19,6 +19,8 @@ from config import CREATOR_ID
 from core.day_gieng_run import DayGiengRun, load_runs, save_runs
 from data import day_gieng_story as S
 from data import day_gieng_chapters as C
+from data import day_gieng_cinematic as CN
+from core import day_gieng_cinema as cinema
 
 LOG = logging.getLogger("limbus.day_gieng")
 
@@ -156,7 +158,7 @@ class _GateQuestionView(discord.ui.View):
     def _make_cb(self, opt_key: str):
         async def callback(interaction: discord.Interaction):
             if interaction.user.id not in self.run.members:
-                return await interaction.response.send_message("❌ Bạn không ở trong đội Đáy Giếng.", ephemeral=True)
+                return await interaction.response.send_message("❌ Bạn không ở trong đội THE WELL: BENEATH L CORP.", ephemeral=True)
             self.votes[interaction.user.id] = opt_key
             await interaction.response.send_message(
                 f"✅ Đã ghi nhận phiếu của bạn ({len(self.votes)}/{len(self.run.members)}).",
@@ -318,7 +320,7 @@ class DayGiengCog(commands.Cog):
         )
         return emb
 
-    @commands.command(name="dg_forum", help="[Admin/Owner] Đặt kênh Forum mặc định cho sự kiện Đáy Giếng.")
+    @commands.command(name="dg_forum", help="[Admin/Owner] Đặt kênh Forum mặc định cho sự kiện THE WELL: BENEATH L CORP.")
     @commands.guild_only()
     async def dg_forum(self, ctx: commands.Context, channel: discord.ForumChannel):
         if not self._is_admin(ctx.author):
@@ -327,9 +329,9 @@ class DayGiengCog(commands.Cog):
         if ctx.guild.id in self.runs:
             self.runs[ctx.guild.id].forum_channel_id = channel.id
             self._persist()
-        await ctx.send(f"✅ Đã đặt kênh Forum cho **Đáy Giếng**: {channel.mention}")
+        await ctx.send(f"✅ Đã đặt kênh Forum cho **THE WELL: BENEATH L CORP**: {channel.mention}")
 
-    @commands.command(name="dg", aliases=["daygieng"], help="Mở Sảnh Chờ sự kiện cốt truyện Đáy Giếng (bản 6).")
+    @commands.command(name="dg", aliases=["daygieng"], help="Mở Sảnh Chờ sự kiện cốt truyện THE WELL: BENEATH L CORP (bản 6).")
     @commands.guild_only()
     async def dg(self, ctx: commands.Context):
         gid = ctx.guild.id
@@ -352,7 +354,7 @@ class DayGiengCog(commands.Cog):
             forum = ctx.guild.get_channel(forum_id)
             if isinstance(forum, discord.ForumChannel):
                 try:
-                    created = await forum.create_thread(name="Sảnh Chờ — Đáy Giếng", embed=emb, view=view)
+                    created = await forum.create_thread(name="Sảnh Chờ — THE WELL: BENEATH L CORP", embed=emb, view=view)
                     thread = created.thread
                     run.lobby_thread_id = thread.id
                     try:
@@ -362,24 +364,24 @@ class DayGiengCog(commands.Cog):
                     self._persist()
                     return await ctx.send(f"🕯️ Đã mở Sảnh Chờ trên Forum: {thread.mention}")
                 except Exception:
-                    LOG.warning("Không tạo được bài Forum cho Đáy Giếng, fallback về kênh hiện tại", exc_info=True)
+                    LOG.warning("Không tạo được bài Forum cho THE WELL: BENEATH L CORP, fallback về kênh hiện tại", exc_info=True)
 
         await ctx.send(embed=emb, view=view)
 
-    @commands.command(name="dg_status", help="Xem trạng thái lượt chạy Đáy Giếng hiện tại.")
+    @commands.command(name="dg_status", help="Xem trạng thái lượt chạy THE WELL: BENEATH L CORP hiện tại.")
     @commands.guild_only()
     async def dg_status(self, ctx: commands.Context):
         run = self.runs.get(ctx.guild.id)
         if run is None:
-            return await ctx.send("❌ Chưa có lượt chạy Đáy Giếng nào. Gõ `!dg` để mở Sảnh Chờ.", ephemeral=True)
+            return await ctx.send("❌ Chưa có lượt chạy THE WELL: BENEATH L CORP nào. Gõ `!dg` để mở Sảnh Chờ.", ephemeral=True)
         await ctx.send(embed=self._lobby_embed(run))
 
-    @commands.command(name="dg_quit", aliases=["dg_huy", "dg_reset"], help="Huỷ / thoát lượt chạy Đáy Giếng hiện tại và xoá bài Sảnh Chờ trên Forum.")
+    @commands.command(name="dg_quit", aliases=["dg_huy", "dg_reset"], help="Huỷ / thoát lượt chạy THE WELL: BENEATH L CORP hiện tại và xoá bài Sảnh Chờ trên Forum.")
     @commands.guild_only()
     async def dg_quit(self, ctx: commands.Context):
         run = self.runs.get(ctx.guild.id)
         if run is None:
-            return await ctx.send("❌ Hiện không có lượt chạy Đáy Giếng nào để huỷ.", ephemeral=True)
+            return await ctx.send("❌ Hiện không có lượt chạy THE WELL: BENEATH L CORP nào để huỷ.", ephemeral=True)
         if ctx.author.id != run.leader_id and not self._is_admin(ctx.author):
             return await ctx.send("❌ Chỉ đội trưởng hoặc Admin/Owner mới huỷ được lượt chạy.", ephemeral=True)
         # Dọn trận đánh event đang mở ở kênh hiện tại hoặc trong thread Sảnh Chờ (nếu có)
@@ -413,9 +415,9 @@ class DayGiengCog(commands.Cog):
                     await thread.delete()
                     post_deleted = True
                 except Exception:
-                    LOG.warning("Không xoá được post Forum Đáy Giếng %s", thread_id, exc_info=True)
+                    LOG.warning("Không xoá được post Forum THE WELL: BENEATH L CORP %s", thread_id, exc_info=True)
 
-        msg = "🛑 Đã huỷ lượt chạy **Đáy Giếng** hiện tại"
+        msg = "🛑 Đã huỷ lượt chạy **THE WELL: BENEATH L CORP** hiện tại"
         if post_deleted:
             msg += " và đã **xoá bài Sảnh Chờ trên Forum**"
         elif thread_id:
@@ -432,7 +434,7 @@ class DayGiengCog(commands.Cog):
             return
         await ctx.send(msg)
 
-    @commands.command(name="dg_cong", help="Bắt đầu / thử lại Cổng Vergilius (Đáy Giếng).")
+    @commands.command(name="dg_cong", help="Bắt đầu / thử lại Cổng Vergilius (THE WELL: BENEATH L CORP).")
     @commands.guild_only()
     async def dg_cong(self, ctx: commands.Context):
         run = self.runs.get(ctx.guild.id)
@@ -446,31 +448,30 @@ class DayGiengCog(commands.Cog):
         run.start_gate()
         self._persist()
 
-        intro = discord.Embed(title="🚪 Mở Màn: Người Gác Cổng", description=S.GATE_INTRO, color=0x992D22)
-        _apply_img(intro, "vergilius")
-        await channel.send(embed=intro)
-        await asyncio.sleep(S.DRAMATIC_PAUSE_SECONDS)
+        await cinema.play_beats(channel, CN.GATE_BEATS)
 
         for q in S.GATE_QUESTIONS:
             q_emb = discord.Embed(
                 title=q["title"],
-                description="Bình chọn trong **30 giây** (đa số thắng; hoà thì đội trưởng quyết).",
+                description="Bình chọn trong **30 giây** — phương án nhiều phiếu nhất thắng (**hoà phiếu sẽ tự động poll lại!**).",
                 color=0xC0392B,
             )
-            q_view = _GateQuestionView(run, q)
-            msg = await channel.send(embed=q_emb, view=q_view)
-            await q_view.resolved_event.wait()
-            res = run.answer_gate_question(q_view.chosen_key)
+            chosen_key, _counts = await cinema.run_poll(
+                channel,
+                options=[(o["key"], o["label"]) for o in q["options"]],
+                embed=q_emb,
+                allowed_voters=run.members,
+                timeout=S.GATE_QUESTION_TIMEOUT,
+                tag=f"gate_{q['id']}",
+            )
+            res = run.answer_gate_question(chosen_key)
             self._persist()
             res_emb = discord.Embed(
                 title=q["title"],
                 description=f"→ **{res['label']}** *(Niềm Tin `{res['delta']:+d}` → `{res['trust']}`)*\n\n**Vergilius:** {res['reply']}",
                 color=0x34495E,
             )
-            try:
-                await msg.edit(embed=res_emb, view=None)
-            except Exception:
-                await channel.send(embed=res_emb)
+            await channel.send(embed=res_emb)
 
         branch = run.gate_branch()
         if branch == "survive_hit":
@@ -524,12 +525,12 @@ class DayGiengCog(commands.Cog):
     # ------------------------------------------------------------------
     # Đợt 2–4: Chạy liền mạch Tầng 1 → 9 Ban → Huyết Vụ → Tầng 19 → Tầng 20 → Hậu kết
     # ------------------------------------------------------------------
-    @commands.command(name="dg_tiep", help="Chuyển sang cảnh / tầng tiếp theo của sự kiện Đáy Giếng.")
+    @commands.command(name="dg_tiep", help="Chuyển sang cảnh / tầng tiếp theo của sự kiện THE WELL: BENEATH L CORP.")
     @commands.guild_only()
     async def dg_tiep(self, ctx: commands.Context):
         run = self.runs.get(ctx.guild.id)
         if run is None:
-            return await ctx.send("❌ Chưa có lượt chạy Đáy Giếng. Gõ `!dg` trước nhé.", ephemeral=True)
+            return await ctx.send("❌ Chưa có lượt chạy THE WELL: BENEATH L CORP. Gõ `!dg` trước nhé.", ephemeral=True)
         if run.phase == "lobby" or run.phase == "gate":
             return await ctx.send("⚠️ Hãy vượt qua **Cổng Vergilius** trước (`!dg_cong`).", ephemeral=True)
         if run.phase == "ended":
@@ -593,7 +594,7 @@ class DayGiengCog(commands.Cog):
     async def dg_doi(self, ctx: commands.Context):
         run = self.runs.get(ctx.guild.id)
         if run is None:
-            return await ctx.send("❌ Chưa có lượt chạy Đáy Giếng. Gõ `!dg` trước nhé.", ephemeral=True)
+            return await ctx.send("❌ Chưa có lượt chạy THE WELL: BENEATH L CORP. Gõ `!dg` trước nhé.", ephemeral=True)
         if not run.recruited_elites:
             return await ctx.send("Chưa có Elite nào đi cùng. Hãy thuyết phục Elite ở các ban trước.", ephemeral=True)
         names = {e["key"]: e["name"] for e in S.ELITES}
@@ -613,7 +614,7 @@ class DayGiengCog(commands.Cog):
     async def dg_lamlai(self, ctx: commands.Context, scene: str = "boss_room"):
         run = self.runs.get(ctx.guild.id)
         if run is None:
-            return await ctx.send("❌ Chưa có lượt chạy Đáy Giếng. Gõ `!dg` trước nhé.", ephemeral=True)
+            return await ctx.send("❌ Chưa có lượt chạy THE WELL: BENEATH L CORP. Gõ `!dg` trước nhé.", ephemeral=True)
         if ctx.author.id != run.leader_id and not self._is_admin(ctx.author):
             return await ctx.send("❌ Chỉ đội trưởng hoặc Admin mới dùng Phiếu làm lại.", ephemeral=True)
         scene_key = scene.strip().lower()
@@ -626,12 +627,23 @@ class DayGiengCog(commands.Cog):
         self._persist()
         await ctx.send(f"🔄 Đã dùng **Phiếu làm lại** (còn `{run.redo_ticket}`). Đội có thể gõ `!dg_tiep` để chọn lại ban hiện tại.")
 
-    @commands.command(name="dg_danh", help="Mở trận đánh thật (DungeonRun) cho Boss/Elite của tầng Đáy Giếng hiện tại.")
+    @commands.command(name="dg_boss", help="Chiếu phân cảnh điện ảnh Boss Room 5 hồi (1..9). Bỏ trống = ban hiện tại.")
+    @commands.guild_only()
+    async def dg_boss(self, ctx: commands.Context, ban: int = 0):
+        run = self.runs.get(ctx.guild.id)
+        if run is None:
+            return await ctx.send("❌ Chưa có lượt chạy THE WELL: BENEATH L CORP. Gõ `!dg` trước nhé.", ephemeral=True)
+        idx = ban if 1 <= ban <= 9 else (run.chapter_index if 1 <= run.chapter_index <= 9 else 1)
+        await cinema.run_boss_room_cinematic(
+            ctx.channel, idx, run, persuaded=True, on_alert_change=self._persist
+        )
+
+    @commands.command(name="dg_danh", help="Mở trận đánh thật (DungeonRun) cho Boss/Elite của tầng THE WELL: BENEATH L CORP hiện tại.")
     @commands.guild_only()
     async def dg_danh(self, ctx: commands.Context, enemy_override: str = ""):
         run = self.runs.get(ctx.guild.id)
         if run is None:
-            return await ctx.send("❌ Chưa có lượt chạy Đáy Giếng. Gõ `!dg` trước nhé.", ephemeral=True)
+            return await ctx.send("❌ Chưa có lượt chạy THE WELL: BENEATH L CORP. Gõ `!dg` trước nhé.", ephemeral=True)
         if ctx.author.id != run.leader_id and not self._is_admin(ctx.author):
             return await ctx.send("❌ Chỉ đội trưởng hoặc Admin mới mở trận.", ephemeral=True)
 
@@ -671,7 +683,7 @@ class DayGiengCog(commands.Cog):
         enemy = drun.enemies[1]
         note = " *(chỉ số tạm)*" if enemy.get("is_temporary_profile") else ""
         emb = discord.Embed(
-            title=f"⚔️ Đáy Giếng — Vào Trận: {enemy['name']}",
+            title=f"⚔️ THE WELL: BENEATH L CORP — Vào Trận: {enemy['name']}",
             description=(
                 f"HP: **`{enemy['hp']}/{enemy['max_hp']}`** · Cảnh Báo: **`{run.alert}/5`**{note}\n"
                 f"Đội ra sân: **{len(players_info)}** người · Cờ: `event_tag=day_gieng`\n\n"
@@ -682,6 +694,7 @@ class DayGiengCog(commands.Cog):
         await ctx.send(embed=emb)
 
     async def _send_garion_scene(self, channel: discord.abc.Messageable, run: DayGiengRun) -> None:
+        await cinema.play_beats(channel, CN.FLOOR20_OPEN_BEATS)
         branch = run.garion_branch()
         ctrl = run.controllers.get("garion")
         ctrl_txt = "🤖 Bot" if ctrl is None else f"<@{ctrl}>"
@@ -1024,23 +1037,25 @@ class _RestView(discord.ui.View):
             roll_after = {5: 11, 6: 13, 7: 15, 8: 17}.get(self.ch["index"])
             if roll_after and self.run.roll_kali_corridor(roll_after):
                 self.cog._persist()
-                emb = discord.Embed(
-                    title="🩸 Tầng ???: Hành Lang Huyết Vụ",
-                    description=(
-                        f"Gắn Kết: **{res['bond']}/9**{key_txt}\n\n"
-                        "**Kali:** “Giết xong chúng sống lại. Cứu được một người thì ngày mai họ chết kiểu khác. Tôi nghỉ.”\n"
-                        "Chọn cách thuyết phục Huyết Vụ:"
-                    ),
-                    color=0xC0392B,
-                )
-                _apply_img(emb, "kali")
-                return await interaction.response.edit_message(embed=emb, view=_KaliView(self.cog, self.run))
+                await interaction.response.edit_message(content=f"✅ Hoàn thành Ban {self.ch['ban']} — Gắn Kết: **{res['bond']}/9**{key_txt}", embed=None, view=None)
+                if interaction.channel is not None:
+                    await cinema.play_beats(interaction.channel, CN.KALI_CORRIDOR_BEATS)
+                    emb = discord.Embed(
+                        title="🩸 Chọn cách thuyết phục Huyết Vụ",
+                        description="Cô không ngẩng lên. Bạn chọn:",
+                        color=0xC0392B,
+                    )
+                    _apply_img(emb, "kali")
+                    await interaction.channel.send(embed=emb, view=_KaliView(self.cog, self.run))
+                return
             emb = discord.Embed(
                 title=f"✅ Hoàn thành Ban {self.ch['ban']}",
-                description=f"Gắn Kết: **{res['bond']}/9**{key_txt}\n\n{self.run.status_summary()}\n\nGõ **`!dg_tiep`** để sang ban tiếp theo.",
+                description=f"Gắn Kết: **{res['bond']}/9**{key_txt}\n\n{self.run.status_summary()}\n\nGõ **`!dg_tiep`** để sang ban tiếp theo (hoặc **`!dg_boss {self.ch['index']}`** để xem lại phân cảnh Boss Room 5 hồi).",
                 color=0x2ECC71,
             )
             await interaction.response.edit_message(embed=emb, view=None)
+            if self.ch["index"] == 4 and interaction.channel is not None:
+                await cinema.play_beats(interaction.channel, CN.GARION_TRANSITION_BEATS)
 
         return callback
 
@@ -1241,6 +1256,8 @@ class _TrueEndingModal(discord.ui.Modal, title="Hậu kết: Dòng thứ mười
         emb = discord.Embed(title=title, description=f"{res['desc']}\n\n{self.run.status_summary()}", color=col)
         _apply_img(emb, "ending_true" if res["true_ending"] else "mira")
         await interaction.response.send_message(embed=emb)
+        if interaction.channel is not None:
+            await cinema.play_floor20_finale(interaction.channel, true_ending=bool(res["true_ending"]))
 
 
 class _FinalChoiceView(discord.ui.View):
