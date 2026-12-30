@@ -16,21 +16,59 @@ LOG = logging.getLogger("limbus.anhthe")
 PAGE = 25
 
 
-def preview(key: str) -> discord.File:
-    """2 thẻ cạnh nhau: Uptie III | Uptie IV, vẽ đúng như ở màn chọn đội."""
+def preview(key: str) -> tuple[discord.File, str]:
+    """2 thẻ cạnh nhau: Uptie III | Uptie IV, vẽ đúng như ở màn chọn đội.
+    Nếu 1 trong 2 thẻ là GIF động thì xuất preview GIF động, ngược lại xuất PNG."""
     w, h, gap = team_image.CARD_W, team_image.CARD_H, team_image.GAP
+    loaded = {}
+    max_len = 1
+    duration = 100
+    for stage in card_art.STAGES:
+        data = card_art.load_frames(key, stage, max_frames=40)
+        loaded[stage] = data
+        if data:
+            frames, dur = data
+            if len(frames) > max_len:
+                max_len = len(frames)
+                duration = dur
+
+    out = io.BytesIO()
+    if max_len > 1:
+        canvases: list[Image.Image] = []
+        for fi in range(max_len):
+            canvas = Image.new("RGB", (2 * w + 3 * gap, h + 2 * gap), (20, 14, 12))
+            for i, (stage, label) in enumerate(card_art.STAGES.items()):
+                x = gap + i * (w + gap)
+                data = loaded[stage]
+                if data is None:
+                    team_image._card(canvas, x, gap, title=label, note="Chưa có ảnh")
+                else:
+                    frames, _ = data
+                    team_image._card(canvas, x, gap, title=label, key=key, order=1, portrait=frames[fi % len(frames)])
+            canvases.append(canvas)
+        canvases[0].save(
+            out,
+            format="GIF",
+            save_all=True,
+            append_images=canvases[1:],
+            duration=duration,
+            loop=0,
+            optimize=True,
+        )
+        out.seek(0)
+        return discord.File(out, filename="card.gif"), "card.gif"
+
     canvas = Image.new("RGB", (2 * w + 3 * gap, h + 2 * gap), (20, 14, 12))
     for i, (stage, label) in enumerate(card_art.STAGES.items()):
         x = gap + i * (w + gap)
-        art = card_art.load(key, {key: stage}) if stage in card_art.stages(key) else None
-        if art is None:
+        data = loaded[stage]
+        if data is None:
             team_image._card(canvas, x, gap, title=label, note="Chưa có ảnh")
         else:
-            team_image._card(canvas, x, gap, title=label, key=key, order=1, portrait=art)
-    out = io.BytesIO()
+            team_image._card(canvas, x, gap, title=label, key=key, order=1, portrait=data[0][0])
     canvas.save(out, "PNG")
     out.seek(0)
-    return discord.File(out, filename="card.png")
+    return discord.File(out, filename="card.png"), "card.png"
 
 
 async def _dm(bot):
@@ -45,7 +83,9 @@ async def remember(bot, key: str, stage: str, deleted: bool = False) -> None:
         if deleted:
             await channel.send(f"CARDDEL|{key}|{stage}")
         else:
-            await channel.send(f"CARD|{key}|{stage}", file=discord.File(card_art.path(key, stage), filename="card.png"))
+            p = card_art.path(key, stage)
+            fname = "card.gif" if p.lower().endswith(".gif") else "card.png"
+            await channel.send(f"CARD|{key}|{stage}", file=discord.File(p, filename=fname))
     except (OSError, discord.HTTPException):
         LOG.warning("Không sao lưu được ảnh thẻ %s vào DM", key, exc_info=True)
 
@@ -113,17 +153,18 @@ class CardArtView(discord.ui.View):
                 button.callback = self._turn(step)
                 self.add_item(button)
 
-    def embed(self) -> discord.Embed:
+    def embed(self, filename: str = "card.png") -> discord.Embed:
         done = sum(1 for k in self.keys if card_art.stages(k))
         e = discord.Embed(title=f"🖼️ Ảnh thẻ — {IDENTITY_DB[self.key].name}",
-                          description=f"Bấm 📤 rồi gửi ảnh. Ảnh dọc tỉ lệ khoảng 2:3 là đẹp nhất.\n"
+                          description=f"Bấm 📤 rồi gửi ảnh/GIF động (tối đa **{card_art.MAX_UPLOAD // (1024 * 1024)} MB**). Tỉ lệ dọc ~2:3 là đẹp nhất.\n"
                                       f"Đã có ảnh: **{done}/{len(self.keys)}** ID.", color=0x8E44AD)
-        e.set_image(url="attachment://card.png")
+        e.set_image(url=f"attachment://{filename}")
         return e
 
     async def _redraw(self, interaction):
         self._build()
-        await interaction.response.edit_message(embed=self.embed(), view=self, attachments=[preview(self.key)])
+        pf, fname = preview(self.key)
+        await interaction.response.edit_message(embed=self.embed(fname), view=self, attachments=[pf])
 
     def _turn(self, step):
         async def callback(interaction):
@@ -156,7 +197,7 @@ class CardArtView(discord.ui.View):
                 message = await self.bot.wait_for("message", check=check, timeout=120)
                 attachment = message.attachments[0]
                 if attachment.size > card_art.MAX_UPLOAD:
-                    raise ValueError("ảnh lớn hơn 8 MB")
+                    raise ValueError(f"ảnh lớn hơn {card_art.MAX_UPLOAD // (1024 * 1024)} MB")
                 card_art.save(key, stage, await attachment.read())
                 await remember(self.bot, key, stage)
             except asyncio.TimeoutError:
@@ -167,7 +208,8 @@ class CardArtView(discord.ui.View):
             finally:
                 self.waiting = False
             self._build()
-            await panel.edit(embed=self.embed(), view=self, attachments=[preview(self.key)])
+            pf, fname = preview(self.key)
+            await panel.edit(embed=self.embed(fname), view=self, attachments=[pf])
             await interaction.followup.send(f"✅ Đã lưu ảnh {card_art.STAGES[stage]} cho **{IDENTITY_DB[key].name}**.")
         return callback
 
@@ -222,7 +264,8 @@ class CardArtCog(commands.Cog):
         if key and key not in IDENTITY_DB:
             return await ctx.send("❌ Không có ID này. Gõ `!anhthe` rồi chọn trong menu.")
         view = CardArtView(self.bot, ctx.author.id, key or min(IDENTITY_DB, key=lambda k: IDENTITY_DB[k].name.lower()))
-        await ctx.send(embed=view.embed(), view=view, file=preview(view.key))
+        pf, fname = preview(view.key)
+        await ctx.send(embed=view.embed(fname), view=view, file=pf)
 
 
 async def setup(bot):
