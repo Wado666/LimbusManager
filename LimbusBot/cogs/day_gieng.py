@@ -374,7 +374,7 @@ class DayGiengCog(commands.Cog):
             return await ctx.send("❌ Chưa có lượt chạy Đáy Giếng nào. Gõ `!dg` để mở Sảnh Chờ.", ephemeral=True)
         await ctx.send(embed=self._lobby_embed(run))
 
-    @commands.command(name="dg_quit", aliases=["dg_huy", "dg_reset"], help="Huỷ / thoát lượt chạy Đáy Giếng hiện tại để bắt đầu lại.")
+    @commands.command(name="dg_quit", aliases=["dg_huy", "dg_reset"], help="Huỷ / thoát lượt chạy Đáy Giếng hiện tại và xoá bài Sảnh Chờ trên Forum.")
     @commands.guild_only()
     async def dg_quit(self, ctx: commands.Context):
         run = self.runs.get(ctx.guild.id)
@@ -382,16 +382,55 @@ class DayGiengCog(commands.Cog):
             return await ctx.send("❌ Hiện không có lượt chạy Đáy Giếng nào để huỷ.", ephemeral=True)
         if ctx.author.id != run.leader_id and not self._is_admin(ctx.author):
             return await ctx.send("❌ Chỉ đội trưởng hoặc Admin/Owner mới huỷ được lượt chạy.", ephemeral=True)
-        # Dọn trận đánh event đang mở ở kênh hiện tại (nếu có)
+        # Dọn trận đánh event đang mở ở kênh hiện tại hoặc trong thread Sảnh Chờ (nếu có)
         active_d = getattr(self.bot, "active_dungeons", {})
-        cur = active_d.get(ctx.channel.id)
-        if cur is not None and getattr(cur, "event_tag", None) == "day_gieng":
-            active_d.pop(ctx.channel.id, None)
+        for ch_id in (ctx.channel.id, run.lobby_thread_id, run.lobby_channel_id):
+            if not ch_id:
+                continue
+            cur = active_d.get(ch_id)
+            if cur is not None and getattr(cur, "event_tag", None) == "day_gieng":
+                active_d.pop(ch_id, None)
+
+        thread_id = run.lobby_thread_id
+        origin_channel_id = run.lobby_channel_id
+        in_deleted_thread = bool(thread_id and ctx.channel.id == thread_id)
+
         run.phase = "ended"
         run.ending = "Đã huỷ"
         self.runs.pop(ctx.guild.id, None)
         self._persist()
-        await ctx.send("🛑 Đã huỷ lượt chạy **Đáy Giếng** hiện tại (và dọn trận event nếu đang mở). Gõ **`!dg`** bất cứ lúc nào để mở lượt mới!")
+
+        post_deleted = False
+        if thread_id:
+            thread = ctx.guild.get_channel_or_thread(thread_id)
+            if thread is None:
+                try:
+                    thread = await self.bot.fetch_channel(thread_id)
+                except Exception:
+                    thread = None
+            if thread is not None:
+                try:
+                    await thread.delete()
+                    post_deleted = True
+                except Exception:
+                    LOG.warning("Không xoá được post Forum Đáy Giếng %s", thread_id, exc_info=True)
+
+        msg = "🛑 Đã huỷ lượt chạy **Đáy Giếng** hiện tại"
+        if post_deleted:
+            msg += " và đã **xoá bài Sảnh Chờ trên Forum**"
+        elif thread_id:
+            msg += " (không xoá được bài Forum — kiểm tra quyền `Manage Threads` của bot hoặc bài đã bị xoá)"
+        msg += ". Gõ **`!dg`** bất cứ lúc nào để mở lượt mới!"
+
+        if in_deleted_thread and post_deleted:
+            origin = ctx.guild.get_channel(origin_channel_id) if origin_channel_id else None
+            if origin is not None:
+                try:
+                    await origin.send(msg)
+                except Exception:
+                    pass
+            return
+        await ctx.send(msg)
 
     @commands.command(name="dg_cong", help="Bắt đầu / thử lại Cổng Vergilius (Đáy Giếng).")
     @commands.guild_only()
