@@ -26,8 +26,10 @@ from core.models import (
 from data.defense_skills import get_guard_skill, is_counter
 from data.identities import IDENTITY_DB
 
-AUTO_DELETE_SECONDS = 180.0
-EDIT_INTERVAL_SECONDS = 1.0
+AUTO_DELETE_SECONDS = 180.0        # 3 phút cho !attack / !focus / !block / !skill / !ego
+SLOTS_AUTO_DELETE_SECONDS = 420.0  # 7 phút riêng cho !slots
+EDIT_INTERVAL_SECONDS = 1.0        # 1 giây mỗi lần lật xu / đổi frame
+SKILL_TRANSITION_SECONDS = 30.0    # 30 giây dừng ở kết quả mỗi Ô để GIF chạy hết trước khi chuyển Skill khác
 
 
 def _fmt_coins(states: list[str]) -> str:
@@ -189,7 +191,12 @@ def _build_action_frames(
     return frames
 
 
-async def _play_frames(ctx: Any, frames: list[discord.Embed] | list[list[discord.Embed]]) -> discord.Message | None:
+async def _play_frames(
+    ctx: Any,
+    frames: list[discord.Embed] | list[list[discord.Embed]],
+    delays: list[float] | None = None,
+    delete_after: float = AUTO_DELETE_SECONDS,
+) -> discord.Message | None:
     if not frames:
         return None
     first = frames[0]
@@ -197,9 +204,10 @@ async def _play_frames(ctx: Any, frames: list[discord.Embed] | list[list[discord
         msg = await ctx.send(embeds=first)
     else:
         msg = await ctx.send(embed=first)
-    _schedule_delete(msg, AUTO_DELETE_SECONDS)
-    for frame in frames[1:]:
-        await asyncio.sleep(EDIT_INTERVAL_SECONDS)
+    _schedule_delete(msg, delete_after)
+    for idx, frame in enumerate(frames[1:], start=1):
+        wait_s = delays[idx] if (delays and idx < len(delays)) else EDIT_INTERVAL_SECONDS
+        await asyncio.sleep(wait_s)
         try:
             if isinstance(frame, list):
                 await msg.edit(embeds=frame)
@@ -330,19 +338,24 @@ async def run_rp_action(
             return e
 
         paired_frames: list[list[discord.Embed]] = []
+        frame_delays: list[float] = []
         # Pha 1: tung tốc độ cho cả N Ô (1 embed)
         for rev in range(1, n_slots + 1):
             paired_frames.append([_make_slot_embed(None, rev, 0)])
+            frame_delays.append(EDIT_INTERVAL_SECONDS)
         # Pha 2: lần lượt chạy từng Ô 1..N (2 embed: Slots + Tung xu của Ô hiện tại)
         for s_idx, sp in enumerate(slot_plans):
-            for c_frame in sp["frames"]:
+            for c_idx, c_frame in enumerate(sp["frames"]):
                 done_now = s_idx + 1 if c_frame is sp["frames"][-1] else s_idx
                 paired_frames.append([
                     _make_slot_embed(None if done_now > s_idx else s_idx, n_slots, done_now),
                     c_frame,
                 ])
+                # Dừng 30s trước khi chuyển sang Ô/Skill kế tiếp để GIF chạy hết
+                is_first_of_next_skill = (s_idx > 0 and c_idx == 0)
+                frame_delays.append(SKILL_TRANSITION_SECONDS if is_first_of_next_skill else EDIT_INTERVAL_SECONDS)
 
-        await _play_frames(ctx, paired_frames)
+        await _play_frames(ctx, paired_frames, delays=frame_delays, delete_after=SLOTS_AUTO_DELETE_SECONDS)
         return True
 
     if action == "attack":
