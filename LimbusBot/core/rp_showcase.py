@@ -106,7 +106,6 @@ def _build_action_frames(
     # Tung xu thật (mặc định SP 0 -> 50% ngửa)
     flips = [random.random() < 0.5 for _ in range(n)]
     target_desc = f" lên **{target_name}**" if target_name else ""
-    footer_txt = "🎭 Roleplay · Tự xoá sau 3 phút"
 
     frames: list[discord.Embed] = []
 
@@ -123,7 +122,6 @@ def _build_action_frames(
     )
     if image_url:
         e0.set_image(url=image_url)
-    e0.set_footer(text=footer_txt)
     frames.append(e0)
 
     # Frame 1..n: Lật từng xu mỗi 1 giây
@@ -186,7 +184,6 @@ def _build_action_frames(
                 e.add_field(name="✨ Hiệu Ứng / Chi Tiết", value="\n".join(extra_lines)[:1024], inline=False)
         if image_url:
             e.set_image(url=image_url)
-        e.set_footer(text=footer_txt)
         frames.append(e)
 
     return frames
@@ -250,7 +247,6 @@ async def run_rp_action(
             img = _pick_valid_url(getattr(char, "image_url", None))
             if img:
                 e.set_image(url=img)
-            e.set_footer(text="🎭 Roleplay · Tự xoá sau 3 phút")
             frames.append(e)
         await _play_frames(ctx, frames)
         return True
