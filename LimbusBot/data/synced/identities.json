@@ -80,7 +80,7 @@
     "df": "50-80",
     "speed": "30% extra turn",
     "resists": "Slash: 0.2x\nPierce: 0.2x\nBlunt: 0.2x",
-    "skills": "**Fairy:** 2 Dice, 12-21 DMG, 0 CD\n\n**Chain:** 1 Dice, 27-48 DMG, 0 CD\n\n**Pillar:** 2 Dice, 24-36 DMG, 0 CD\n\n**Lock:** 1 Dice, 27-60 DMG, 0 CD\n\n**Shockwave:** 3 Dice, 30-50 DMG, 0 CD",
+    "skills": "**Fairy \u0026 Lock:** 3 Dice, 20-56 DMG, 0 CD\n**Chain \u0026 Executioners:** 3 Dice, 24-60 DMG, 0 CD\n**Pillar:** 4 Dice, 22-62 DMG, 0 CD\n**Shockwave:** 3 Dice, 30-78 DMG, 0 CD\n**Pillar of the Arbiter:** 5 Dice, 30-105 DMG, 0 CD",
     "is_restricted_boss": true,
     "can_burn": false,
     "image_url": "https://cdn.discordapp.com/attachments/1517544848918450191/1587690301579989012/nhan_vat_tach_nen.gif?ex=6b35db51\u0026is=6b3489d1\u0026hm=0c401eacacc444ec49a2f28d67403da7a5f29ac0e2cb0787458136b9871c65a5\u0026",
