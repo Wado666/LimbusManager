@@ -24,7 +24,7 @@ def preview(key: str) -> tuple[discord.File, str]:
     max_len = 1
     duration = 100
     for stage in card_art.STAGES:
-        data = card_art.load_frames(key, stage, max_frames=40)
+        data = card_art.load_frames(key, stage, max_frames=24)
         loaded[stage] = data
         if data:
             frames, dur = data
@@ -53,7 +53,8 @@ def preview(key: str) -> tuple[discord.File, str]:
             append_images=canvases[1:],
             duration=duration,
             loop=0,
-            optimize=True,
+            disposal=2,
+            optimize=False,
         )
         out.seek(0)
         return discord.File(out, filename="card.gif"), "card.gif"
@@ -161,10 +162,11 @@ class CardArtView(discord.ui.View):
         e.set_image(url=f"attachment://{filename}")
         return e
 
-    async def _redraw(self, interaction):
+    async def _redraw(self, interaction: discord.Interaction):
+        await interaction.response.defer()
         self._build()
-        pf, fname = preview(self.key)
-        await interaction.response.edit_message(embed=self.embed(fname), view=self, attachments=[pf])
+        pf, fname = await asyncio.to_thread(preview, self.key)
+        await interaction.edit_original_response(embed=self.embed(fname), view=self, attachments=[pf])
 
     def _turn(self, step):
         async def callback(interaction):
@@ -198,7 +200,8 @@ class CardArtView(discord.ui.View):
                 attachment = message.attachments[0]
                 if attachment.size > card_art.MAX_UPLOAD:
                     raise ValueError(f"ảnh lớn hơn {card_art.MAX_UPLOAD // (1024 * 1024)} MB")
-                card_art.save(key, stage, await attachment.read())
+                raw = await attachment.read()
+                await asyncio.to_thread(card_art.save, key, stage, raw)
                 await remember(self.bot, key, stage)
             except asyncio.TimeoutError:
                 return await interaction.followup.send("⌛ Hết giờ, bấm 📤 lại nhé.")
@@ -208,7 +211,7 @@ class CardArtView(discord.ui.View):
             finally:
                 self.waiting = False
             self._build()
-            pf, fname = preview(self.key)
+            pf, fname = await asyncio.to_thread(preview, self.key)
             await panel.edit(embed=self.embed(fname), view=self, attachments=[pf])
             await interaction.followup.send(f"✅ Đã lưu ảnh {card_art.STAGES[stage]} cho **{IDENTITY_DB[key].name}**.")
         return callback
@@ -264,7 +267,7 @@ class CardArtCog(commands.Cog):
         if key and key not in IDENTITY_DB:
             return await ctx.send("❌ Không có ID này. Gõ `!anhthe` rồi chọn trong menu.")
         view = CardArtView(self.bot, ctx.author.id, key or min(IDENTITY_DB, key=lambda k: IDENTITY_DB[k].name.lower()))
-        pf, fname = preview(view.key)
+        pf, fname = await asyncio.to_thread(preview, view.key)
         await ctx.send(embed=view.embed(fname), view=view, file=pf)
 
 
