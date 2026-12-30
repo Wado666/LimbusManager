@@ -110,6 +110,15 @@
         "Pillar": "https://cdn.discordapp.com/attachments/1517544848918450191/1587695835481772126/2MQ9Soh6hTRuzN39.gif?ex=6b35e079\u0026is=6b348ef9\u0026hm=370a5fa648f6f696954bdd183ae46e07ca14e8dad4d152e3400cbf74dfd8b13d\u0026",
         "Shockwave": "https://cdn.discordapp.com/attachments/1517544848918450191/1587696227330298058/4bMQSbF55sktj1Rl.gif?ex=6b35e0d6\u0026is=6b348f56\u0026hm=a8569156a8ec06182bbd9352db9d9c6a4685c6e38efc4a3b0f5cb9c04ed1ec77\u0026",
         "Pillar of the Arbiter": "https://cdn.discordapp.com/attachments/1517544848918450191/1587696458411544597/ontYje9Naekgjact.gif?ex=6b35e10d\u0026is=6b348f8d\u0026hm=dce7eaeca08c551bc6d19fbe9cb118708a9b7d49ba0b07ffe9ea58cb21ae3ec7\u0026"
+      },
+      "npc_profile": {
+        "hidden_stats": true,
+        "immortal": true,
+        "hide_ego": true,
+        "fixed_clash_base": 999,
+        "fixed_coin_power": 999,
+        "fixed_defense_base": 999,
+        "fixed_damage": 999
       }
     }
   },

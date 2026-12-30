@@ -6,8 +6,11 @@ from core.clash_bridge import COIN_UNBREAKABLE
 from core.status_effects import ensure_status, queue_next_turn
 
 
+GARION_KEYS = (K.KEY, "arbiter - garion")
+
+
 def is_garion(e: dict) -> bool:
-    return (e.get("identity_key") or e.get("equip_key")) == K.KEY and not e.get("is_boss_part")
+    return (e.get("identity_key") or e.get("equip_key")) in GARION_KEYS and not e.get("is_boss_part")
 
 
 def state(e: dict) -> dict:
