@@ -3824,11 +3824,10 @@ class CombatCog(commands.Cog):
         author = ctx.author
         mode, key, game = self.find_battle(ctx.channel.id, author.id)
         if game is None:
-            if opponent is not None:
-                mode, key, game = await self._try_start_world_pvp(ctx, opponent)
-                if game is None: return
-            else:
-                return await ctx.send("❌ Không ở trong trận!", ephemeral=True)
+            from core import rp_showcase
+            return await rp_showcase.run_rp_action(
+                ctx, action="attack", id_key=self.player_equips.get(author.id), target_member=opponent
+            )
 
         if await self._room_lobby_locked(ctx, mode, key): return
         if game.players[author.id].get("is_afk"): return await ctx.send("❌ Bạn đang AFK! Bấm nút ở cảnh báo trước để tiếp tục.", ephemeral=True)
@@ -3878,11 +3877,10 @@ class CombatCog(commands.Cog):
         author = ctx.author
         mode, key, game = self.find_battle(ctx.channel.id, author.id)
         if game is None:
-            if opponent is not None:
-                mode, key, game = await self._try_start_world_pvp(ctx, opponent)
-                if game is None: return
-            else:
-                return await ctx.send("❌ Không ở trong trận!", ephemeral=True)
+            from core import rp_showcase
+            return await rp_showcase.run_rp_action(
+                ctx, action="focus", id_key=self.player_equips.get(author.id), target_member=opponent
+            )
 
         if await self._room_lobby_locked(ctx, mode, key): return
         if game.players[author.id].get("is_afk"): return await ctx.send("❌ Bạn đang AFK! Bấm nút ở cảnh báo trước để tiếp tục.", ephemeral=True)
@@ -3992,10 +3990,15 @@ class CombatCog(commands.Cog):
 
     @commands.command(name="block", description="Phòng thủ/Chặn kỹ năng")
     @app_commands.describe(target="Số thứ tự Quái muốn đỡ (bỏ trống = đỡ mọi Quái). Rodion: Fuck Off! nhắm quái đó")
-    async def block(self, ctx: commands.Context, target: int = None):
+    async def block(self, ctx: commands.Context, target: TargetOrOpponent = None):
         author = ctx.author
         mode, key, game = self.find_battle(ctx.channel.id, author.id)
-        if game is None: return await ctx.send("❌ Không ở trong trận!", ephemeral=True)
+        if game is None:
+            from core import rp_showcase
+            _tgt_member = target if isinstance(target, (discord.Member, discord.User)) else None
+            return await rp_showcase.run_rp_action(
+                ctx, action="block", id_key=self.player_equips.get(author.id), target_member=_tgt_member
+            )
         if await self._room_lobby_locked(ctx, mode, key): return
 
         if game.players[author.id].get("is_afk"): return await ctx.send("❌ Bạn đang AFK! Bấm nút ở cảnh báo trước để tiếp tục.", ephemeral=True)
@@ -4129,11 +4132,10 @@ class CombatCog(commands.Cog):
         author = ctx.author
         mode, key, game = self.find_battle(ctx.channel.id, author.id)
         if game is None:
-            if opponent is not None:
-                mode, key, game = await self._try_start_world_pvp(ctx, opponent)
-                if game is None: return
-            else:
-                return await ctx.send("❌ Không ở trong trận!", ephemeral=True)
+            from core import rp_showcase
+            return await rp_showcase.run_rp_action(
+                ctx, action="skill", id_key=self.player_equips.get(author.id), target_member=opponent, skill_query=skill_name
+            )
 
         if await self._room_lobby_locked(ctx, mode, key): return
         if game.players[author.id].get("is_afk"): return await ctx.send("❌ Bạn đang AFK! Bấm nút ở cảnh báo trước để tiếp tục.", ephemeral=True)
@@ -4427,9 +4429,15 @@ class CombatCog(commands.Cog):
         await self._check_and_auto_result(ctx, ctx.author, mode, key, game)
 
     @commands.command(name="slots", aliases=["o", "slot"], help="Xem Ô + Speed của bạn VÀ của Quái, Ô nào nhắm Ô nào")
-    async def slots_cmd(self, ctx: commands.Context, enemy: typing.Optional[int] = None):
+    async def slots_cmd(self, ctx: commands.Context, enemy: TargetOrOpponent = None):
         mode, key, game = self.find_battle(ctx.channel.id, ctx.author.id)
         if game is None or mode != "pve" or not hasattr(game, "slot_overview"):
+            if game is None:
+                from core import rp_showcase
+                _tgt_member = enemy if isinstance(enemy, (discord.Member, discord.User)) else None
+                return await rp_showcase.run_rp_action(
+                    ctx, action="slots", id_key=self.player_equips.get(ctx.author.id), target_member=_tgt_member
+                )
             return await ctx.send("❌ Chỉ dùng được khi đang trong Dungeon!", ephemeral=True)
         self.__dict__.setdefault("_slot_ctx", {})[ctx.author.id] = ctx   # để nút 🎯/💥 tự chạy chuỗi Clash khi gán hết Ô
         if multi_id.is_multi(game):   # 👥 xem Ô của CẢ đội
@@ -4880,11 +4888,10 @@ class CombatCog(commands.Cog):
         author = ctx.author
         mode, key, game = self.find_battle(ctx.channel.id, author.id)
         if game is None:
-            if opponent is not None:
-                mode, key, game = await self._try_start_world_pvp(ctx, opponent)
-                if game is None: return
-            else:
-                return await ctx.send("❌ Không ở trong trận!", ephemeral=True)
+            from core import rp_showcase
+            return await rp_showcase.run_rp_action(
+                ctx, action="ego", id_key=self.player_equips.get(author.id), target_member=opponent
+            )
 
         if await self._room_lobby_locked(ctx, mode, key): return
         if game.players[author.id].get("is_afk"): return await ctx.send("❌ Bạn đang AFK! Bấm nút ở cảnh báo trước để tiếp tục.", ephemeral=True)

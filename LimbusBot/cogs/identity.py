@@ -159,9 +159,6 @@ def unit_stats_embed(run, uid) -> discord.Embed:
     lines = [_hp_line,
              f"🎲 {'???' if _npcp.is_hidden(p) else p.get('dice', '?')} · 🧠 SP {p.get('sanity', 0)} ({sanity_tag(p.get('sanity', 0))})"
              f" · 🎰 Ô đã gán {total - run.slots_remaining(uid)}/{total}"]
-    _np_badge = _npcp.badge_text(p)
-    if _np_badge:
-        lines.append(f"👑 {_np_badge}")
     if has_hardblood(key):
         lines.append(f"🩸 Hardblood {p.get('hardblood', 0)}")
     if has_poise(key):
@@ -793,9 +790,6 @@ class IdentityCog(commands.Cog):
             embed.add_field(name="Tốc Độ", value="???" if _m_hidden else speed_text(equip_key, char), inline=False)
             embed.add_field(name="Kháng Tính", value="???" if _m_hidden else annotate_resists_with_damage_badges(char.resists), inline=False)
             add_field_chunked(embed, "Kỹ Năng", _npcp.mask_skills_text(equip_key, skills_display) if _m_hidden else skills_display)
-            _m_np_badge = _npcp.badge_text(equip_key)
-            if _m_np_badge:
-                embed.add_field(name="👑 Hồ Sơ NPC / Đặc Biệt", value=_m_np_badge, inline=False)
             _m_img = char.block_image_url
             if live_player:
                 try:
@@ -1048,9 +1042,6 @@ class IdentityCog(commands.Cog):
             embed.add_field(name="Tốc Độ", value="???" if _id_hidden else speed_text(equip_key, char), inline=False)
             embed.add_field(name="Kháng Tính", value="???" if _id_hidden else annotate_resists_with_damage_badges(char.resists), inline=False)
             add_field_chunked(embed, "Kỹ Năng", _npcp.mask_skills_text(equip_key, skills_display) if _id_hidden else skills_display)
-            _np_badge = _npcp.badge_text(equip_key)
-            if _np_badge:
-                embed.add_field(name="👑 Hồ Sơ NPC / Đặc Biệt", value=_np_badge, inline=False)
             if has_hardblood(equip_key) and live_player is not None:
                 embed.add_field(
                     name="🩸 Hardblood (Nội Tại)",
