@@ -36,15 +36,44 @@ async def send_media_beat(channel: discord.abc.Messageable, info: dict[str, Any]
     return await channel.send(content=f"> 🎬 **[{label}]**\n> {text.replace(chr(10), chr(10) + '> ')}")
 
 
+def _split_rp_chunks(text: str) -> list[str]:
+    """Tách văn bản thành từng dòng thoại riêng, nhưng giữ nguyên khối code block ```...``` thành 1 tin nhắn."""
+    chunks: list[str] = []
+    in_fence = False
+    fence_buf: list[str] = []
+    for raw in str(text).splitlines():
+        stripped = raw.strip()
+        if stripped.startswith("```"):
+            if in_fence:
+                fence_buf.append(raw)
+                chunks.append("\n".join(fence_buf))
+                fence_buf = []
+                in_fence = False
+            else:
+                in_fence = True
+                fence_buf = [raw]
+            continue
+        if in_fence:
+            fence_buf.append(raw)
+        elif stripped:
+            chunks.append(stripped)
+    if fence_buf:
+        chunks.append("\n".join(fence_buf))
+    return chunks
+
+
 async def _send_line_by_line(channel: discord.abc.Messageable, text: str, *, speed: float = 1.0, last_wait: float = 0.0) -> None:
-    """Tách đoạn văn theo từng dòng không rỗng và gửi từng dòng một với nhịp nghỉ vừa đọc."""
-    lines = [ln.strip() for ln in str(text).splitlines() if ln.strip()]
-    if not lines:
+    """Tách đoạn văn theo từng dòng không rỗng và gửi từng dòng một (code block giữ nguyên 1 khối)."""
+    chunks = _split_rp_chunks(text)
+    if not chunks:
         return
-    for idx, line in enumerate(lines):
-        await channel.send(content=line)
-        if idx < len(lines) - 1:
-            pause = max(1.4, min(3.2, 0.9 + len(line) * 0.025)) * speed
+    for idx, chunk in enumerate(chunks):
+        await channel.send(content=chunk)
+        if idx < len(chunks) - 1:
+            if chunk.startswith("```"):
+                pause = 1.6 * speed
+            else:
+                pause = max(1.4, min(3.2, 0.9 + len(chunk) * 0.025)) * speed
         else:
             pause = last_wait
         if pause > 0:

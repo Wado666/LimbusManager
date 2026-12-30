@@ -81,20 +81,21 @@ class _RememberedNameModal(discord.ui.Modal, title="Kể tên một người b�
     async def on_submit(self, interaction: discord.Interaction):
         res = self.run.resolve_gate_persuasion("name", str(self.name_input.value))
         self.cog._persist()
+        await interaction.response.send_message(content=f"-# Đã gõ tên: **{res.get('name', self.name_input.value)}**", ephemeral=True)
+        if interaction.channel is None:
+            return
         if res["passed"]:
-            emb = discord.Embed(
-                title="🚪 Cánh cửa mở ra",
-                description=(
-                    f"Bạn đã gõ: **{res['name']}**\n\n"
-                    f"**Vergilius:** {res['reply']}\n\n"
-                    f"{S.GATE_PASS_LINE}\n\n"
-                    f"{self.run.status_summary()}"
+            await cinema.send_rp_block(
+                interaction.channel,
+                (
+                    f"*Bạn đã gõ: **{res['name']}***\n"
+                    f"**Vergilius:** {res['reply']}\n"
+                    f"**Vergilius:** {S.GATE_PASS_LINE}\n"
+                    f"-# Gõ !dg_tiep để bước vào Tầng 1 · !dg_status để xem chỉ số."
                 ),
-                color=0x2ECC71,
             )
         else:
-            emb = discord.Embed(title="❌ Thất bại", description=res["reply"], color=0xE74C3C)
-        await interaction.response.send_message(embed=emb)
+            await cinema.send_rp_block(interaction.channel, f"-# {res['reply']}")
 
 
 class _GatePersuasionView(discord.ui.View):
@@ -125,19 +126,27 @@ class _GatePersuasionView(discord.ui.View):
             self.stop()
             res = self.run.resolve_gate_persuasion(opt_key)
             self.cog._persist()
+            await interaction.response.edit_message(view=None)
+            if interaction.channel is None:
+                return
             if res["passed"]:
-                emb = discord.Embed(
-                    title="🚪 Cánh cửa mở ra",
-                    description=f"**Vergilius:** {res['reply']}\n\n{S.GATE_PASS_LINE}\n\n{self.run.status_summary()}",
-                    color=0x2ECC71,
+                await cinema.send_rp_block(
+                    interaction.channel,
+                    (
+                        f"*Cánh cửa mở ra.*\n"
+                        f"**Vergilius:** {res['reply']}\n"
+                        f"**Vergilius:** {S.GATE_PASS_LINE}\n"
+                        f"-# Gõ !dg_tiep để bước vào Tầng 1 · !dg_status để xem chỉ số."
+                    ),
                 )
             else:
-                emb = discord.Embed(
-                    title="↩️ Quay về Sảnh Chờ",
-                    description=f"**Vergilius:** {res['reply']}\n\nThất bại ở cổng. Đội có thể chuẩn bị lại và thử `!dg_cong` sau.",
-                    color=0xE74C3C,
+                await cinema.send_rp_block(
+                    interaction.channel,
+                    (
+                        f"**Vergilius:** {res['reply']}\n"
+                        f"-# Thất bại ở cổng. Đội có thể chuẩn bị lại và thử !dg_cong sau."
+                    ),
                 )
-            await interaction.response.edit_message(embed=emb, view=None)
 
         return callback
 
@@ -930,34 +939,34 @@ class DayGiengCog(commands.Cog):
         await cinema.play_beats(channel, CN.FLOOR20_OPEN_BEATS)
         branch = run.garion_branch()
         ctrl = run.controllers.get("garion")
-        ctrl_txt = "🤖 Bot" if ctrl is None else f"<@{ctrl}>"
+        ctrl_txt = "Bot" if ctrl is None else f"<@{ctrl}>"
+        garion_img = _get_scene_image("garion")
+        if garion_img:
+            await channel.send(content=garion_img)
         if branch == "A":
-            stages = "\n".join(f"• **Lượt {a}–{b}:** `{name}` — {desc}" for a, b, name, desc in C.GARION_BRANCH_A_STAGES)
-            emb = discord.Embed(
-                title="Tầng 20 · Trọng Tài — Nhánh A: Đêm không có Huyết Vụ",
-                description=(
-                    f"**Garion · Arbiter of The Head** · Chỉ số `???` · Điều khiển: {ctrl_txt}\n\n"
-                    "**Vergilius:** “Mười lượt. Ta mua cho các người mười lượt. Đừng phí vào việc nhìn lưng ta.”\n\n"
-                    f"{stages}\n\n"
-                    "Kết thúc lượt 10: Vergilius ném Cành Vàng ra sau để đội rút lui và **giữ lại Thẻ Tên** cho lần sau."
+            stages = "\n".join(f"-# Lượt {a}–{b} · {name} — {desc}" for a, b, name, desc in C.GARION_BRANCH_A_STAGES)
+            await cinema.send_rp_block(
+                channel,
+                (
+                    f"```ansi\n[HỆ THỐNG] Tầng 20 · Trọng Tài · Nhánh A: Đêm không có Huyết Vụ\n```\n"
+                    f"-# Garion · Arbiter of The Head · Điều khiển: {ctrl_txt}\n"
+                    "**Vergilius:** “Mười lượt. Ta mua cho các người mười lượt. Đừng phí vào việc nhìn lưng ta.”\n"
+                    f"{stages}\n"
+                    "-# Kết thúc lượt 10: Vergilius ném Cành Vàng ra sau để đội rút lui và giữ lại Thẻ Tên."
                 ),
-                color=0x7B241C,
             )
-            _apply_img(emb, "garion")
-            return await channel.send(embed=emb, view=_FinishBranchAView(self, run))
+            return await channel.send(view=_FinishBranchAView(self, run))
 
-        emb = discord.Embed(
-            title="Tầng 20 · Trọng Tài — Nhánh B: Huyết Vụ (Pha 1)",
-            description=(
-                f"**Garion · Arbiter of The Head** · Chỉ số `???` · Điều khiển: {ctrl_txt}\n\n"
-                "• **Pha 1 (Cuộc săn):** Kali đánh chính diện. Người chơi phá `Lock` & `Chain` để kéo Garion xuống **35% HP**.\n"
-                "• Khi trận đánh thật (`!dg_danh`) kéo Garion xuống **≤ 35% HP**, Pha 2 tự kích hoạt!\n"
-                "• Hoặc bấm nút bên dưới để chạy ngay **Pha 2 (10 cột trụ) → Đối thoại Kali → Pha 3 (Mimicry cuối)**."
+        await cinema.send_rp_block(
+            channel,
+            (
+                f"```ansi\n[HỆ THỐNG] Tầng 20 · Trọng Tài · Nhánh B: Huyết Vụ (Pha 1)\n```\n"
+                f"-# Garion · Arbiter of The Head · Điều khiển: {ctrl_txt}\n"
+                "*Kali đánh chính diện. Người chơi phá Lock & Chain để kéo Garion xuống 35% HP.*\n"
+                "-# Khi trận đánh thật (!dg_danh) kéo Garion ≤ 35% HP, Pha 2 tự kích hoạt — hoặc bấm nút bên dưới để chuyển pha."
             ),
-            color=0x992D22,
         )
-        _apply_img(emb, "garion")
-        await channel.send(embed=emb, view=_GarionPhase2TriggerView(self, run))
+        await channel.send(view=_GarionPhase2TriggerView(self, run))
 
 
 class _MiraModal(discord.ui.Modal, title="Gọi tên cô thư ký ca đêm"):
@@ -971,12 +980,22 @@ class _MiraModal(discord.ui.Modal, title="Gọi tên cô thư ký ca đêm"):
     async def on_submit(self, interaction: discord.Interaction):
         res = self.run.meet_mira(str(self.name_input.value))
         self.cog._persist()
-        emb = discord.Embed(
-            title="✅ Mira nhập đội!" if res["ok"] else "❌ Chưa đúng",
-            description=res["reply"] + ("\n\nGõ **`!dg_tiep`** để sang **Ban Điều Khiển (Tầng 2)**." if res["ok"] else ""),
-            color=0x2ECC71 if res["ok"] else 0xE74C3C,
-        )
-        await interaction.response.send_message(embed=emb)
+        await interaction.response.send_message(content=f"-# Đã gọi tên: **{self.name_input.value}**", ephemeral=True)
+        if interaction.channel is None:
+            return
+        if res["ok"]:
+            await cinema.send_rp_block(
+                interaction.channel,
+                (
+                    f"*{res['reply']}*\n"
+                    "-# Mira đã nhập đội. Gõ !dg_tiep để sang Ban Điều Khiển (Tầng 2)."
+                ),
+            )
+        else:
+            await cinema.send_rp_block(
+                interaction.channel,
+                f"-# {res['reply']}",
+            )
 
 
 class _MiraView(discord.ui.View):
@@ -1377,22 +1396,106 @@ class _GarionPhase2TriggerView(discord.ui.View):
             return
         self.done = True
         self.stop()
+        await interaction.response.edit_message(view=None)
+        channel = interaction.channel
+        if channel is None:
+            return
+
         from core import day_gieng_garion as G
         pr = G.compute_pillar_resolution(self.run.recruited_elites, len(self.run.members))
-        quotes_txt = "\n".join(f"• {q}" for q in pr["quotes"]) if pr["quotes"] else "• *(Không có Elite đi cùng — đội gánh trọn 10 cột!)*"
-        emb = discord.Embed(
-            title="🏛️ Pha 2: Mười cột trụ (Mốc 35% HP)",
-            description=(
-                "Garion bật cười, lần đầu đứng hẳn dậy. **Mười cột trụ** xuyên qua cả mười ban. Vergilius bị ghim xuống.\n\n"
-                f"**Elite chặn cột (`{pr['elite_blocked']}/10`):**\n{quotes_txt}\n\n"
-                f"**Cột thiếu do đội chịu thay:** `{pr['player_absorbed']}` cột.\n\n"
-                "Kali đã mất một mắt. Cô quay lưng về phía các bạn:\n"
-                "**Kali:** *“Này. Nói thật đi, các người từ sau này đến đúng không? Sau hôm nay… tụi nó có ổn không?”*"
+        quotes_txt = "\n".join(f"-# {q}" for q in pr["quotes"]) if pr["quotes"] else "-# (Không có Elite đi cùng — đội gánh trọn 10 cột!)"
+        p_img = _get_scene_image("pillars_10")
+        if p_img:
+            await channel.send(content=p_img)
+        await cinema.send_rp_block(
+            channel,
+            (
+                "```ansi\n[HỆ THỐNG] Pha 2 · Mười cột trụ · Mốc 35% HP\n```\n"
+                "*Garion bật cười, lần đầu đứng hẳn dậy. Mười cột trụ xuyên qua cả mười ban. Vergilius bị ghim xuống.*\n"
+                f"{quotes_txt}\n"
+                f"-# Elite chặn cột: {pr['elite_blocked']}/10 · Cột đội chịu thay: {pr['player_absorbed']}\n"
+                "*Kali đã mất một mắt. Cô quay lưng về phía các bạn.*\n"
+                "**Kali:** “Này. Nói thật đi, các người từ sau này đến đúng không? Sau hôm nay… tụi nó có ổn không?”"
             ),
-            color=0xC0392B,
         )
-        _apply_img(emb, "pillars_10")
-        await interaction.response.edit_message(embed=emb, view=_KaliDialogueView(self.cog, self.run, pr["player_absorbed"]))
+
+        # Native Discord Poll cho đối thoại Kali
+        k_choice, _ = await cinema.run_poll(
+            channel,
+            prompt="Trả lời Kali:",
+            options=[
+                ("fine", "Ổn cả."),
+                ("remember", "Không. Nhưng có người còn nhớ."),
+                ("stop", "Đừng đánh nữa."),
+                ("cards", "Đọc Thẻ Tên (+Manifest cho Mimicry)"),
+            ],
+            allowed_voters=self.run.members,
+            timeout=45.0,
+            tag="kali_dialogue",
+        )
+        k_choice = k_choice or "remember"
+        answered_remembered = k_choice in ("remember", "cards")
+        cards_read = k_choice == "cards"
+        lead_map = {
+            "fine": "**Kali:** “Nói dối dở quá.”\n-# Không có hiệu ứng.",
+            "remember": "**Kali:** “Vậy đủ rồi.”\n-# +Power cho đòn cuối!",
+            "stop": "*Cô mỉm cười và vẫn bước lên.*",
+            "cards": f"*Bạn đọc lên {len(self.run.cards)} Thẻ Tên.*\n-# Mỗi tên thêm 1 lớp Manifest cho Mimicry!",
+        }
+        cards_for_manifest = len(self.run.cards) if cards_read else 0
+        ms = G.compute_mimicry_strike(
+            cards_for_manifest,
+            answered_remembered=answered_remembered,
+            bond=self.run.bond,
+            pillar_absorbed=pr["player_absorbed"],
+        )
+        m_img = _get_scene_image("mimicry_final")
+        if m_img:
+            await channel.send(content=m_img)
+        detail = "\n".join(f"-# {ln}" for ln in ms["lines"])
+        await cinema.send_rp_block(
+            channel,
+            (
+                f"{lead_map[k_choice]}\n"
+                "```ansi\n[HỆ THỐNG] Pha 3 · Đòn Mimicry cuối\n```\n"
+                f"{detail}\n"
+                f"*{ms['narration']}*"
+            ),
+        )
+
+        # Native Discord Poll cho Lựa Chọn Cuối
+        final_key, _ = await cinema.run_poll(
+            channel,
+            prompt="Lựa chọn cuối — Đừng nhắm mắt:",
+            options=[(o["key"], o["label"]) for o in C.FINAL_CHOICES],
+            allowed_voters=self.run.members,
+            timeout=60.0,
+            tag="final_choice",
+        )
+        final_key = final_key or "stay_watch"
+        if final_key == "stay_watch":
+            await cinema.send_rp_block(channel, "-# *Bấm nút bên dưới để gọi tên ở dòng thứ mười một.*")
+            return await channel.send(view=_TrueEndingButtonView(self.cog, self.run))
+
+        res = self.run.finalize_ending(final_key)
+        self.cog._persist()
+        await cinema.send_rp_block(
+            channel,
+            f"```ansi\n[KẾT CỤC] {res['ending']}\n```\n*{res['desc']}*",
+        )
+
+
+class _TrueEndingButtonView(discord.ui.View):
+    def __init__(self, cog: DayGiengCog, run: DayGiengRun):
+        super().__init__(timeout=180)
+        self.cog = cog
+        self.run = run
+
+    @discord.ui.button(label="Gọi tên dòng thứ mười một", style=discord.ButtonStyle.success, emoji="📓")
+    async def open_modal(self, interaction: discord.Interaction, button: discord.ui.Button):
+        if interaction.user.id not in self.run.members:
+            return await interaction.response.send_message("❌ Bạn không ở trong đội.", ephemeral=True)
+        await interaction.response.send_modal(_TrueEndingModal(self.cog, self.run))
 
 
 class _KaliDialogueView(discord.ui.View):
@@ -1465,12 +1568,16 @@ class _FinishBranchAView(discord.ui.View):
     async def finish(self, interaction: discord.Interaction, button: discord.ui.Button):
         res = self.run.finalize_ending("walk_away")
         self.cog._persist()
-        emb = discord.Embed(
-            title=f"📖 Kết cục: {res['ending']}",
-            description=f"Đội rút lui thành công ở lượt 10, giữ lại **{len(self.run.cards)}/10 Thẻ Tên**.\n\n{res['desc']}",
-            color=0x34495E,
-        )
-        await interaction.response.edit_message(embed=emb, view=None)
+        await interaction.response.edit_message(view=None)
+        if interaction.channel is not None:
+            await cinema.send_rp_block(
+                interaction.channel,
+                (
+                    f"```ansi\n[KẾT CỤC] {res['ending']}\n```\n"
+                    f"*Đội rút lui thành công ở lượt 10, giữ lại {len(self.run.cards)}/10 Thẻ Tên.*\n"
+                    f"*{res['desc']}*"
+                ),
+            )
 
 
 class _TrueEndingModal(discord.ui.Modal, title="Hậu kết: Dòng thứ mười một"):
@@ -1484,13 +1591,22 @@ class _TrueEndingModal(discord.ui.Modal, title="Hậu kết: Dòng thứ mười
     async def on_submit(self, interaction: discord.Interaction):
         res = self.run.finalize_ending("stay_watch", mira_typed_name=str(self.mira_input.value))
         self.cog._persist()
-        col = 0xF1C40F if res["true_ending"] else 0x5D6D7E
-        title = f"🌟 Kết cục thật: {res['ending']}" if res["true_ending"] else f"📖 Kết cục: {res['ending']}"
-        emb = discord.Embed(title=title, description=f"{res['desc']}\n\n{self.run.status_summary()}", color=col)
-        _apply_img(emb, "ending_true" if res["true_ending"] else "mira")
-        await interaction.response.send_message(embed=emb)
-        if interaction.channel is not None:
-            await cinema.play_floor20_finale(interaction.channel, true_ending=bool(res["true_ending"]))
+        await interaction.response.send_message(content=f"-# Đã viết tên: **{self.mira_input.value}**", ephemeral=True)
+        if interaction.channel is None:
+            return
+        end_img = _get_scene_image("ending_true" if res["true_ending"] else "mira")
+        if end_img:
+            await interaction.channel.send(content=end_img)
+        tag = "KẾT CỤC THẬT" if res["true_ending"] else "KẾT CỤC"
+        await cinema.send_rp_block(
+            interaction.channel,
+            (
+                f"```ansi\n[{tag}] {res['ending']}\n```\n"
+                f"*{res['desc']}*\n"
+                f"-# {len(self.run.cards)}/10 Thẻ Tên · {len(self.run.all_keys)}/9 Chìa Khóa · Gắn Kết {self.run.bond}/9"
+            ),
+        )
+        await cinema.play_floor20_finale(interaction.channel, true_ending=bool(res["true_ending"]))
 
 
 class _FinalChoiceView(discord.ui.View):
