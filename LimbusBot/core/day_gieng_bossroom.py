@@ -428,8 +428,117 @@ async def post_boss_room_turn_update(bot: Any, drun: Any, buf: dict[str, Any] | 
         LOG.warning("Không gửi được cập nhật lượt vào Boss Room %s", dg_run.boss_room_thread_id, exc_info=True)
 
 
+# Poll sinh tử giữa trận RIÊNG cho từng bộ kit / nhân vật (áp dụng cả 20 tầng)
+MIDFIGHT_POLLS: dict[str, dict[str, Any]] = {
+    "vergilius": {
+        "prompt": "Vergilius siết chặt Gladius — ánh mắt đỏ khoá thẳng vào đội! Làm gì?",
+        "options": [
+            ("clash_head", "Đứng thẳng đón ánh mắt (dồn lực clash)", {"pw_team": 2}, "*Vergilius khẽ gật đầu — sát khí dâng cao nhưng đòn đội vững hơn.* **(+2 Power đội)**"),
+            ("step_back", "Lùi nửa bước, giữ đội hình thở", {"sp_team": 12}, "*Cả đội lấy lại nhịp thở trước áp lực của Huyết Dạ.* **(+12 SP đội)**"),
+            ("name_it", "Nhắc tới lý do bước vào L Corp", {"pw_enemy": -2}, "*Lưỡi Gladius khựng lại một thoáng rất nhỏ.* **(-2 Power Vergilius)**"),
+        ],
+    },
+    "kali": {
+        "prompt": "Huyết Vụ xoay đại kiếm, sẵn sàng chẻ ngang hành lang! Đội sẽ làm gì?",
+        "options": [
+            ("match_pace", "Bám theo nhịp kiếm của cô", {"pw_team": 2}, "*“Tốt. Ít ra các người không chạy.”* **(+2 Power đội)**"),
+            ("cover_flank", "Khoá hai bên sườn chặn Dị Thể tràn vào", {"hp_pct_team": 0.15}, "*Khoảng thở hiếm hoi giữa biển đỏ.* **(+15% HP đội)**"),
+            ("quiet_breath", "Lặng lẽ đứng sau lưng giữ vững tinh thần", {"sp_team": 15}, "*Vai cô thả lỏng hơn đôi chút.* **(+15 SP đội)**"),
+        ],
+    },
+    "garion": {
+        "prompt": "Garion đặt ấm trà xuống. Những sợi Lock & Fairy bắt đầu khép lại quanh đội!",
+        "options": [
+            ("break_lock", "Dồn toàn lực chặt đứt sợi Lock trước!", {"pw_team": 2}, "*Những mắt xích rạn nứt dưới đòn đồng loạt.* **(+2 Power đội)**"),
+            ("dont_blink", "Mở to mắt nhìn thẳng — không quay đi", {"sp_team": 18, "pw_enemy": -1}, "*Garion khẽ nhướng mày: “Khá lắm.”* **(+18 SP, -1 Power địch)**"),
+            ("read_names", "Đọc to những Thẻ Tên đã nhặt được", {"hp_pct_team": 0.12, "pw_team": 1}, "*Mặt bàn trà rung lên khe khẽ.* **(+12% HP, +1 Power đội)**"),
+        ],
+    },
+    "lantern_don": {
+        "prompt": "Ngọn đèn của Don bùng sáng giữa hành lang tối — nó đang dụ đội bước vào bẫy!",
+        "options": [
+            ("cover_eyes", "Che mắt, đánh theo tiếng chân", {"pw_enemy": -2}, "*Don chưng hửng vì không ai bị ánh đèn hút lại.* **(-2 Power Don)**"),
+            ("follow_light", "Gọi tên hiệp sĩ để giữ ánh đèn dịu xuống", {"sp_team": 14}, "*Ngọn đèn ngừng chao đảo, ấm trở lại.* **(+14 SP đội)**"),
+            ("snuff_lure", "Phá tan bóng ảo trước ngọn đèn", {"pw_team": 2}, "*Lớp sương vàng vỡ tan!* **(+2 Power đội)**"),
+        ],
+    },
+    "talisman": {
+        "prompt": "Lá bùa trên tay Sinclair đỏ rực — cậu ta sắp không phân biệt được địch và ta!",
+        "options": [
+            ("call_name", "Gọi lớn tên Sinclair!", {"pw_enemy": -2, "sp_team": 8}, "*Tay cậu khựng lại giữa không trung.* **(-2 Power địch, +8 SP)**"),
+            ("hold_talisman", "Giữ chặt cổ tay ngăn lá bùa bùng nổ", {"hp_pct_team": 0.15}, "*Vết bỏng dịu lại, cả đội giữ được máu.* **(+15% HP đội)**"),
+            ("share_truth", "Chấp nhận nỗi sợ rồi xông lên", {"pw_team": 2}, "*Ánh mắt cậu tỉnh táo trở lại trong khoảnh khắc.* **(+2 Power đội)**"),
+        ],
+    },
+    "sloshing_ishmael": {
+        "prompt": "Chiếc thùng rỗng trên vai Ishmael rung lắc dữ dội — mùi cồn đặc quánh cả phòng!",
+        "options": [
+            ("ground_self", "Nín thở, đứng thấp tránh sóng nước", {"pw_enemy": -2}, "*Cơn sóng đổ sập sượt qua đầu cả đội.* **(-2 Power địch)**"),
+            ("sober_voice", "Nói sự thật thay vì an ủi giả tạo", {"sp_team": 15}, "*Ishmael im bặt, thôi không bịt tai nữa.* **(+15 SP đội)**"),
+            ("break_barrel", "Đánh vỡ thùng rỗng chặn nhịp hồi sức", {"pw_team": 2}, "*Gỗ mục văng tung toé trên quầy.* **(+2 Power đội)**"),
+        ],
+    },
+    "regret_faust": {
+        "prompt": "Tiếng chuông điện thoại trong phòng 8 reo chói tai — Faust chuẩn bị tung chiêu quá tải!",
+        "options": [
+            ("pick_phone", "Nhấc ống nghe lên ngắt nhịp tính toán", {"pw_enemy": -2}, "*Đường dây lặng đi đúng hai nhịp thở.* **(-2 Power địch)**"),
+            ("stay_calm", "Giữ bình tĩnh bỏ qua tiếng nhiễu", {"sp_team": 14, "cleanse_team": True}, "*Đầu óc cả đội nhẹ hẳn.* **(+14 SP, gỡ debuff nhẹ)**"),
+            ("break_board", "Đập tan bảng tính ba mươi bảy phương án", {"pw_team": 2}, "*Bụi phấn bay mù mịt!* **(+2 Power đội)**"),
+        ],
+    },
+    "in the name of love and hate - don quixote": {
+        "prompt": "Đôi mắt Don chuyển đỏ vì hận thù — cô chuẩn bị phóng tia sáng quét sạch phòng!",
+        "options": [
+            ("no_promise", "Không hứa suông — chỉ khẳng định đang ở đây", {"pw_enemy": -2, "sp_team": 10}, "*Tia sáng yếu đi rõ rệt.* **(-2 Power địch, +10 SP)**"),
+            ("shield_chairs", "Đứng chắn trước hai chiếc ghế gỗ nhỏ", {"hp_pct_team": 0.18}, "*Đội vững vàng bảo vệ điều cô trân trọng.* **(+18% HP đội)**"),
+            ("meet_gaze", "Đón lấy đòn đánh bằng tất cả thực lực", {"pw_team": 2}, "*Ánh thép va vào ánh sáng tóe lửa!* **(+2 Power đội)**"),
+        ],
+    },
+    "the sword sharpened with tears - rodion": {
+        "prompt": "Rodion siết thanh đại kiếm lạnh buốt — cô nhất quyết không nhường chiếc ghế trống!",
+        "options": [
+            ("side_step", "Tránh khỏi đường chém thẳng rồi phản công", {"pw_team": 2}, "*Khoảng trống mở ra ngay dưới sống kiếm!* **(+2 Power đội)**"),
+            ("honor_coat", "Nhắc tới chiếc áo khoác đỏ trên ghế", {"pw_enemy": -2}, "*Bàn tay Rodion hơi chùng xuống.* **(-2 Power địch)**"),
+            ("hold_line", "Lấy lại hơi thở sau loạt chém dồn dập", {"sp_team": 14}, "*Đội ổn định nhịp thở kịp thời.* **(+14 SP đội)**"),
+        ],
+    },
+    "magic_bullet_outis": {
+        "prompt": "Outis nạp viên đạn đồng thứ sáu — nòng súng bắt đầu lia qua cả đội hình!",
+        "options": [
+            ("spread_out", "Tản đội hình giảm thương vong lan", {"hp_pct_team": 0.15}, "*Viên đạn sượt qua vai thay vì xuyên thẳng.* **(+15% HP đội)**"),
+            ("step_together", "Đứng cạnh nhau không bỏ lại ai", {"pw_enemy": -2, "sp_team": 10}, "*Outis khẽ khựng lại trước câu hỏi cũ.* **(-2 Power địch, +10 SP)**"),
+            ("rush_muzzle", "Lao vào áp sát trước khi kịp bóp cò", {"pw_team": 2}, "*Đội khoá góc bắn hoàn hảo!* **(+2 Power đội)**"),
+        ],
+    },
+    "solemn_lament": {
+        "prompt": "Đàn bướm trắng phủ kín màn hình — tiếng súng đôi vang lên từ hàng quan tài!",
+        "options": [
+            ("listen_silence", "Lắng nghe tiếng bướm để đọc hướng đạn", {"pw_enemy": -2}, "*Loạt đạn thứ nhất trật khỏi đội hình.* **(-2 Power địch)**"),
+            ("grieve_with", "Đặt tay lên ngực, không lẩn tránh nỗi buồn", {"sp_team": 16}, "*Nhịp tim cả đội chậm lại, rõ ràng hơn.* **(+16 SP đội)**"),
+            ("shatter_coffins", "Đánh bật nắp quan tài để áp sát Yi Sang", {"pw_team": 2}, "*Bướm trắng tán loạn khắp căn phòng!* **(+2 Power đội)**"),
+        ],
+    },
+    "ardor_blossom": {
+        "prompt": "Chiếc gàu kéo ngôi sao bùng cháy — nhiệt độ quanh mép giếng tăng vọt!",
+        "options": [
+            ("hold_rope", "Nắm chặt sợi ròng rọc giữ ánh sáng lại", {"hp_pct_team": 0.15, "sp_team": 10}, "*Ánh lửa không thiêu đốt mà sưởi ấm cả đội.* **(+15% HP, +10 SP)**"),
+            ("brace_heat", "Tản khỏi tâm vụ nổ hoa lửa", {"pw_enemy": -2}, "*Sóng nhiệt lướt qua phía trên.* **(-2 Power địch)**"),
+            ("push_through", "Xuyên thẳng qua màn lửa tiến công!", {"pw_team": 2}, "*Đòn đánh xuyên phá ánh sao!* **(+2 Power đội)**"),
+        ],
+    },
+    "_default": {
+        "prompt": "Dị Thể L Corp quá tải buồng giam — tín hiệu cảnh báo nhấp nháy đỏ!",
+        "options": [
+            ("push", "Dồn lực trấn áp trước khi nó vỡ phong toả!", {"pw_team": 2}, "*Cả đội dồn toàn lực lao lên!* **(+2 Power đội)**"),
+            ("guard", "Củng cố hàng ngũ & ổn định tinh thần", {"sp_team": 12}, "*Tinh thần đội vững vàng trở lại.* **(+12 SP đội)**"),
+            ("observe", "Đọc nhịp công kích để giảm áp lực", {"pw_enemy": -1}, "*Áp lực từ Dị Thể hạ xuống.* **(-1 Power địch)**"),
+        ],
+    },
+}
+
+
 async def maybe_trigger_midfight_poll(bot: Any, control_channel: Any, drun: Any, outcome: dict[str, Any]) -> None:
-    """Khi Boss lần đầu rơi xuống ≤ 50% HP, khoá post điều khiển và mở Poll lựa chọn sinh tử (3 phút)."""
+    """Khi Boss/Elite lần đầu rơi xuống ≤ 50% HP, khoá post điều khiển và mở Poll sinh tử RIÊNG theo bộ kit (3 phút)."""
     if outcome.get("cleared") or outcome.get("wiped"):
         return
     if getattr(drun, "bossroom_midpoll_done", False):
@@ -450,7 +559,7 @@ async def maybe_trigger_midfight_poll(bot: Any, control_channel: Any, drun: Any,
     if cog is not None:
         ctrl_id = getattr(drun, "multi_control_id", None) or getattr(control_channel, "id", None)
         for r in getattr(cog, "runs", {}).values():
-            if ctrl_id and (r.active_thread_id == ctrl_id or r.lobby_thread_id == ctrl_id):
+            if ctrl_id and (r.control_thread_id == ctrl_id or r.active_thread_id == ctrl_id or r.lobby_thread_id == ctrl_id):
                 dg_run = r
                 break
 
@@ -463,37 +572,63 @@ async def maybe_trigger_midfight_poll(bot: Any, control_channel: Any, drun: Any,
         if cog is not None and dg_run is not None and guild is not None:
             await cog.wipe_run_posts(guild, dg_run, "Quá **3 phút** không ai bỏ phiếu quyết định sinh tử giữa trận!")
 
+    kit_key = _pick_combat_line_key(enemy)
+    poll_cfg = MIDFIGHT_POLLS.get(kit_key) or MIDFIGHT_POLLS["_default"]
+
+    # Gửi Poll ngay trên post truyện (hoặc control_channel nếu không có post truyện) để người chơi vote mượt
+    poll_channel = control_channel
+    if dg_run is not None and guild is not None and dg_run.active_thread_id:
+        story_ch = guild.get_channel_or_thread(dg_run.active_thread_id)
+        if story_ch is not None:
+            poll_channel = story_ch
+
     await cinema.send_rp_block(
-        control_channel,
+        poll_channel,
         format_drama_callout("charge", enemy["name"], "Đội chỉ có **3 phút** để quyết định hướng hành động!"),
     )
     picked, _ = await cinema.run_poll(
-        control_channel,
-        prompt=f"{enemy['name']} đang đổi nhịp! Đội sẽ làm gì?",
-        options=[
-            ("push", "Dồn lực phản công! (+2 Power tạm thời)"),
-            ("guard", "Củng cố đội hình & che đồng minh (+SP hồi)"),
-            ("observe", "Quan sát sơ hở của địch (giảm nhẹ áp lực)"),
-        ],
+        poll_channel,
+        prompt=poll_cfg["prompt"],
+        options=[(k, lbl) for k, lbl, _eff, _rep in poll_cfg["options"]],
         allowed_voters=voters,
         timeout=180.0,
-        tag="midfight_poll",
+        tag=f"midfight_{kit_key}",
         lock_while_voting=True,
         on_timeout_wipe=_wipe_on_timeout,
     )
     if picked is None:
         return
-    if picked == "push":
+    chosen = next((row for row in poll_cfg["options"] if row[0] == picked), poll_cfg["options"][0])
+    _k, _lbl, eff, reply = chosen
+
+    if eff.get("pw_team"):
         for p in drun.players.values():
             if p.get("hp", 0) > 0:
-                p["pw_delta"] = int(p.get("pw_delta", 0) or 0) + 2
-        await cinema.send_rp_block(control_channel, "*Cả đội dồn toàn lực lao lên!* **(+2 Power)**")
-    elif picked == "guard":
+                p["pw_delta"] = int(p.get("pw_delta", 0) or 0) + int(eff["pw_team"])
+    if eff.get("sp_team"):
         for p in drun.players.values():
             if p.get("hp", 0) > 0:
-                p["sanity"] = min(45, int(p.get("sanity", 0) or 0) + 10)
-        await cinema.send_rp_block(control_channel, "*Tổ đội siết chặt hàng ngũ, tinh thần vững vàng trở lại!* **(+10 SP)**")
-    else:
-        enemy["pw_delta"] = int(enemy.get("pw_delta", 0) or 0) - 1
-        await cinema.send_rp_block(control_channel, "*Đội đọc được nhịp thở của kẻ địch — áp lực giảm xuống!* **(-1 Power địch)**")
+                p["sanity"] = min(45, int(p.get("sanity", 0) or 0) + int(eff["sp_team"]))
+    if eff.get("hp_pct_team"):
+        pct = float(eff["hp_pct_team"])
+        for p in drun.players.values():
+            if p.get("hp", 0) > 0:
+                mhp = max(1, int(p.get("max_hp", 1)))
+                p["hp"] = min(mhp, int(p["hp"]) + int(round(mhp * pct)))
+    if eff.get("pw_enemy"):
+        enemy["pw_delta"] = int(enemy.get("pw_delta", 0) or 0) + int(eff["pw_enemy"])
+    if eff.get("cleanse_team"):
+        for p in drun.players.values():
+            st = p.get("status")
+            if isinstance(st, dict):
+                for dk in ("burn", "bleed", "tremor"):
+                    if st.get(dk, 0) > 0:
+                        st[dk] = max(0, int(st[dk]) - 2)
+
+    await cinema.send_rp_block(poll_channel, reply)
+    if poll_channel is not control_channel:
+        try:
+            await cinema.send_rp_block(control_channel, reply)
+        except Exception:
+            pass
 

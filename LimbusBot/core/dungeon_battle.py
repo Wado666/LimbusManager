@@ -1036,15 +1036,25 @@ class DungeonRun:
         ]
 
     def apply_story_ally_ai(self) -> list[int]:
-        """Tự chọn chiêu & nối dây cho mọi đồng minh cốt truyện (Elite/Vergilius/Kali) còn sống."""
+        """Tự chọn chiêu, nối dây & GÁN HẾT Ô (slots_used + slot_queue) cho mọi đồng minh cốt truyện."""
         acted: list[int] = []
         for uid, p in self.players.items():
-            if p.get("is_story_ally") and p["hp"] > 0 and p["action"] is None:
-                try:
+            if not p.get("is_story_ally") or p["hp"] <= 0:
+                continue
+            try:
+                rem = max(0, self.slots_remaining(uid))
+                if rem == 0 and p["action"] is not None:
+                    continue
+                if rem == 0:
                     self._roll_random_action_for(uid)
                     acted.append(uid)
-                except Exception:
-                    pass
+                    continue
+                for _ in range(rem):
+                    self._roll_random_action_for(uid)
+                    self.use_slot(uid)
+                acted.append(uid)
+            except Exception:
+                pass
         return acted
 
     def story_ally_defeat_state(self) -> str | None:

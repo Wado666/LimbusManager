@@ -2211,12 +2211,14 @@ class _BattleGateView(discord.ui.View):
         if not ok:
             return await interaction.followup.send(msg, ephemeral=True)
         self.started = True
-        self.finish_battle.disabled = False
+        self.start_abno_battle.disabled = True
+        self.start_battle.disabled = True
+        self.finish_battle.disabled = True  # Khoá nút xanh khi đang đánh — thắng trận tự dẫn tiếp
         try:
             await interaction.message.edit(view=self)
         except Exception:
             pass
-        await interaction.followup.send(f"☣️ Đã gọi Dị Thể **{msg}** từ sổ quản thúc L Corp cũ! Đánh xong thì bấm **Đã đánh xong / Tiếp tục**.", ephemeral=True)
+        await interaction.followup.send(f"☣️ Đã gọi Dị Thể **{msg}** từ sổ quản thúc L Corp cũ! Đánh xong cốt truyện sẽ **tự động tiếp tục**.", ephemeral=True)
 
     @discord.ui.button(label="Vào trận (DungeonRun)", style=discord.ButtonStyle.danger, emoji="⚔️")
     async def start_battle(self, interaction: discord.Interaction, button: discord.ui.Button):
@@ -2229,12 +2231,14 @@ class _BattleGateView(discord.ui.View):
         if not ok:
             return await interaction.followup.send(msg, ephemeral=True)
         self.started = True
-        self.finish_battle.disabled = False
+        self.start_abno_battle.disabled = True
+        self.start_battle.disabled = True
+        self.finish_battle.disabled = True  # Khoá nút xanh khi đang đánh — thắng trận tự dẫn tiếp
         try:
             await interaction.message.edit(view=self)
         except Exception:
             pass
-        await interaction.followup.send(f"⚔️ Đã mở trận **{msg}**! Đánh xong thì bấm **Đã đánh xong / Tiếp tục**.", ephemeral=True)
+        await interaction.followup.send(f"⚔️ Đã mở trận **{msg}**! Đánh xong cốt truyện sẽ **tự động tiếp tục**.", ephemeral=True)
 
     @discord.ui.button(label="Đã đánh xong / Tiếp tục", style=discord.ButtonStyle.success, emoji="✅")
     async def finish_battle(self, interaction: discord.Interaction, button: discord.ui.Button):
@@ -2330,14 +2334,14 @@ class _GateFightOrPersuadeView(discord.ui.View):
         if not ok:
             return await interaction.followup.send(msg, ephemeral=True)
         self.fought = True
-        if self._btn_pass is not None:
-            self._btn_pass.disabled = False
-            try:
-                await interaction.message.edit(view=self)
-            except Exception:
-                pass
+        button.disabled = True
+        # Giữ nút xanh KHOÁ khi đang đánh — chỉ mở lại khi thật sự hạ/trụ xong hoặc combat tự dẫn tiếp
+        try:
+            await interaction.message.edit(view=self)
+        except Exception:
+            pass
         await interaction.followup.send(
-            f"⚔️ Đã mở trận thử thách với **{msg}** (`HP: ???`)! Trụ qua / đánh xong thì bấm nút đi tiếp hoặc thuyết phục.",
+            f"⚔️ Đã mở trận thử thách với **{msg}** (`HP: ???`)! Thắng trận, cốt truyện sẽ **tự động đóng phòng & dẫn vào Tầng 1**.",
             ephemeral=True,
         )
 
