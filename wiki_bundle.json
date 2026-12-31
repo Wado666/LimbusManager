@@ -1,6 +1,6 @@
 ﻿{
   "bundleVersion": 1,
-  "generatedAtUtc": "2026-12-31T08:36:17.0657409Z",
+  "generatedAtUtc": "2026-12-31T08:45:33.1934132Z",
   "sinners": [
     {
       "key": "yi sang",
@@ -473,7 +473,7 @@
       "def": "89",
       "speed": "Speed g\u1ED1c 6-8",
       "resists": "Slash: 1.0x\nPierce: 1.0x\nBlunt: 1.0x",
-      "skillsSummary": "**Heated Puncture:** 3 Dice, 14-20 DMG, 0 CD\n**Scorching Incision:** 3 Dice, 15-21 DMG, 0 CD\n**Following the Flow:** 3 Dice, 18-24 DMG, 1 CD\n**I Shall Open the Path:** 3 Dice, 21-30 DMG, 2 CD\n**Silence:** 4 Dice, 23-35 DMG, 3 CD",
+      "skillsSummary": "**Heated Puncture:** 3 Dice, 14-20 DMG, 0 CD\n**Scorching Incision:** 3 Dice, 15-21 DMG, 0 CD\n**Following the Flow:** 3 Dice, 18-24 DMG, 0 CD\n**I Shall Open the Path:** 3 Dice, 21-30 DMG, 0 CD\n**Silence:** 4 Dice, 23-35 DMG, 0 CD",
       "isRestrictedBoss": true,
       "canBurn": false,
       "idleImageUrl": "https://limbuscompany.wiki.gg/images/Vergilius_Idle_Sprite.png",
@@ -482,7 +482,7 @@
       "blockImageUrl": "https://limbuscompany.wiki.gg/images/Vergilius_Guard_Sprite.png",
       "extraJson": "{\u0022phase2_skills\u0022:\u0022**Internal Bleeding:** 3 Dice, 26-32 DMG, 0 CD\\n**Blinding Bloodcleaver:** 3 Dice, 27-33 DMG, 1 CD\\n**Drown in Blood:** 3 Dice, 35-44 DMG, 2 CD\\n**Funeral for a Dead Bloodfiend:** 5 Dice, 45-50 DMG, 4 CD\u0022,\u0022phase2_image_urls\u0022:{\u0022idle\u0022:\u0022\u0022,\u0022attack\u0022:\u0022\u0022,\u0022evade\u0022:\u0022\u0022,\u0022block\u0022:\u0022\u0022},\u0022atk_damage_type\u0022:\u0022slash\u0022,\u0022npc_profile\u0022:{\u0022hidden_stats\u0022:true,\u0022immortal\u0022:true,\u0022hide_ego\u0022:true},\u0022secondary_attack_image_url\u0022:\u0022https://limbuscompany.wiki.gg/images/Vergilius_Moving_Sprite.png\u0022,\u0022clash_image_url\u0022:\u0022https://limbuscompany.wiki.gg/images/Vergilius_Hurt_Sprite.png\u0022,\u0022skill_images\u0022:{\u0022Heated Puncture\u0022:\u0022https://limbuscompany.wiki.gg/images/Vergilius_Skill_1.gif\u0022,\u0022Scorching Incision\u0022:\u0022https://limbuscompany.wiki.gg/images/Vergilius_Skill_2.gif\u0022,\u0022Following the Flow\u0022:\u0022https://limbuscompany.wiki.gg/images/Vergilius_Skill_3.gif\u0022,\u0022I Shall Open the Path\u0022:\u0022https://limbuscompany.wiki.gg/images/Vergilius_Skill_2.gif\u0022,\u0022Silence\u0022:\u0022https://limbuscompany.wiki.gg/images/Vergilius_Skill_3.gif\u0022,\u0022EGO 0 Mang\u0022:\u0022https://cdn.discordapp.com/attachments/1517544848918450191/1588101737716252834/MHba3VjMSCWB3em.gif?ex=6b375a7f\\u0026is=6b3608ff\\u0026hm=e2cf4d5a3dc313dcbf2acb66cb7e403c9414040dfdcb21526df4bbd170e26b12\\u0026\u0022,\u0022EGO 3 Mang\u0022:\u0022https://cdn.discordapp.com/attachments/1517544848918450191/1588106498255360042/W32LsWAlKjPx6E6yocK.gif?ex=6b375eee\\u0026is=6b360d6e\\u0026hm=820569dc6a2d75c9631f9a47352ebb8e54088a1fdf00fdc6b4f99110923866c5\\u0026\u0022},\u0022kit_images\u0022:{\u0022shin\u0022:\u0022https://cdn.discordapp.com/attachments/1517544848918450191/1588098936625831936/vergilius-vergilius-shin.gif?ex=6b3757e3\\u0026is=6b360663\\u0026hm=7db09190d8b588c6b6cd2f517ca3541c8c9d94c6bd2cb0850f2ffe567410d7d9\\u0026\u0022,\u0022transition\u0022:\u0022https://cdn.discordapp.com/attachments/1517544848918450191/1588098000432013392/dZSsWtNcgkzvV8.gif?ex=6b375704\\u0026is=6b360584\\u0026hm=ed7c1927d452d0325e4dfd741a2bd8dc6273bf80e9f0c0d78a77f7033a0e841d\\u0026\u0022,\u0022eff_idle\u0022:\u0022https://limbuscompany.wiki.gg/images/thumb/Vergilius_EGO_Idle_Sprite.png/1024px-Vergilius_EGO_Idle_Sprite.png?99f4d5\u0022,\u0022eff_attack\u0022:\u0022https://limbuscompany.wiki.gg/images/Vergilius_EGO_Moving_Sprite.png\u0022,\u0022eff_evade\u0022:\u0022https://limbuscompany.wiki.gg/images/Vergilius_EGO_Hurt_Sprite.png\u0022,\u0022eff_block\u0022:\u0022https://limbuscompany.wiki.gg/images/Vergilius_EGO_Hurt_Sprite.png\u0022,\u0022eff_hurt\u0022:\u0022https://limbuscompany.wiki.gg/images/Vergilius_EGO_Hurt_Sprite.png\u0022}}",
       "description": "",
-      "updatedAtUtc": "2026-12-31T08:10:05.0670716"
+      "updatedAtUtc": "2026-12-31T08:45:22.531568"
     }
   ],
   "egos": [

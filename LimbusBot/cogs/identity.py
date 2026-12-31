@@ -95,8 +95,12 @@ def add_rien_phase_fields(embed, id_key: str | None, char) -> None:
     """Rien: thêm Kỹ Năng Phase 2-1 (có Furioso [Crescendo]) và Phase 2-2 (<= 25% HP, Furioso [Lacrimosa-Crescendo])."""
     from data import rien_kit, vergilius_kit
     if id_key == vergilius_kit.KEY:
-        add_field_chunked(embed, "🩸 Kỹ Năng — Effloresced E.G.O::Lavacrum Sanguinis", annotate_skills_with_coin_badges(
-            vergilius_kit.skills_text(ego=True), getattr(char, "phase2_skill_list", None)))
+        from core import npc_profile as _npcp
+        ego_txt = annotate_skills_with_coin_badges(
+            vergilius_kit.skills_text(ego=True), getattr(char, "phase2_skill_list", None))
+        if _npcp.is_hidden(id_key) or _npcp.hide_ego(id_key):
+            ego_txt = _npcp.mask_skills_text(id_key, ego_txt)
+        add_field_chunked(embed, "🩸 Kỹ Năng — Effloresced E.G.O::Lavacrum Sanguinis", ego_txt)
         return
     if id_key != rien_kit.RIEN_KEY:
         return
@@ -366,6 +370,8 @@ class IdentityCog(commands.Cog):
         self.player_equips[ctx.author.id] = id_name
         save_state(self.bot)   # lưu ngay, để restart không mất ID vừa chọn
 
+        from core import npc_profile as _npcp
+        _eq_hidden = _npcp.is_hidden(id_name)
         embed = discord.Embed(
             title=f"{ctx.author.display_name} đã trang bị {char.name}!",
             description="Sẵn sàng chiến đấu!",
@@ -373,14 +379,15 @@ class IdentityCog(commands.Cog):
         )
 
         # Hàng 1: HP / Tấn Công / Phòng Thủ (3 field inline)
-        embed.add_field(name="Máu (HP)", value=char.hp, inline=True)
-        embed.add_field(name="Tấn Công", value=f"{char.atk} {damage_badge(char.atk_damage_type)}", inline=True)
-        embed.add_field(name="Phòng Thủ", value=char.df, inline=True)
+        embed.add_field(name="Máu (HP)", value="???" if _eq_hidden else char.hp, inline=True)
+        embed.add_field(name="Tấn Công", value="???" if _eq_hidden else f"{char.atk} {damage_badge(char.atk_damage_type)}", inline=True)
+        embed.add_field(name="Phòng Thủ", value="???" if _eq_hidden else char.df, inline=True)
 
         # Các hàng riêng: Tốc Độ / Kháng Tính / Kỹ Năng
-        embed.add_field(name="Tốc Độ", value=speed_text(id_name, char), inline=False)
-        embed.add_field(name="Kháng Tính", value=annotate_resists_with_damage_badges(char.resists), inline=False)
-        add_field_chunked(embed, "Kỹ Năng", annotate_skills_with_coin_badges(char.skills, char.skill_list))
+        embed.add_field(name="Tốc Độ", value="???" if _eq_hidden else speed_text(id_name, char), inline=False)
+        embed.add_field(name="Kháng Tính", value="???" if _eq_hidden else annotate_resists_with_damage_badges(char.resists), inline=False)
+        _eq_skills = annotate_skills_with_coin_badges(char.skills, char.skill_list)
+        add_field_chunked(embed, "Kỹ Năng", _npcp.mask_skills_text(id_name, _eq_skills) if _eq_hidden else _eq_skills)
         add_rien_phase_fields(embed, id_name, char)
 
         embed.set_image(url=char.image_url)

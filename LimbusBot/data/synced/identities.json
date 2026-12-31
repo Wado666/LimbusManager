@@ -1068,7 +1068,7 @@
     "df": "89",
     "speed": "Speed g\u1ED1c 6-8",
     "resists": "Slash: 1.0x\nPierce: 1.0x\nBlunt: 1.0x",
-    "skills": "**Heated Puncture:** 3 Dice, 14-20 DMG, 0 CD\n**Scorching Incision:** 3 Dice, 15-21 DMG, 0 CD\n**Following the Flow:** 3 Dice, 18-24 DMG, 1 CD\n**I Shall Open the Path:** 3 Dice, 21-30 DMG, 2 CD\n**Silence:** 4 Dice, 23-35 DMG, 3 CD",
+    "skills": "**Heated Puncture:** 3 Dice, 14-20 DMG, 0 CD\n**Scorching Incision:** 3 Dice, 15-21 DMG, 0 CD\n**Following the Flow:** 3 Dice, 18-24 DMG, 0 CD\n**I Shall Open the Path:** 3 Dice, 21-30 DMG, 0 CD\n**Silence:** 4 Dice, 23-35 DMG, 0 CD",
     "is_restricted_boss": true,
     "can_burn": false,
     "image_url": "https://limbuscompany.wiki.gg/images/Vergilius_Idle_Sprite.png",
