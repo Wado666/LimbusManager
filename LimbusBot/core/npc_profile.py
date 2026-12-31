@@ -68,6 +68,8 @@ def is_hidden(obj_or_key: Any) -> bool:
 
 
 def is_immortal(obj_or_key: Any) -> bool:
+    if isinstance(obj_or_key, dict) and obj_or_key.get("is_story_ally"):
+        return False
     p = get_profile(obj_or_key)
     return bool(p and p.get("immortal"))
 

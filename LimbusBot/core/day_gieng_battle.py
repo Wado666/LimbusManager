@@ -68,8 +68,8 @@ TEMP_ALLY_IDENTITIES: dict[str, dict[str, Any]] = {
     },
 }
 
-# Các nhân vật khi LÀM ĐỊCH luôn che chỉ số thành ??? (mặc định của Garion, Vergilius, Kali).
-MASKED_ENEMY_KEYS: set[str] = {"garion", "arbiter - garion", "vergilius", "kali"}
+# Không ép che cứng ??? ở đây nữa — người dùng tự bật/tắt ẩn chỉ số trong tab 4 (NPC / Boss / ???) trên app LimbusManager.
+MASKED_ENEMY_KEYS: set[str] = set()
 
 # Ánh xạ key event -> key thật trong IDENTITY_DB (nếu đã có sẵn trong bot)
 BOT_KEY_MAP: dict[str, str] = {
@@ -84,11 +84,11 @@ BOT_KEY_MAP: dict[str, str] = {
 def resolve_identity(key: str, *, as_ally: bool = False) -> tuple[str, Identity, bool]:
     """Trả (equip_key, Identity, is_temporary).
 
-    - as_ally=True: ưu tiên hồ sơ đồng minh (máu & chỉ số riêng khi Vergilius/Kali vào đội).
-    - as_ally=False: hồ sơ địch (Garion/Vergilius/Kali bị che hiển thị ???).
+    Luôn ưu tiên hồ sơ thật trong IDENTITY_DB cho CẢ đồng minh lẫn địch (để Vergilius/Kali
+    khi vào đội dùng đúng bộ chiêu, Shin/Mang/E.G.O và ảnh/GIF y hệt lúc đối đầu).
     """
     real_key = BOT_KEY_MAP.get(key, key)
-    if real_key in IDENTITY_DB and not (as_ally and key in TEMP_ALLY_IDENTITIES):
+    if real_key in IDENTITY_DB:
         return real_key, IDENTITY_DB[real_key], False
     if key == "garion":
         for gk in ("arbiter - garion", "garion"):
@@ -112,7 +112,7 @@ def resolve_identity(key: str, *, as_ally: bool = False) -> tuple[str, Identity,
 
 
 def is_masked_enemy(key: str) -> bool:
-    """Vergilius, Kali, và Garion mặc định hiển thị ??? khi đối đầu với đội."""
+    """Chỉ che ??? nếu key được bật trong MASKED_ENEMY_KEYS (mặc định tắt — điều khiển qua app)."""
     return key.strip().lower() in MASKED_ENEMY_KEYS
 
 
