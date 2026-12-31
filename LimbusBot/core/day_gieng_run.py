@@ -16,6 +16,26 @@ from data import day_gieng_story as S
 from data import day_gieng_chapters as C
 
 SAVE_PATH = Path("data") / "day_gieng_state.json"
+CONFIG_PATH = Path("data") / "day_gieng_config.json"
+
+
+def load_forum_channels(path: Path = CONFIG_PATH) -> dict[int, int]:
+    """Đọc danh sách kênh Forum mặc định theo guild (lưu bền vững qua !dg_quit & restart)."""
+    if not path.exists():
+        return {}
+    try:
+        raw = json.loads(path.read_text(encoding="utf-8"))
+        return {int(gid): int(fid) for gid, fid in (raw.get("forum_channels") or {}).items()}
+    except Exception:
+        return {}
+
+
+def save_forum_channels(forum_channels: dict[int, int], path: Path = CONFIG_PATH) -> None:
+    os.makedirs(path.parent, exist_ok=True)
+    tmp = path.with_suffix(".json.tmp")
+    payload = {"forum_channels": {str(gid): int(fid) for gid, fid in forum_channels.items()}}
+    tmp.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+    os.replace(tmp, path)
 
 TRUST_MIN, TRUST_MAX = -5, 4
 BOND_MIN, BOND_MAX = 0, 9

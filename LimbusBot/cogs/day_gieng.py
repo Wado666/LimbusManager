@@ -16,7 +16,13 @@ import discord
 from discord.ext import commands
 
 from config import CREATOR_ID
-from core.day_gieng_run import DayGiengRun, load_runs, save_runs
+from core.day_gieng_run import (
+    DayGiengRun,
+    load_runs,
+    save_runs,
+    load_forum_channels,
+    save_forum_channels,
+)
 from data import day_gieng_story as S
 from data import day_gieng_chapters as C
 from data import day_gieng_cinematic as CN
@@ -283,11 +289,10 @@ class DayGiengCog(commands.Cog):
     def __init__(self, bot: commands.Bot):
         self.bot = bot
         self.runs: dict[int, DayGiengRun] = load_runs()
-        self.forum_channels: dict[int, int] = {
-            gid: int(r.forum_channel_id)
-            for gid, r in self.runs.items()
-            if r.forum_channel_id
-        }
+        self.forum_channels: dict[int, int] = load_forum_channels()
+        for gid, r in self.runs.items():
+            if r.forum_channel_id and gid not in self.forum_channels:
+                self.forum_channels[gid] = int(r.forum_channel_id)
 
     def _persist(self) -> None:
         try:
@@ -295,6 +300,7 @@ class DayGiengCog(commands.Cog):
                 if gid in self.runs:
                     self.runs[gid].forum_channel_id = fid
             save_runs(self.runs)
+            save_forum_channels(self.forum_channels)
         except Exception:
             LOG.warning("Không lưu được data/day_gieng_state.json", exc_info=True)
 
