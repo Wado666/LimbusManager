@@ -594,6 +594,20 @@ from data.damage_kit import apply_damage_kit
 
 apply_damage_kit(IDENTITY_DB)
 
+# Vergilius (storyteller, chỉ Owner/Admin) — Skill = data/vergilius_kit.py, dạng E.G.O nằm ở phase2_skills
+from data import vergilius_kit
+IDENTITY_DB[vergilius_kit.KEY] = Identity(
+    name=vergilius_kit.NAME, hp=vergilius_kit.HP, atk=vergilius_kit.ATK, df=vergilius_kit.DEF,
+    speed=vergilius_kit.SPEED_TEXT, resists=vergilius_kit.RESISTS, skills=vergilius_kit.skills_text(),
+    phase2_skills=vergilius_kit.skills_text(ego=True),
+    image_url=vergilius_kit.image("idle"), attack_image_url=vergilius_kit.image("attack"),
+    evade_image_url=vergilius_kit.image("evade"), block_image_url=vergilius_kit.image("block"),
+    phase2_image_urls={k: vergilius_kit.image(k, True) for k in ("idle", "attack", "evade", "block")},
+)
+
+for _sk in getattr(IDENTITY_DB[vergilius_kit.KEY], "phase2_skill_list", ()) or ():   # xu E.G.O = Unbreakable
+    _sk.coin_types = ["unbreakable"] * _sk.dice
+
 # Garion (storyteller, chỉ Owner/Admin)
 from data import garion_kit
 IDENTITY_DB[garion_kit.KEY] = Identity(

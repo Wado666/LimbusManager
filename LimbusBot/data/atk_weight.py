@@ -121,6 +121,8 @@ def plan_weight_beats(skill_name: str | None, primary_eid, primary: dict | None,
 # Garion
 from data import garion_kit
 ATK_WEIGHT.update(garion_kit.atk_weight_entries())
+from data import vergilius_kit
+ATK_WEIGHT.update(vergilius_kit.atk_weight_entries())
 
 
 if __name__ == "__main__":

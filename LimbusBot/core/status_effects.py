@@ -562,7 +562,7 @@ def tick_all_dots(entity: dict, logs: list) -> None:
             return
 
     if status.get("bleed", 0) > 0:
-        dmg = status["bleed"]
+        dmg = 0 if entity.get("bleed_immune") else status["bleed"]   # Vergilius E.G.O: miễn sát thương Bleed
         entity["hp"] = max(0, entity["hp"] - dmg)
         logs.append(f"🩸 **{name}** mất **{dmg}** máu do Chảy Máu!")
         status["bleed"] = max(0, status["bleed"] - 1)

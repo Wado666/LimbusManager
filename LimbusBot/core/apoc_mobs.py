@@ -282,4 +282,4 @@ def total_escape_weight(mobs: list["ChannelMob"]) -> int:
     trong trận, xem cogs/combat.py)."""
     return sum(m.escape_weight for m in mobs)
 
-_EXCLUDED_KEYS = set(_EXCLUDED_KEYS) | {"garion"}   # storyteller: không bao giờ làm quái
+_EXCLUDED_KEYS = set(_EXCLUDED_KEYS) | {"garion", "vergilius"}   # storyteller: không bao giờ làm quái

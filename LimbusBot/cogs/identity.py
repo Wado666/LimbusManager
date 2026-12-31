@@ -62,11 +62,12 @@ from core.rodion import RODION_KEY as _RODION_KEY, is_shin_roll_active as _rodio
 # "the index nursefather - rien" (Rien) và "the index proxy - don quixote" (Don) — MỚI khoá thành id giới hạn, mỗi id có
 # banner Rate-Up riêng (data/gacha_banners.py: limbus_rateup_rien / limbus_rateup_don) -> ai roll trúng thì equip được,
 # Owner/Admin luôn equip được, mem khác cần /grant_beta.
-OWNER_ONLY_IDENTITY_KEYS = {"garion", "arbiter - garion"}   # collection / grant_beta KHÔNG mở khoá được
+OWNER_ONLY_IDENTITY_KEYS = {"garion", "arbiter - garion", "vergilius"}   # collection / grant_beta KHÔNG mở khoá được
 RESTRICTED_IDENTITY_KEYS = {"the black silence", "angelica", "ryoshu blade", "mortenax blade", "the thumb nursefather - rodion",
                             "the index nursefather - rien", "the index proxy - don quixote",
                             "in the name of love and hate - don quixote",   # 💗 QoH: id giới hạn (banner riêng)
                             "heishou pack mao branch adept - faust",        # 🐇 Mao Branch Adept Faust: id giới hạn
+                            "vergilius",                                    # như Garion
                             "garion",                                       # storyteller: chỉ Owner/Admin (xem OWNER_ONLY_IDENTITY_KEYS)
                             sword_rodion_kit.SWORD_KEY}   # 🗡️ Rodion Sword: id giới hạn (banner limbus_rateup_sword)
 
@@ -92,7 +93,11 @@ def speed_text(id_key: str | None, char) -> str:
 
 def add_rien_phase_fields(embed, id_key: str | None, char) -> None:
     """Rien: thêm Kỹ Năng Phase 2-1 (có Furioso [Crescendo]) và Phase 2-2 (<= 25% HP, Furioso [Lacrimosa-Crescendo])."""
-    from data import rien_kit
+    from data import rien_kit, vergilius_kit
+    if id_key == vergilius_kit.KEY:
+        add_field_chunked(embed, "🩸 Kỹ Năng — Effloresced E.G.O::Lavacrum Sanguinis", annotate_skills_with_coin_badges(
+            vergilius_kit.skills_text(ego=True), getattr(char, "phase2_skill_list", None)))
+        return
     if id_key != rien_kit.RIEN_KEY:
         return
     add_field_chunked(embed, "🕷️ Kỹ Năng — Phase 2-1 (từ 55% HP)", annotate_skills_with_coin_badges(
@@ -935,6 +940,8 @@ class IdentityCog(commands.Cog):
             add_field_chunked(embed, "Kỹ Năng", skills_display)
             if mortenax_status_text:
                 add_field_chunked(embed, "🩸🔥 Nội Tại — Mortenax Blade", mortenax_status_text)
+            if equip_key == "vergilius":   # thêm danh sách 4 Skill E.G.O
+                add_rien_phase_fields(embed, equip_key, char)
             embed.set_image(url=phase_image)
             view = None
         elif equip_key == SHI_FAUST_KEY:
@@ -1069,6 +1076,8 @@ class IdentityCog(commands.Cog):
             # là None nếu live_player rỗng — không có số liệu nào để xem lúc ngoài trận).
             if mortenax_status_text:
                 add_field_chunked(embed, "🩸🔥 Nội Tại — Mortenax Blade", mortenax_status_text)
+            if equip_key == "vergilius":   # thêm danh sách 4 Skill E.G.O
+                add_rien_phase_fields(embed, equip_key, char)
             # 🕷️ RODION — field Nội Tại (Eye/Overheat/Fuck Off!/Precognition) + trạng thái thật nếu đang trong trận.
             if equip_key == _RODION_KEY:
                 add_field_chunked(embed, "🕷️ Nội Tại — Rodion", _rodion_id_text(live_player))

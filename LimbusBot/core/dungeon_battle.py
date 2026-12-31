@@ -124,6 +124,8 @@ from core import mao_faust_state
 from core import npc_profile
 from core import garion_state
 from data import garion_kit
+from core import vergilius_state
+from data import vergilius_kit
 from core.models import get_def_range
 from data.defense_skills import get_guard_skill, get_evade_skill, is_counter  # Guard/Evade/Counter thật theo thẻ
 from core.clash_engine import flip_coins, attack_coins as _engine_attack_coins, level_damage_modifier as _level_dmg_mod, level_clash_bonus as _level_clash_bonus
@@ -425,7 +427,7 @@ BOSS_ID_WEIGHTS: dict = {
     sword_rodion_kit.SWORD_KEY: 1.0,
     RIEN_BOSS_KEY: 0.35,        # hiếm: ~5% mỗi Tầng Boss (0.35 / 7.35)
 }
-BOSS_ID_EXCLUDED_KEYS = ("the black silence", "angelica", "garion", "arbiter - garion")   # Roland + Angelica + Garion: không bao giờ xuất hiện trong Dungeon
+BOSS_ID_EXCLUDED_KEYS = ("the black silence", "angelica", "garion", "arbiter - garion", "vergilius")   # Roland + Angelica + Garion + Vergilius: không bao giờ xuất hiện trong Dungeon
 BOSS_ID_MAX_BASE_HP = 1000  # HP gốc (chưa nhân) từ mức này trở lên = Boss Id chưa remake -> không vào Dungeon
 RIEN_BOSS_LUNACY = 2000     # thưởng thêm khi hạ Rien (mỗi người còn sống)
 RIEN_BOSS_TICKETS = 10      # số Vé Quay khi hạ Rien (thay cho roll_boss_ticket_reward(); vẫn tính vào trần 3 lần/tuần)
@@ -2288,6 +2290,8 @@ class DungeonRun:
         # Skill Phase 2 ("A Rain of Blades Seals Fate"/"FACE ME") qua /skill, mirror
         # ĐÚNG cách Rien route ở nhánh trên — Mortenax chỉ có 1 Phase biến hình (không
         # có sub_phase 2-2).
+        elif vergilius_state.is_vergilius(player) and vergilius_state.state(player)["ego"]:
+            skill_list = player["identity"].phase2_skill_list   # 🩸 Vergilius: chỉ 4 Skill E.G.O
         elif self._is_player_don(player) and don_state.form(player) == "effloresced":
             skill_list = player["identity"].phase2_skill_list   # 🌸 Don: form Effloresced = Skill x-2
         elif self._is_player_sword(player):   # 🗡️ Rodion: SP>=0 (Blessing) -> skill_list (Plus-Coin), SP<0 (Despair) -> phase2_skill_list (Minus-Coin); chốt ở Turn Start
@@ -3524,6 +3528,8 @@ class DungeonRun:
             lst = (getattr(ident, "phase2_skill_list", None) or ident.skill_list) if _minus else ident.skill_list
             _kit_skills = qoh_don_kit.SKILLS if key == qoh_don_kit.QOH_KEY else sword_rodion_kit.SKILLS
             lst = [sk for sk in (lst or []) if sk.name in _kit_skills]   # bỏ Defense (Rapid Chant / Knight's Faith / Weathered Pride)
+        elif vergilius_state.is_vergilius(enemy) and vergilius_state.state(enemy)["ego"]:
+            lst = ident.phase2_skill_list
         elif enemy.get("ranged_form") and getattr(ident, "has_ranged_form", False):
             lst = ident.ranged_skill_list
         else:
@@ -4064,7 +4070,7 @@ class DungeonRun:
         """Speed của Ô thứ r (0-based) của người chơi — tung lười lúc cần, reset mỗi turn."""
         sp = p.setdefault("slot_speeds", [])
         while len(sp) <= r:
-            sp.extend(slot_phase.roll_slot_speeds(1, p.get("equip_key"), p.get("identity"), bonus=bind_speed_bonus(ensure_status(p)) + (don_state.speed_bonus(p) if self._is_player_don(p) else 0) + dungeon_gift_engine.speed_bonus(self) + mao_faust_state.speed_bonus(p)))
+            sp.extend(slot_phase.roll_slot_speeds(1, p.get("equip_key"), p.get("identity"), bonus=bind_speed_bonus(ensure_status(p)) + (don_state.speed_bonus(p) if self._is_player_don(p) else 0) + dungeon_gift_engine.speed_bonus(self) + mao_faust_state.speed_bonus(p) + vergilius_state.speed_bonus(p)))
         return sp[r]
 
     def _enemy_slot_speed(self, e: dict, r: int):
@@ -4871,6 +4877,10 @@ class DungeonRun:
             mao_faust_state.adjust_profile(owner, act, prof, target, *owner.get("_mao_speeds", (0, 0)))
         if act.get("type") == "skill" and garion_state.is_garion(owner):
             garion_state.adjust_profile(owner, act.get("skill_name"), prof)
+        if act.get("type") == "skill" or act.get("enemy_skill"):
+            vergilius_state.adjust_profile(owner, act, prof, target)
+        if act.get("type") in ("attack", "clash", "skill", "ego"):
+            vergilius_state.adjust_incoming(target, prof)   # The Red Gaze: cả đòn thường lẫn Skill
         if target is not None and self._is_sword_skill(owner, act.get("skill_name")):
             self._sword_adjust_profile(owner, act, prof, target)
         if target is not None and not act.get("enemy_skill") and act.get("type") == "skill":
@@ -4918,6 +4928,8 @@ class DungeonRun:
 
     def _don_idle(self, e, default):
         """Ảnh idle của Don theo trạng thái (Shin > Effloresced > thường); không phải Don / chưa điền URL -> `default`."""
+        if vergilius_state.is_vergilius(e):
+            return vergilius_state.image_for(e, "idle") or default
         if self._is_player_don(e):
             return don_state.image_for(e, "idle") or default
         if self._is_player_qoh(e):   # 💗 QoH
@@ -4947,6 +4959,22 @@ class DungeonRun:
         if self._is_player_don(player):
             return don_kit.defense_for(don_state.form(player))   # Guard (thường) / Compulsory Unlock Counter (Effloresced)
         return get_guard_skill(player.get("equip_key"))
+
+    def _vergilius_player_sync(self) -> list[str]:
+        out = []
+        allies = list(self.players.values())
+        for p in allies:
+            if not vergilius_state.is_vergilius(p):
+                continue
+            logs, events = vergilius_state.begin_turn(p, (self.floor, self.turn), allies)
+            out += logs
+            for ev in events:
+                img, title = (("shin", "👁️ Shin (心) - The Red Gaze") if ev == "shin"
+                              else ("transition", "🩸 Effloresced E.G.O::Lavacrum Sanguinis"))
+                self.coin_trigger_events.append({"kind": "shin", "name": p["name"], "title": title,
+                                                 "image_url": vergilius_kit.IMG[img] or None,
+                                                 "description": f"**{p['name']}** — {title}"})
+        return out
 
     def _don_player_sync(self) -> list[str]:
         out = []
@@ -5313,6 +5341,7 @@ class DungeonRun:
                                                  "title": "📜 Prescript", "description": _tl + "\n\n" + _dr})
             self._rien_player_aura(p)   # 🖤 sang turn mới đang 9/9 -> aura đen
         out += self._don_player_sync()
+        out += self._vergilius_player_sync()
         out += self._qoh_player_sync()
         out += self._sword_player_sync()
         if out:
@@ -5756,6 +5785,8 @@ class DungeonRun:
 
     def _rien_fx(self, entity: dict, name: str, default):
         """Hiệu ứng skill của Rien Phase 1 (Poise/Sinking từng xu, [Clash Win] chỉ ở Unlock III); còn lại giữ `default`."""
+        if vergilius_state.is_vergilius(entity) and name in vergilius_kit.SKILLS:
+            return vergilius_kit.effects_for_engine(name)
         if self._is_qoh_skill(entity, name):   # 💗 QoH: Rupture/Sinking [On Hit] theo thẻ wiki (data/qoh_don_kit.py)
             return qoh_don_kit.skill_effects_for_engine(name)
         if self._is_don_skill(entity, name):   # 🌸 Don: [On Use]/[On Hit]/[On Crit] theo thẻ wiki (data/don_kit.py)
@@ -5860,6 +5891,9 @@ class DungeonRun:
                if is_rien else None)
         if is_rien and rien_kit.phase_of(dealer) == 1 and (act.get("type") == "skill" or act.get("enemy_skill")):
             fx = rien_kit.skill_effects_for_engine(act["skill_name"], 1, rien_state.unlock_stage(dealer))   # số Phase 1 + [Clash Win] chỉ ở Unlock III
+        if vergilius_state.is_vergilius(dealer) and act.get("skill_name") in vergilius_kit.SKILLS:
+            fx = vergilius_kit.effects_for_engine(act["skill_name"])
+            dyn *= vergilius_state.damage_mult(dealer, act, target)
         _pl_rien = self._is_player_rien(dealer)
         _don_name = act.get("skill_name")
         _pl_don = self._is_don_skill(dealer, _don_name) and (act.get("type") == "skill" or act.get("enemy_skill"))
@@ -6045,6 +6079,13 @@ class DungeonRun:
             act.setdefault("effect_logs", []).extend(mao_faust_state.after_attack(dealer, act, target, atk.get("coins", [])))
         if atk and act.get("type") == "skill":
             act.setdefault("effect_logs", []).extend(garion_state.after_attack(dealer, act, target, atk.get("coins", [])))
+            act.setdefault("effect_logs", []).extend(
+                vergilius_state.after_attack(dealer, act, target, atk.get("coins", []), atk.get("total_damage", 0)))
+            if vergilius_state.is_vergilius(dealer):
+                _vg_img = vergilius_state.skill_image_for_mang(dealer, act)
+                if _vg_img:
+                    act["image_url"] = _vg_img
+                    atk["image_url"] = _vg_img
             if mao_faust_state.take_aura_triggered(dealer):
                 self.coin_trigger_events.append({
                     "kind": "shin", "name": dealer["name"],
@@ -8278,6 +8319,7 @@ class DungeonRun:
             self._qoh_turn_end(logs)
             self._sword_turn_end(logs)
             self._mao_turn_end(logs)
+            logs.extend(vergilius_state.turn_end(self.players, self.enemies))
             logs.extend(garion_state.status_lines(self.enemies, self.players))
             if getattr(self, "event_tag", None) == "day_gieng":
                 from core import day_gieng_garion

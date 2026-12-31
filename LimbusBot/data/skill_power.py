@@ -157,3 +157,5 @@ SKILL_POWER.update(sword_rodion_kit.skill_power_entries())
 # Garion: số tự thiết kế, xem data/garion_kit.py
 from data import garion_kit
 SKILL_POWER.update(garion_kit.skill_power_entries())
+from data import vergilius_kit
+SKILL_POWER.update(vergilius_kit.skill_power_entries())

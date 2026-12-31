@@ -353,7 +353,7 @@ async def post_boss_room_turn_update(bot: Any, drun: Any, buf: dict[str, Any] | 
     ctrl_id = getattr(drun, "multi_control_id", None)
     dg_run = None
     for r in getattr(cog, "runs", {}).values():
-        if ctrl_id and (r.active_thread_id == ctrl_id or r.lobby_thread_id == ctrl_id):
+        if ctrl_id and (r.control_thread_id == ctrl_id or r.active_thread_id == ctrl_id or r.lobby_thread_id == ctrl_id):
             dg_run = r
             break
     if dg_run is None or not dg_run.boss_room_thread_id:
@@ -427,15 +427,44 @@ async def post_boss_room_turn_update(bot: Any, drun: Any, buf: dict[str, Any] | 
     except Exception:
         LOG.warning("Không gửi được cập nhật lượt vào Boss Room %s", dg_run.boss_room_thread_id, exc_info=True)
 
+    # 👁️ Thử thách chứng minh thực lực (kể cả khi bật Bất tử HP ≥ 1 cho Vergilius / Kali / Garion):
+    # - Vergilius (Cổng): kéo ≤ 70% HP hoặc trụ đủ 5 lượt -> qua cổng vào Tầng 1
+    # - Kali (Hành lang Huyết Vụ): kéo ≤ 70% HP hoặc trụ đủ 5 lượt -> công nhận thực lực
+    # - Garion (Tầng 20 Nhánh A): trụ đủ 10 lượt -> kết thúc lượt rút lui giữ Thẻ Tên
+    if not outcome.get("cleared") and not outcome.get("wiped") and not getattr(drun, "_dg_trial_done", False):
+        e0 = (drun.enemies or {}).get(1, {})
+        ek = str(e0.get("equip_key", "") or "").lower()
+        en = str(e0.get("name", "") or "").lower()
+        hp = int(e0.get("hp", 0))
+        mhp = max(1, int(e0.get("max_hp", 1)))
+        turn = int(getattr(drun, "turn", 1) or 1)
+        humans = [p for p in drun.players.values() if not p.get("is_story_ally")]
+        any_alive = any(p.get("hp", 0) > 0 for p in humans) if humans else True
+        guild = getattr(br_thread, "guild", None)
+
+        is_vg_gate = (dg_run.phase == "gate") and ("vergilius" in ek or "vergilius" in en)
+        is_kali_trial = ("kali" in ek or "red mist" in en)
+        is_garion_a = (dg_run.chapter_index >= 11) and ("garion" in ek or "garion" in en) and dg_run.garion_branch() == "A"
+
+        if any_alive and guild is not None:
+            if (is_vg_gate or is_kali_trial) and ((hp / mhp) <= 0.70 or turn >= 6):
+                drun._dg_trial_done = True
+                await cog.handle_event_battle_cleared(guild, br_thread, drun, {"cleared": True, "trial_passed": True})
+            elif is_garion_a and turn >= 11:
+                drun._dg_trial_done = True
+                await cog.handle_event_battle_cleared(guild, br_thread, drun, {"cleared": True, "trial_passed": True})
+
+
+
 
 # Poll sinh tử giữa trận RIÊNG cho từng bộ kit / nhân vật (áp dụng cả 20 tầng)
 MIDFIGHT_POLLS: dict[str, dict[str, Any]] = {
     "vergilius": {
-        "prompt": "Vergilius siết chặt Gladius — ánh mắt đỏ khoá thẳng vào đội! Làm gì?",
+        "prompt": "Vergilius bật Shin (心) - The Red Gaze! Ánh đỏ & hơi nóng Superthermogenesis phủ khắp cổng!",
         "options": [
-            ("clash_head", "Đứng thẳng đón ánh mắt (dồn lực clash)", {"pw_team": 2}, "*Vergilius khẽ gật đầu — sát khí dâng cao nhưng đòn đội vững hơn.* **(+2 Power đội)**"),
-            ("step_back", "Lùi nửa bước, giữ đội hình thở", {"sp_team": 12}, "*Cả đội lấy lại nhịp thở trước áp lực của Huyết Dạ.* **(+12 SP đội)**"),
-            ("name_it", "Nhắc tới lý do bước vào L Corp", {"pw_enemy": -2}, "*Lưỡi Gladius khựng lại một thoáng rất nhỏ.* **(-2 Power Vergilius)**"),
+            ("clash_head", "Chặn nhịp I Shall Open the Path (dồn lực clash)", {"pw_team": 2}, "*Vergilius khẽ gật đầu — Mang [望] dâng cao nhưng đòn đội vững hơn.* **(+2 Power đội)**"),
+            ("cleanse_bleed", "Giữ bình tĩnh hạ Burn & Bleed trước E.G.O", {"sp_team": 12, "cleanse_team": True}, "*Cả đội dập tắt hơi nóng & cầm máu trước khi Lavacrum Sanguinis bùng nổ.* **(+12 SP, giảm Burn/Bleed)**"),
+            ("name_it", "Nhắc tới lý do bước vào L Corp", {"pw_enemy": -2}, "*Lưỡi Gladius rực đỏ khựng lại một thoáng rất nhỏ.* **(-2 Power Vergilius)**"),
         ],
     },
     "kali": {

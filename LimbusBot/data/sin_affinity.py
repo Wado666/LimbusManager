@@ -86,6 +86,11 @@ SKILL_SIN_AFFINITY: dict[tuple[str, str], str] = {
 }
 
 
+# Vergilius: mọi Skill là Wrath (wiki)
+from data import vergilius_kit
+SKILL_SIN_AFFINITY.update({(vergilius_kit.KEY, n): "wrath" for n in vergilius_kit.SKILLS})
+
+
 def get_sin_affinity(id_key: str, skill_name: str) -> str | None:
     """Sin Affinity THẬT của 1 Skill cụ thể, None nếu chưa có data verified (xem
     docstring đầu file) — nơi gọi (core/coinflip.py wiring ở Bước 2/3) tự coi None là

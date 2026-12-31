@@ -182,6 +182,30 @@ def _apply_identities(synced_dir: Path, warnings: list[str]) -> tuple[int, list[
         if isinstance(npc_cfg, dict) and npc_cfg:
             compiled_id.npc_profile = copy.deepcopy(npc_cfg)
             npc_profile.set_profile(key, npc_cfg)
+
+        kit_imgs = extra.get("kit_images")
+        if isinstance(kit_imgs, dict) and kit_imgs:
+            p2_urls = dict(getattr(compiled_id, "phase2_image_urls", None) or {})
+            for src_k, dst_k in (("eff_idle", "idle"), ("eff_attack", "attack"), ("eff_evade", "evade"), ("eff_block", "block"), ("eff_hurt", "hurt")):
+                val = str(kit_imgs.get(src_k) or "").strip()
+                if val:
+                    p2_urls[dst_k] = val
+            if p2_urls:
+                compiled_id.phase2_image_urls = p2_urls
+            if key == "vergilius":
+                try:
+                    from data import vergilius_kit as _vk
+                    for img_k in ("shin", "transition", "eff_idle", "eff_attack", "eff_evade", "eff_block", "eff_hurt"):
+                        val = str(kit_imgs.get(img_k) or "").strip()
+                        if val:
+                            _vk.IMG[img_k] = val
+                    if item.get("image_url"):
+                        _vk.IMG["idle"] = str(item["image_url"]).strip()
+                    for base_k, field_k in (("attack", "attack_image_url"), ("evade", "evade_image_url"), ("block", "block_image_url")):
+                        if item.get(field_k):
+                            _vk.IMG[base_k] = str(item[field_k]).strip()
+                except Exception:
+                    pass
         db[key] = compiled_id
 
         sinner_key = item.get("sinner_key")

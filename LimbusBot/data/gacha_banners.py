@@ -71,7 +71,8 @@ from data.sword_rodion_kit import SWORD_KEY as SWORD_IDENTITY_KEY, IMG as _SWORD
 LIMBUS_OFFRATE_POOL_NO_BOSS = [
     k for k in LIMBUS_OFFRATE_POOL
     if k not in (BOSS_IDENTITY_KEY, ANGELICA_IDENTITY_KEY, RYOSHU_IDENTITY_KEY, MORTENAX_IDENTITY_KEY, RODION_IDENTITY_KEY,
-                 RIEN_IDENTITY_KEY, DON_IDENTITY_KEY, QOH_IDENTITY_KEY, SWORD_IDENTITY_KEY)
+                 RIEN_IDENTITY_KEY, DON_IDENTITY_KEY, QOH_IDENTITY_KEY, SWORD_IDENTITY_KEY,
+                 "vergilius")   # storyteller: không có trong Gacha
 ]
 
 # 🖼️ ẢNH BANNER RIÊNG — ĐIỀN NHIỀU URL GIF/ẢNH VÀO 2 DANH SÁCH DƯỚI, embed /gacha sẽ xoay lần lượt từng cái

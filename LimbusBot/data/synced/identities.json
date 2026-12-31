@@ -255,6 +255,24 @@
       }
     }
   },
+  "garion": {
+    "name": "Garion, Arbiter of The Head",
+    "sinner_key": null,
+    "tier": "he",
+    "hp": "999",
+    "atk": "90-150",
+    "df": "120-160",
+    "speed": "30% extra turn",
+    "resists": "Slash: 0.3x\nPierce: 0.5x\nBlunt: 0.5x",
+    "skills": "**Fairy \u0026 Lock:** 3 Dice, 20-56 DMG, 0 CD\n**Chain \u0026 Executioners:** 3 Dice, 24-60 DMG, 1 CD\n**Pillar:** 4 Dice, 22-62 DMG, 2 CD\n**Shockwave:** 3 Dice, 30-78 DMG, 3 CD\n**Pillar of the Arbiter:** 5 Dice, 30-105 DMG, 4 CD",
+    "is_restricted_boss": false,
+    "can_burn": false,
+    "image_url": null,
+    "attack_image_url": null,
+    "evade_image_url": null,
+    "block_image_url": null,
+    "extra": {}
+  },
   "heishou pack mao branch adept - faust": {
     "name": "Heishou Pack Mao Branch Adept - Faust",
     "sinner_key": "faust",
@@ -1059,6 +1077,58 @@
             }
           ]
         }
+      }
+    }
+  },
+  "vergilius": {
+    "name": "Vergilius, The Red Gaze",
+    "sinner_key": null,
+    "tier": "waw",
+    "hp": "3500",
+    "atk": "14-20",
+    "df": "89",
+    "speed": "Speed g\u1ED1c 6-8",
+    "resists": "Slash: 1.0x\nPierce: 1.0x\nBlunt: 1.0x",
+    "skills": "**Heated Puncture:** 3 Dice, 14-20 DMG, 0 CD\n**Scorching Incision:** 3 Dice, 15-21 DMG, 0 CD\n**Following the Flow:** 3 Dice, 18-24 DMG, 1 CD\n**I Shall Open the Path:** 3 Dice, 21-30 DMG, 2 CD\n**Silence:** 4 Dice, 23-35 DMG, 3 CD",
+    "is_restricted_boss": true,
+    "can_burn": false,
+    "image_url": "https://limbuscompany.wiki.gg/images/Vergilius_Idle_Sprite.png",
+    "attack_image_url": "https://limbuscompany.wiki.gg/images/Vergilius_Moving_Sprite.png",
+    "evade_image_url": "https://limbuscompany.wiki.gg/images/Vergilius_Evade_Sprite.png",
+    "block_image_url": "https://limbuscompany.wiki.gg/images/Vergilius_Guard_Sprite.png",
+    "extra": {
+      "phase2_skills": "**Internal Bleeding:** 3 Dice, 26-32 DMG, 0 CD\n**Blinding Bloodcleaver:** 3 Dice, 27-33 DMG, 1 CD\n**Drown in Blood:** 3 Dice, 35-44 DMG, 2 CD\n**Funeral for a Dead Bloodfiend:** 5 Dice, 45-50 DMG, 4 CD",
+      "phase2_image_urls": {
+        "idle": "",
+        "attack": "",
+        "evade": "",
+        "block": ""
+      },
+      "atk_damage_type": "slash",
+      "npc_profile": {
+        "hidden_stats": true,
+        "immortal": true,
+        "hide_ego": true
+      },
+      "secondary_attack_image_url": "https://limbuscompany.wiki.gg/images/Vergilius_Moving_Sprite.png",
+      "clash_image_url": "https://limbuscompany.wiki.gg/images/Vergilius_Hurt_Sprite.png",
+      "skill_images": {
+        "Heated Puncture": "https://limbuscompany.wiki.gg/images/Vergilius_Skill_1.gif",
+        "Scorching Incision": "https://limbuscompany.wiki.gg/images/Vergilius_Skill_2.gif",
+        "Following the Flow": "https://limbuscompany.wiki.gg/images/Vergilius_Skill_3.gif",
+        "I Shall Open the Path": "https://limbuscompany.wiki.gg/images/Vergilius_Skill_2.gif",
+        "Silence": "https://limbuscompany.wiki.gg/images/Vergilius_Skill_3.gif",
+        "EGO 0 Mang": "https://cdn.discordapp.com/attachments/1517544848918450191/1588101737716252834/MHba3VjMSCWB3em.gif?ex=6b375a7f\u0026is=6b3608ff\u0026hm=e2cf4d5a3dc313dcbf2acb66cb7e403c9414040dfdcb21526df4bbd170e26b12\u0026",
+        "EGO 3 Mang": "https://cdn.discordapp.com/attachments/1517544848918450191/1588106498255360042/W32LsWAlKjPx6E6yocK.gif?ex=6b375eee\u0026is=6b360d6e\u0026hm=820569dc6a2d75c9631f9a47352ebb8e54088a1fdf00fdc6b4f99110923866c5\u0026"
+      },
+      "kit_images": {
+        "shin": "https://cdn.discordapp.com/attachments/1517544848918450191/1588098936625831936/vergilius-vergilius-shin.gif?ex=6b3757e3\u0026is=6b360663\u0026hm=7db09190d8b588c6b6cd2f517ca3541c8c9d94c6bd2cb0850f2ffe567410d7d9\u0026",
+        "transition": "https://cdn.discordapp.com/attachments/1517544848918450191/1588098000432013392/dZSsWtNcgkzvV8.gif?ex=6b375704\u0026is=6b360584\u0026hm=ed7c1927d452d0325e4dfd741a2bd8dc6273bf80e9f0c0d78a77f7033a0e841d\u0026",
+        "eff_idle": "https://limbuscompany.wiki.gg/images/thumb/Vergilius_EGO_Idle_Sprite.png/1024px-Vergilius_EGO_Idle_Sprite.png?99f4d5",
+        "eff_attack": "https://limbuscompany.wiki.gg/images/Vergilius_EGO_Moving_Sprite.png",
+        "eff_evade": "https://limbuscompany.wiki.gg/images/Vergilius_EGO_Hurt_Sprite.png",
+        "eff_block": "https://limbuscompany.wiki.gg/images/Vergilius_EGO_Hurt_Sprite.png",
+        "eff_hurt": "https://limbuscompany.wiki.gg/images/Vergilius_EGO_Hurt_Sprite.png"
       }
     }
   }
