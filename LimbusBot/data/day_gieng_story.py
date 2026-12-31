@@ -32,7 +32,7 @@ INTRO_VERSE = (
 )
 
 GATE_INTRO = (
-    "Trời Vùng Ngoại Ô mang màu giấy cũ. Giữa bãi đất hoang chỉ có một cánh cửa thép "
+    "Trời The Outskirts mang màu giấy cũ. Giữa bãi đất hoang chỉ có một cánh cửa thép "
     "với logo mới sơn được một nửa. Sơn vẫn còn ướt, dù nó đã ướt như thế hàng chục năm.\n\n"
     "**Dante:** “Đồng hồ của tôi không quay ngược được ở đây. Nếu các người chết sau cánh cửa đó, "
     "tôi không chắc mình kéo lại được.”\n\n"

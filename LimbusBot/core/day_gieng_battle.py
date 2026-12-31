@@ -44,7 +44,7 @@ TEMP_IDENTITIES: dict[str, dict[str, Any]] = {
         "skills": "**Gladius Slash:** 2 Dice, 24-40 DMG, 0 CD\n**Crimson Gaze:** 3 Dice, 30-50 DMG, 1 CD",
     },
     "kali": {
-        "name": "Huyết Vụ Kali (The Red Mist)",
+        "name": "Huyết Vụ Kali",
         "hp": "1200", "atk": "50-80", "df": "45-70", "speed": "Speed gốc 6-10",
         "resists": "Slash: 0.3x\nPierce: 0.3x\nBlunt: 0.3x",
         "skills": "**Level Slash:** 2 Dice, 28-46 DMG, 0 CD\n**Great Split: Horizontal:** 3 Dice, 36-64 DMG, 1 CD",

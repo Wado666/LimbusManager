@@ -305,9 +305,20 @@ async def run_poll(
     """
     from core import day_gieng_bossroom as BR
 
-    did_lock = False
-    if lock_while_voting and isinstance(channel, discord.Thread) and not getattr(channel, "locked", False):
-        did_lock = await BR.set_thread_locked(channel, True)
+    locked_ctrl_thread = None
+    # Chỉ khoá post 🎛️ Điều khiển trong lúc chờ Poll — GIỮ MỞ post chứa Poll để mọi người vote mượt trên mọi client Discord
+    if lock_while_voting:
+        guild = getattr(channel, "guild", None)
+        bot_ref = getattr(getattr(channel, "_state", None), "_get_client", lambda: None)()
+        if guild is not None and bot_ref is not None:
+            cog = bot_ref.get_cog("DayGiengCog") if hasattr(bot_ref, "get_cog") else None
+            dg_run = getattr(cog, "runs", {}).get(guild.id) if cog is not None else None
+            ctrl_id = getattr(dg_run, "control_thread_id", None) if dg_run is not None else None
+            if ctrl_id and ctrl_id != getattr(channel, "id", None):
+                ctrl_ch = guild.get_channel_or_thread(ctrl_id)
+                if isinstance(ctrl_ch, discord.Thread) and not getattr(ctrl_ch, "locked", False):
+                    if await BR.set_thread_locked(ctrl_ch, True):
+                        locked_ctrl_thread = ctrl_ch
 
     try:
         current_opts = list(options)
@@ -368,8 +379,8 @@ async def run_poll(
             prompt = f"**Poll lại — Chọn phương án:** ({tied_names})"
             round_no += 1
     finally:
-        if did_lock:
-            await BR.set_thread_locked(channel, False)
+        if locked_ctrl_thread is not None:
+            await BR.set_thread_locked(locked_ctrl_thread, False)
 
 
 class _SimpleChoiceView(discord.ui.View):

@@ -468,7 +468,7 @@ class DayGiengCog(commands.Cog):
     async def wipe_run_posts(self, guild: discord.Guild, run: DayGiengRun, reason: str) -> None:
         """Xoá toàn bộ post event (Boss Room, Highlight, Địa điểm L Corp, Sảnh Chờ) & buộc đi lại."""
         active_d = getattr(self.bot, "active_dungeons", {})
-        for ch_id in (run.active_thread_id, run.lobby_thread_id, run.lobby_channel_id):
+        for ch_id in (run.control_thread_id, run.active_thread_id, run.lobby_thread_id, run.lobby_channel_id):
             if not ch_id:
                 continue
             cur = active_d.get(ch_id)
@@ -476,7 +476,13 @@ class DayGiengCog(commands.Cog):
                 active_d.pop(ch_id, None)
 
         origin = guild.get_channel(run.lobby_channel_id) if run.lobby_channel_id else None
-        ids = [run.boss_room_thread_id, run.highlight_thread_id, run.active_thread_id, run.lobby_thread_id]
+        ids = [
+            run.boss_room_thread_id,
+            run.control_thread_id,
+            run.highlight_thread_id,
+            run.active_thread_id,
+            run.lobby_thread_id,
+        ]
         run.phase = "ended"
         run.ending = "Hết giờ Poll"
         self.runs.pop(guild.id, None)
@@ -540,7 +546,7 @@ class DayGiengCog(commands.Cog):
             return await ctx.send("❌ Chỉ đội trưởng hoặc Admin/Owner mới huỷ được lượt chạy.", ephemeral=True)
         # Dọn trận đánh event đang mở ở kênh hiện tại hoặc trong thread Sảnh Chờ / địa điểm (nếu có)
         active_d = getattr(self.bot, "active_dungeons", {})
-        for ch_id in (ctx.channel.id, run.active_thread_id, run.lobby_thread_id, run.lobby_channel_id):
+        for ch_id in (ctx.channel.id, run.control_thread_id, run.active_thread_id, run.lobby_thread_id, run.lobby_channel_id):
             if not ch_id:
                 continue
             cur = active_d.get(ch_id)
@@ -549,10 +555,13 @@ class DayGiengCog(commands.Cog):
 
         thread_id = run.lobby_thread_id
         active_thread_id = run.active_thread_id
+        control_thread_id = run.control_thread_id
         highlight_thread_id = run.highlight_thread_id
         boss_room_thread_id = run.boss_room_thread_id
         origin_channel_id = run.lobby_channel_id
-        in_deleted_thread = bool(ctx.channel.id in (thread_id, active_thread_id, highlight_thread_id, boss_room_thread_id))
+        in_deleted_thread = bool(
+            ctx.channel.id in (thread_id, active_thread_id, control_thread_id, highlight_thread_id, boss_room_thread_id)
+        )
 
         run.phase = "ended"
         run.ending = "Đã huỷ"
@@ -560,7 +569,7 @@ class DayGiengCog(commands.Cog):
         self._persist()
 
         post_deleted = False
-        for extra_id in (boss_room_thread_id, highlight_thread_id, active_thread_id):
+        for extra_id in (boss_room_thread_id, control_thread_id, highlight_thread_id, active_thread_id):
             if extra_id and extra_id != thread_id:
                 await self._delete_thread_safe(ctx.guild, extra_id)
         if thread_id:
@@ -637,7 +646,7 @@ class DayGiengCog(commands.Cog):
 
         guild = getattr(channel, "guild", None)
         if guild is not None:
-            new_ch = await self.move_to_location_post(guild, run, "Cổng Vùng Ngoại Ô — Vergilius", channel)
+            new_ch = await self.move_to_location_post(guild, run, "Cổng The Outskirts — Vergilius", channel)
             if new_ch.id != getattr(channel, "id", None):
                 try:
                     await channel.send(f"🚪 Đã mở post địa điểm mới (Sảnh Chờ giữ nguyên để trò chuyện): {new_ch.mention}")
@@ -1140,31 +1149,70 @@ class DayGiengCog(commands.Cog):
 
         if not hasattr(self.bot, "active_dungeons"):
             self.bot.active_dungeons = {}
-        self.bot.active_dungeons[channel.id] = drun
+
+        # Mở post 🎛️ L Corp · Điều khiển RIÊNG để thao tác !slots / !skill / !attack / !ego
+        forum_id = run.forum_channel_id or self.forum_channels.get(guild.id)
+        forum = guild.get_channel(forum_id) if forum_id else None
+        control_target: discord.abc.Messageable = channel
+        control_mention = ""
+        if isinstance(forum, discord.ForumChannel):
+            ctrl_thread = guild.get_channel_or_thread(run.control_thread_id) if run.control_thread_id else None
+            if ctrl_thread is None:
+                try:
+                    guide = discord.Embed(
+                        title="🎛️ Giao diện điều khiển — THE WELL: BENEATH L CORP",
+                        description=(
+                            "Dùng post này để **nối dây & ra lệnh chiến đấu** (tách riêng khỏi post cốt truyện & Boss Room):\n"
+                            "• `!slots` — xem Ô, nối dây, chọn chiêu cho đội / nhiều ID\n"
+                            "• `!skill <tên>` / `!attack` / `!block` / `!evade` / `!ego`\n"
+                            "• `!nham` / `!check` / `!chon` / `!doihinh` / `/result`"
+                        ),
+                        color=0x8E44AD,
+                    )
+                    c_kwargs: dict[str, Any] = {"embed": guide}
+                    if forum.flags.require_tag and forum.available_tags:
+                        c_kwargs["applied_tags"] = forum.available_tags[:1]
+                    created_ctrl = await forum.create_thread(name="🎛️ L Corp · Điều khiển", **c_kwargs)
+                    ctrl_thread = created_ctrl.thread
+                    run.control_thread_id = ctrl_thread.id
+                    try:
+                        await created_ctrl.message.pin()
+                    except Exception:
+                        pass
+                    self._persist()
+                except Exception:
+                    LOG.warning("Không tạo được post Điều khiển cho event L Corp", exc_info=True)
+                    ctrl_thread = None
+            if ctrl_thread is not None:
+                control_target = ctrl_thread
+                control_mention = f"\n🎛️ **Điều khiển (`!slots` / `!skill` / `!attack`):** {ctrl_thread.mention}"
+
+        # Gắn DungeonRun vào post Điều khiển riêng (không ghi đè post cốt truyện)
+        self.bot.active_dungeons[getattr(control_target, "id", channel.id)] = drun
 
         # Gắn post ✨ Highlight trên Forum (giống mode nhiều ID) để chiếu cảnh Highlight & kết quả Turn
         highlight_mention = ""
-        forum_id = run.forum_channel_id or self.forum_channels.get(guild.id)
-        forum = guild.get_channel(forum_id) if forum_id else None
         if isinstance(forum, discord.ForumChannel):
             hl_thread = guild.get_channel_or_thread(run.highlight_thread_id) if run.highlight_thread_id else None
             if hl_thread is None:
                 try:
                     kwargs: dict[str, Any] = {
-                        "content": f"✨ Highlight và kết quả từng Turn của **THE WELL: BENEATH L CORP**.\nRa lệnh (`!slots` / `!skill` / `!attack`) tại {getattr(channel, 'mention', 'post địa điểm')}."
+                        "content": f"✨ Highlight và kết quả từng Turn của **THE WELL: BENEATH L CORP**.\nRa lệnh (`!slots` / `!skill` / `!attack`) tại {getattr(control_target, 'mention', 'post Điều khiển')}."
                     }
                     if forum.flags.require_tag and forum.available_tags:
                         kwargs["applied_tags"] = forum.available_tags[:1]
                     created_hl = await forum.create_thread(name="✨ L Corp · Highlight", **kwargs)
                     hl_thread = created_hl.thread
                     run.highlight_thread_id = hl_thread.id
+                    from core import day_gieng_bossroom as BR
+                    await BR.set_thread_locked(hl_thread, True)
                     self._persist()
                 except Exception:
                     LOG.warning("Không tạo được post Highlight cho event L Corp", exc_info=True)
                     hl_thread = None
             if hl_thread is not None:
                 drun.multi_forum_id = forum.id
-                drun.multi_control_id = getattr(channel, "id", None)
+                drun.multi_control_id = getattr(control_target, "id", None)
                 drun.multi_highlight_id = hl_thread.id
                 drun.multi_posts = [hl_thread.id]
                 highlight_mention = f"\n✨ **Highlight:** {hl_thread.mention}"
@@ -1186,7 +1234,7 @@ class DayGiengCog(commands.Cog):
                 + (f"Đồng minh cốt truyện: " + ", ".join(f"**{a['name']}**" for a in allies) if allies else "")
             )
             br_thread = await BR.create_locked_boss_room(
-                forum, enemy["name"], getattr(channel, "mention", "post địa điểm"), br_intro
+                forum, enemy["name"], getattr(control_target, "mention", "post Điều khiển"), br_intro
             )
             if br_thread is not None:
                 run.boss_room_thread_id = br_thread.id
@@ -1198,17 +1246,20 @@ class DayGiengCog(commands.Cog):
             ally_names = ", ".join(f"**{a['name']}**" for a in allies)
             ally_line = f"\n🤝 **Đồng minh cốt truyện (tự nối dây & gánh sát thương):** {ally_names}"
         emb = discord.Embed(
-            title=f"⚔️ THE WELL: BENEATH L CORP — Vào Trận: {enemy['name']}",
+            title=f"⚔️ Vào Trận: {enemy['name']}",
             description=(
                 f"HP: **`{hp_display}`** · Cảnh Báo: **`{run.alert}/5`**{note}{src_note}\n"
-                f"Đội ra sân: **{len(players_info)}** người · Cờ: `event_tag=day_gieng`{ally_line}{highlight_mention}{boss_room_mention}\n\n"
-                "Dùng lệnh chiến đấu bình thường: `!slots`, `!skill`, `!attack`, `!block`, `!evade`, `!ego`, `/result`.\n"
-                "-# Mục tiêu: Đừng để toàn bộ đồng minh cốt truyện hoặc toàn bộ đội ngã xuống!\n"
-                "-# Owner / Admin / role **Storyteller** được phép nhận điều khiển NPC."
+                f"Đội ra sân: **{len(players_info)}** người · Cờ: `event_tag=day_gieng`{ally_line}{control_mention}{highlight_mention}{boss_room_mention}\n\n"
+                "**Gõ lệnh tại post `🎛️ L Corp · Điều khiển`:** `!slots`, `!skill`, `!attack`, `!block`, `!evade`, `!ego`, `/result`.\n"
+                "-# Sảnh Chờ = chat · Post địa điểm = truyện & Poll · Điều khiển = `!slots` · Highlight = chiếu chiêu · Boss Room = chỉ đọc."
             ),
             color=0xC0392B,
         )
-        await channel.send(embed=emb)
+        await control_target.send(embed=emb)
+        if getattr(control_target, "id", None) != getattr(channel, "id", None):
+            await channel.send(
+                content=f"⚔️ Đã mở trận **{enemy['name']}**! Sang {getattr(control_target, 'mention', 'post Điều khiển')} để gõ `!slots` / `!skill` / `!attack`!"
+            )
         return True, enemy["name"]
 
     @commands.command(name="dg_lcorp", help="Xem liên kết dữ liệu giữa event và chế độ L Corp cũ (Dị Thường & nhân viên).")

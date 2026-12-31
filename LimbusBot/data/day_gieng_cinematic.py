@@ -73,17 +73,17 @@ PRE_GAME_NOTICE: str = (
 # ---------------------------------------------------------------------------
 GATE_BEATS: list[dict[str, Any]] = [
     {"kind": "system", "text": "───────────── SYSTEM:LOADING ─────────────", "wait": 1.6},
-    {"kind": "system", "text": "Vị trí: Vùng Ngoại Ô — ngoài bức tường Thành Phố  ·  Phòng ???", "wait": 2.0},
+    {"kind": "system", "text": "Vị trí: The Outskirts — ngoài bức tường The City  ·  Phòng ???", "wait": 2.0},
     {
         "kind": "media", "slot": "gate_video", "label": "VIDEO · 20 giây",
-        "text": "*Gió khô thổi cát xám qua một cánh cửa sắt đứng trơ trọi giữa hoang mạc. Nơi Đầu không coi là đất của con người. Máy quay tiến chậm. Một đôi giày đen bước vào khung hình, chặn đứng ống kính.*\nPhụ đề: **“Đến đây thôi.”**",
+        "text": "*Gió khô thổi cát xám qua một cánh cửa sắt đứng trơ trọi giữa hoang mạc. Nơi The Head không coi là đất của con người. Máy quay tiến chậm. Một đôi giày đen bước vào khung hình, chặn đứng ống kính.*\nPhụ đề: **“Đến đây thôi.”**",
         "wait": 2.8,
     },
     {
         "kind": "text",
         "text": (
-            "*Xa tít phía sau, bức tường Thành Phố lặng như một vệt mực chết.*\n"
-            "-# Không có Người Quét Dọn nào ở đây. Chỉ có những thứ Thành Phố vứt đi — và những kẻ không còn nơi nào để quay về.\n"
+            "*Xa tít phía sau, bức tường The City lặng như một vệt mực chết.*\n"
+            "-# Không có Người Quét Dọn nào ở đây. Chỉ có những thứ The City vứt đi — và những kẻ không còn nơi nào để quay về.\n"
             "*Dưới chân cánh cửa là nền bê tông vỡ nứt, còn vương mùi rỉ sét và đất ẩm của phòng thí nghiệm cũ.*\n"
             "**Dante:** *<...Cạch... cạch...>* ?????\n"
             "*Người đàn ông mặc áo khoác đen không vội rút kiếm. Ông đứng giữa khung cửa như thể đã chờ hàng chục năm.*"
@@ -105,7 +105,7 @@ GATE_BEATS: list[dict[str, Any]] = [
         "text": (
             "**Vergilius:** “Quay về.”\n"
             "*Giọng ông trầm, không lớn, nhưng đủ làm tiếng gió ngoài hoang mạc tắt hẳn.*\n"
-            "**Vergilius:** “Nơi này không nằm trên bản đồ của Thành Phố. Thứ gì bị Đầu vứt ra ngoài tường thì đều có lý do.”\n"
+            "**Vergilius:** “Nơi này không nằm trên bản đồ của The City. Thứ gì bị The Head vứt ra ngoài tường thì đều có lý do.”\n"
             "**Vergilius:** “Và thứ ở dưới chân các ngươi... là tàn tích của một giấc mơ đã chết trước cả khi mặt trời kịp lên.”\n"
             "-# Ông nhìn lướt qua từng người trong đội — như đang đếm xem có bao nhiêu cái tên sẽ còn nguyên vẹn khi đi ra.\n"
             "**Vergilius:** “Sau cánh cửa này là một ngày đã kết thúc. Ai bước vào cũng nghĩ mình sẽ sửa được một chỗ.”\n"
