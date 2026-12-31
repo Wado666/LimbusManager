@@ -16,10 +16,7 @@
     "evade_image_url": "https://media.discordapp.net/attachments/1517544848918450191/1529675472336715966/image_2026-07-22_121621748-removebg-preview.png?ex=6a62cccc\u0026is=6a617b4c\u0026hm=dd56f55856f6c9f1e2eb1892bf6f7aac52a75be3dcc857b5fcfe4cb8765152b9\u0026=\u0026format=webp\u0026quality=lossless\u0026width=618\u0026height=631",
     "block_image_url": "https://media.discordapp.net/attachments/1517544848918450191/1529675472336715966/image_2026-07-22_121621748-removebg-preview.png?ex=6a62cccc\u0026is=6a617b4c\u0026hm=dd56f55856f6c9f1e2eb1892bf6f7aac52a75be3dcc857b5fcfe4cb8765152b9\u0026=\u0026format=webp\u0026quality=lossless\u0026width=618\u0026height=631",
     "extra": {
-      "secondary_attack_image_url": [
-        "https://media.discordapp.net/attachments/1517544848918450191/1529675343403941989/image_2026-07-22_120315200-removebg-preview.png?ex=6a62ccad\u0026is=6a617b2d\u0026hm=d0335e577d3a1ab64c60600a1a806b6876abfa4ecf202634ebc62af33a7a4f77\u0026=\u0026format=webp\u0026quality=lossless\u0026width=603\u0026height=648",
-        "https://media.discordapp.net/attachments/1517544848918450191/1529675387037290728/image_2026-07-22_121011721-jukebox-bg-removed.png?ex=6a62ccb8\u0026is=6a617b38\u0026hm=3d53161e429d27e2d7b10d31ac2d08e8493a2ba6db10a7ede213497875868916\u0026=\u0026format=webp\u0026quality=lossless\u0026width=1173\u0026height=1010"
-      ],
+      "secondary_attack_image_url": "[\r\n  \u0022https://media.discordapp.net/attachments/1517544848918450191/1529675343403941989/image_2026-07-22_120315200-removebg-preview.png?ex=6a62ccad\\u0026is=6a617b2d\\u0026hm=d0335e577d3a1ab64c60600a1a806b6876abfa4ecf202634ebc62af33a7a4f77\\u0026=\\u0026format=webp\\u0026quality=lossless\\u0026width=603\\u0026height=648\u0022,\r\n  \u0022https://media.discordapp.net/attachments/1517544848918450191/1529675387037290728/image_2026-07-22_121011721-jukebox-bg-removed.png?ex=6a62ccb8\\u0026is=6a617b38\\u0026hm=3d53161e429d27e2d7b10d31ac2d08e8493a2ba6db10a7ede213497875868916\\u0026=\\u0026format=webp\\u0026quality=lossless\\u0026width=1173\\u0026height=1010\u0022\r\n]",
       "atk_damage_type": "pierce",
       "ranged_atk_damage_type": "pierce",
       "attack_image_url": [
@@ -254,24 +251,6 @@
         }
       }
     }
-  },
-  "garion": {
-    "name": "Garion, Arbiter of The Head",
-    "sinner_key": null,
-    "tier": "he",
-    "hp": "999",
-    "atk": "90-150",
-    "df": "120-160",
-    "speed": "30% extra turn",
-    "resists": "Slash: 0.3x\nPierce: 0.5x\nBlunt: 0.5x",
-    "skills": "**Fairy \u0026 Lock:** 3 Dice, 20-56 DMG, 0 CD\n**Chain \u0026 Executioners:** 3 Dice, 24-60 DMG, 1 CD\n**Pillar:** 4 Dice, 22-62 DMG, 2 CD\n**Shockwave:** 3 Dice, 30-78 DMG, 3 CD\n**Pillar of the Arbiter:** 5 Dice, 30-105 DMG, 4 CD",
-    "is_restricted_boss": false,
-    "can_burn": false,
-    "image_url": null,
-    "attack_image_url": null,
-    "evade_image_url": null,
-    "block_image_url": null,
-    "extra": {}
   },
   "heishou pack mao branch adept - faust": {
     "name": "Heishou Pack Mao Branch Adept - Faust",
