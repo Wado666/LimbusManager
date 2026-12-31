@@ -254,9 +254,10 @@ def create_event_dungeon_run(
     offense_levels: dict | None = None,
     bot: Any = None,
     story_allies: list[dict[str, Any]] | None = None,
+    story_floor: int | None = None,
 ):
     """Tạo DungeonRun riêng cho sự kiện THE WELL: BENEATH L CORP (tách khỏi nhánh Đợt Tràn).
-    Nếu truyền story_allies (Elite/Vergilius/Kali), NPC tự nối dây & chọn chiêu ngay từ lượt 1.
+    Tách riêng `story_floor` (tầng cốt truyện 1..20) khỏi `drun.floor` (bộ đếm trận dungeon).
     """
     from core.dungeon_battle import DungeonRun
 
@@ -273,6 +274,7 @@ def create_event_dungeon_run(
         is_event_encounter=True,
         event_tag="day_gieng",
     )
+    drun.story_floor = int(story_floor) if story_floor is not None else 1
     if story_allies:
         drun.apply_story_ally_ai()
     return drun

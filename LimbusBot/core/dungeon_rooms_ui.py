@@ -132,7 +132,8 @@ _LCORP_FLOOR_TITLES: dict[int, str] = {
 
 def _build_lobby_embed(run, state: dict) -> discord.Embed:
     if getattr(run, "event_tag", None) == "day_gieng":
-        f_title = _LCORP_FLOOR_TITLES.get(run.floor, f"Tầng {run.floor} · Cơ sở L Corp")
+        s_floor = int(getattr(run, "story_floor", None) or run.floor or 1)
+        f_title = _LCORP_FLOOR_TITLES.get(s_floor, f"Tầng {s_floor} · Cơ sở L Corp")
         embed = discord.Embed(
             title=f"— {f_title} —",
             description=f"Tổ đội tiến vào **{f_title}**.\n*(Sự kiện L Corp: không dùng E.G.O Gift — phòng chỉ mang hiệu ứng buff/debuff.)*",

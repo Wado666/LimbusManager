@@ -504,6 +504,160 @@ class DayGiengCog(commands.Cog):
             except Exception:
                 pass
 
+    async def close_combat_posts(self, guild: discord.Guild, run: DayGiengRun) -> None:
+        """Xoá sạch các post chiến đấu (Boss Room, Điều khiển, Highlight) sau khi trận kết thúc."""
+        active_d = getattr(self.bot, "active_dungeons", {})
+        for ch_id in (run.control_thread_id, run.boss_room_thread_id, run.highlight_thread_id):
+            if ch_id:
+                cur = active_d.get(ch_id)
+                if cur is not None and getattr(cur, "event_tag", None) == "day_gieng":
+                    active_d.pop(ch_id, None)
+
+        ids = [run.boss_room_thread_id, run.control_thread_id, run.highlight_thread_id]
+        run.boss_room_thread_id = None
+        run.control_thread_id = None
+        run.highlight_thread_id = None
+        self._persist()
+
+        seen: set[int] = set()
+        for tid in ids:
+            if tid and tid not in seen and tid != run.lobby_thread_id:
+                seen.add(tid)
+                await self._delete_thread_safe(guild, tid)
+
+    async def advance_story_auto(
+        self,
+        guild: discord.Guild,
+        run: DayGiengRun,
+        fallback_channel: discord.abc.Messageable,
+    ) -> None:
+        """Cốt truyện TỰ DẪN người chơi sang cảnh / tầng tiếp theo (không cần gõ !dg_tiep)."""
+        idx = run.chapter_index
+        story_ch = (
+            guild.get_channel_or_thread(run.active_thread_id)
+            if run.active_thread_id else None
+        ) or fallback_channel
+
+        if idx == 0:
+            await cinema.send_rp_block(
+                story_ch,
+                (
+                    "```ansi\n[HỆ THỐNG] Tầng 1 · Sảnh tiếp tân\n```\n"
+                    "*Sảnh tiếp tân sáng trắng. Một cô gái ngồi sau bàn với cuốn sổ chấm công dày cộp.*\n"
+                    "*Trên cổ cô là chiếc bao thẻ trống. Tên cô viết nhỏ ở góc bìa cuốn sổ.*\n"
+                    "-# Bấm nút bên dưới để gọi đúng tên cô."
+                ),
+            )
+            mira_url = _get_scene_image("mira")
+            if mira_url:
+                await story_ch.send(content=mira_url)
+            await story_ch.send(view=_MiraView(self, run))
+            return
+
+        if 1 <= idx <= len(C.CHAPTERS):
+            await self._run_chapter_rp_flow(story_ch, run, C.CHAPTERS[idx - 1])
+            return
+
+        if idx == 10:
+            name_echo = f"\n-# *Cái tên bạn đã gõ ở cổng hiện lên mặt nước: {run.remembered_name}*" if run.remembered_name else ""
+            await cinema.send_rp_block(
+                story_ch,
+                (
+                    "```ansi\n[HỆ THỐNG] Tầng 19 · Ban Kiến Trúc · “Giọng dưới đáy”\n```\n"
+                    "-# **Mảnh 7 — Thứ còn lại.** Sàn là mặt nước. Một giọng nữ ấm đến mức ai cũng muốn ngồi xuống.\n"
+                    "**Giọng dưới đáy:** “Mọi người mệt rồi. Để mình giữ hết cho. Chỉ cần đừng đi nữa.”"
+                    f"{name_echo}"
+                ),
+            )
+            f19_url = _get_scene_image("floor_19")
+            if f19_url:
+                await story_ch.send(content=f19_url)
+            picked, _ = await cinema.run_poll(
+                story_ch,
+                prompt="Tầng 19 — Bạn sẽ ở lại hay đi tiếp?",
+                options=[("stay", "Ở lại."), ("go", "Đi tiếp xuống Tầng 20")],
+                allowed_voters=run.members,
+                timeout=180.0,
+                tag="floor_19",
+            )
+            if picked == "stay":
+                res = run.finalize_ending("dream")
+                self._persist()
+                await cinema.send_rp_block(
+                    story_ch,
+                    f"```ansi\n[KẾT CỤC] {res['ending']}\n```\n*{res['desc']}*",
+                )
+                return
+            run.chapter_index = 11
+            run.floor = 20
+            self._persist()
+            await cinema.send_rp_block(story_ch, "*Đội đã hồi phục và bước xuống Tầng 20: Trọng Tài.*")
+            await self._send_garion_scene(story_ch, run)
+            return
+
+        await self._send_garion_scene(story_ch, run)
+
+    async def handle_event_battle_cleared(
+        self,
+        guild: discord.Guild,
+        channel: discord.abc.Messageable,
+        drun: Any,
+        outcome: dict[str, Any],
+    ) -> None:
+        """Gọi tự động từ combat.py ngay khi tổ đội thắng 1 trận event THE WELL: BENEATH L CORP."""
+        run = self.runs.get(guild.id)
+        if run is None:
+            return
+        enemy = (getattr(drun, "enemies", {}) or {}).get(1, {})
+        enemy_key = str(enemy.get("equip_key", "") or "").lower()
+        enemy_name = str(enemy.get("name", "Mục tiêu"))
+
+        # 1. Đóng toàn bộ post chiến đấu (Boss Room, Điều khiển, Highlight)
+        await self.close_combat_posts(guild, run)
+
+        # 2. Quay về post cốt truyện đang đứng (hoặc Sảnh Chờ)
+        story_ch = (
+            guild.get_channel_or_thread(run.active_thread_id)
+            if run.active_thread_id else None
+        ) or (
+            guild.get_channel_or_thread(run.lobby_thread_id)
+            if run.lobby_thread_id else None
+        ) or channel
+
+        humans = [p for p in getattr(drun, "players", {}).values() if not p.get("is_story_ally")]
+        alive_h = sum(1 for p in humans if p.get("hp", 0) > 0)
+        total_h = len(humans) or len(run.members) or 1
+
+        from core import day_gieng_bossroom as BR
+        await cinema.send_rp_block(
+            story_ch,
+            BR.format_boss_room_end(enemy_name, victory=True, alive_count=alive_h, total_count=total_h),
+        )
+
+        # 3. Cốt truyện tự dẫn tiếp tuỳ theo kẻ địch vừa bị đánh bại
+        if run.phase == "gate" or "vergilius" in enemy_key:
+            run.pass_gate()
+            self._persist()
+            await cinema.send_rp_block(
+                story_ch,
+                (
+                    "*Vergilius thu kiếm lại. Ánh đỏ trong mắt ông lắng xuống.*\n"
+                    f"{S.GATE_PASS_LINE}"
+                ),
+            )
+            await asyncio.sleep(1.5)
+            await self.advance_story_auto(guild, run, story_ch)
+            return
+
+        if 1 <= run.chapter_index <= len(C.CHAPTERS):
+            ch = C.CHAPTERS[run.chapter_index - 1]
+            await asyncio.sleep(1.2)
+            await self._continue_chapter_after_battle(story_ch, run, ch)
+            return
+
+        if run.chapter_index >= 11:
+            await self._send_garion_scene(story_ch, run)
+
     @commands.command(name="dg_ve", help="Quay lại địa điểm L Corp trước đó (xoá post hiện tại, mở lại post backup).")
     @commands.guild_only()
     async def dg_ve(self, ctx: commands.Context):
@@ -1014,7 +1168,10 @@ class DayGiengCog(commands.Cog):
                 channel,
                 f"**Kali:** {k_res['reply']}",
             )
-            await channel.send(view=_ContinueView(self, run, label="Tiếp tục hành trình"))
+            guild = getattr(channel, "guild", None)
+            if guild is not None:
+                await asyncio.sleep(1.5)
+                await self.advance_story_auto(guild, run, channel)
             return
 
         await cinema.send_rp_block(
@@ -1023,7 +1180,10 @@ class DayGiengCog(commands.Cog):
         )
         if ch["index"] == 4:
             await cinema.play_beats(channel, CN.GARION_TRANSITION_BEATS)
-        await channel.send(view=_ContinueView(self, run, label="Sang ban tiếp theo", boss_ban=ch["index"]))
+        guild = getattr(channel, "guild", None)
+        if guild is not None:
+            await asyncio.sleep(1.5)
+            await self.advance_story_auto(guild, run, channel)
 
     async def _run_npc_poll(
         self,
@@ -1142,7 +1302,12 @@ class DayGiengCog(commands.Cog):
         allies = [] if enemy_key == "vergilius" else build_story_allies(run)
         try:
             drun = create_event_dungeon_run(
-                players_info, enemy_key, alert_level=run.alert, bot=self.bot, story_allies=allies
+                players_info,
+                enemy_key,
+                alert_level=run.alert,
+                bot=self.bot,
+                story_allies=allies,
+                story_floor=run.floor or 1,
             )
         except KeyError:
             return False, f"❌ Không tìm thấy enemy `{enemy_key}`."
@@ -1230,6 +1395,7 @@ class DayGiengCog(commands.Cog):
                 await self._delete_thread_safe(guild, run.boss_room_thread_id)
                 run.boss_room_thread_id = None
             br_intro = (
+                f"{BR.get_floor_ambience(run.floor or 1)}\n"
                 f"**{enemy['name']}** xuất hiện! HP: **`{hp_display}`**\n"
                 + (f"Đồng minh cốt truyện: " + ", ".join(f"**{a['name']}**" for a in allies) if allies else "")
             )
@@ -1363,7 +1529,9 @@ class _MiraModal(discord.ui.Modal, title="Gọi tên cô thư ký ca đêm"):
                 interaction.channel,
                 f"*{res['reply']}*",
             )
-            await interaction.channel.send(view=_ContinueView(self.cog, self.run, label="Sang Ban Điều Khiển (Tầng 2)"))
+            if interaction.guild is not None:
+                await asyncio.sleep(1.5)
+                await self.cog.advance_story_auto(interaction.guild, self.run, interaction.channel)
         else:
             await cinema.send_rp_block(
                 interaction.channel,

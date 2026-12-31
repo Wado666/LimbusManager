@@ -27,6 +27,8 @@ REVIVE_COST, REVIVE_PCT = 250, 100
 
 def award_floor(run, logs: list) -> int:
     """Gọi khi vừa dọn sạch 1 Tầng (run.floor vẫn là Tầng vừa xong)."""
+    if getattr(run, "is_event_encounter", False) or getattr(run, "event_tag", None) == "day_gieng":
+        return 0
     enemies = sum(1 for e in run.enemies.values() if not e.get("is_boss_part"))
     amount = FLOOR_BASE + FLOOR_PER_LEVEL * run.floor + PER_ENEMY * enemies
     if run.floor % 5 == 0:
@@ -38,7 +40,12 @@ def award_floor(run, logs: list) -> int:
 
 def is_shop_floor(run) -> bool:
     """Shop mở khi Tầng sắp vào là Tầng Boss."""
-    return run.floor % 5 == 0 and not getattr(run, "is_apoc_encounter", False)
+    return (
+        run.floor % 5 == 0
+        and not getattr(run, "is_apoc_encounter", False)
+        and not getattr(run, "is_event_encounter", False)
+        and getattr(run, "event_tag", None) != "day_gieng"
+    )
 
 
 def _roll_offers(run, keyword: str | None = None) -> list:

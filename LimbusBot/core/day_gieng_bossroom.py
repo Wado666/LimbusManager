@@ -148,6 +148,202 @@ async def create_locked_boss_room(
         return None
 
 
+# Không khí cốt truyện riêng cho từng tầng 1 -> 20 (hiển thị ngay trong Boss Room khi vào trận)
+FLOOR_COMBAT_AMBIENCE: dict[int, str] = {
+    1: "-# *Tầng 1 · Sảnh Tiếp Tân: Đèn trắng sáng lạnh. Cuốn sổ chấm công vẫn mở ở trang đầu tiên.*",
+    2: "-# *Tầng 2 · Ban Điều Khiển: Mùi sơn mới chưa khô hẳn. Bóng đèn lồng lắc lư trước ghế trống.*",
+    3: "-# *Tầng 3 · Ban Thông Tin: Tường dán chi chít giấy ghi chú bị gạch xoá tên người thử.*",
+    4: "-# *Tầng 4 · Ban Thông Tin (Sâu): Không khí nhiễu như màn hình mất sóng. Chữ “tình nguyện” vẫn còn nguyên.*",
+    5: "-# *Tầng 5 · Ban An Toàn: Tiếng búa gõ cầu chì vang vọng từ thang máy bảo trì.*",
+    6: "-# *Tầng 6 · Ban An Toàn (Sâu): Mùi cồn nồng đặc. Những chiếc ly xếp thành hàng im lìm.*",
+    7: "-# *Tầng 7 · Ban Đào Tạo: Bảng nội quy cũ nứt toác, dòng “Không được nhắm mắt” bị khoanh đỏ.*",
+    8: "-# *Tầng 8 · Ban Đào Tạo (Sâu): Tiếng chuông điện thoại cũ vẫn đổ đều trong khoảng không.*",
+    9: "-# *Tầng 9 · Ban Trung Tâm: Đèn đỏ phủ kín hành lang. Mùi trà đen thoảng nhẹ qua khe thông gió.*",
+    10: "-# *Tầng 10 · Ban Trung Tâm (Sâu): Hai chiếc ghế gỗ nhỏ kê sát nhau. Vết sáp đỏ còn mới.*",
+    11: "-# *Tầng 11 · Ban Kỷ Luật: Tiếng quạt gió rít đều trên trần bê tông nứt nẻ.*",
+    12: "-# *Tầng 12 · Ban Kỷ Luật (Sâu): Áo khoác đỏ vắt trên ghế trống. Thanh đại kiếm chắn ngang cửa.*",
+    13: "-# *Tầng 13 · Ban Phúc Lợi: Đèn cảnh báo nhấp nháy cạnh chiếc cần gạt chưa ai dám chạm.*",
+    14: "-# *Tầng 14 · Ban Phúc Lợi (Sâu): Mùi thuốc súng mới đè lên mùi rỉ sắt của buồng giam.*",
+    15: "-# *Tầng 15 · Ban Ghi Chép: Cánh bướm trắng lướt qua kẽ cửa trong ánh sáng mờ.*",
+    16: "-# *Tầng 16 · Ban Ghi Chép (Sâu): Mười chiếc quan tài mở nắp. Con số trên bảng điểm danh là mười một.*",
+    17: "-# *Tầng 17 · Ban Khai Thác: Sợi dây ròng rọc sắt kéo căng xuống khoảng tối không đáy.*",
+    18: "-# *Tầng 18 · Ban Khai Thác (Sâu): Ấm trà đang sôi bên mép giếng. Một tách đã rót sẵn.*",
+    19: "-# *Tầng 19 · Ban Kiến Trúc: Mặt sàn hoá thành nước phẳng lặng. Một giọng nữ gọi khẽ từ dưới sâu.*",
+    20: "-# *Tầng 20 · Trọng Tài: Không còn tầng nào bên dưới. Ánh vàng đổ xuống từ cuốn sổ đang mở.*",
+}
+
+
+def get_floor_ambience(floor: int) -> str:
+    return FLOOR_COMBAT_AMBIENCE.get(int(floor or 1), FLOOR_COMBAT_AMBIENCE[1])
+
+
+# Thoại cốt truyện xen giữa trận đánh (mỗi mốc bắn 1 lần để tránh combat khô khan)
+COMBAT_STORY_LINES: dict[str, dict[str, str]] = {
+    "vergilius": {
+        "open": "**Vergilius:** “Đứng vững đi. Nơi dưới chân các ngươi không khoan nhượng với kẻ run tay.”",
+        "75": "**Vergilius:** “Khá đấy. Đã lâu rồi ta mới thấy có người không lùi trước ánh nhìn này.”",
+        "50": "**Vergilius:** “Ta đã nói rồi — ta không đi để giúp các ngươi thắng. Ta đi để kiểm tra xem các ngươi có đủ sức lôi nhau ra không.”",
+        "25": "*Hơi thở của Huyết Dạ lắng xuống. Thanh kiếm khẽ hạ thấp một tấc.*\n**Vergilius:** “...Đủ rồi. Đừng chết quá sớm ở bên trong.”",
+        "stagger": "*Ánh đỏ trong mắt Vergilius khẽ chớp. Một sơ hở hiếm hoi.*\n**Vergilius:** “...Không tệ.”",
+    },
+    "kali": {
+        "open": "**Kali:** “Đứng sau lưng tôi. Thứ trước mặt không phải loại các người quen đánh đâu.”",
+        "75": "**Kali:** “Vẫn còn thở được à? Tốt. Cứ giữ nhịp đó.”",
+        "50": "**Kali:** “Đừng nhìn xác dưới đất. Nhìn vào lưỡi kiếm của tôi.”",
+        "25": "*Khăn lau kiếm đã đỏ thẫm, nhưng cô vẫn không lùi.*\n**Kali:** “...Chưa xong đâu.”",
+        "stagger": "**Kali:** “Nhanh lên! Đánh vào đúng lúc này!”",
+    },
+    "garion": {
+        "open": "**Garion:** “Mời thử đi. Cho ta xem hai mươi tầng dưới lòng đất đã dạy các ngươi điều gì.”",
+        "75": "**Garion:** “Thú vị. Các ngươi chống trả lâu hơn những dòng ta từng đọc trong sổ.”",
+        "50": "*Tiếng muỗng bạc khẽ chạm thành sứ.*\n**Garion:** “Đừng nhắm mắt. Gương mặt các ngươi lúc này... mới thật sự là con người.”",
+        "25": "**Garion:** “Gần lắm rồi. Thêm một chút nữa... để ta xem kết cục không có trong sổ sẽ trông ra sao.”",
+        "stagger": "*Cuốn sổ trên tay Garion khẽ lật trang bởi gió.*\n**Garion:** “...Ồ?”",
+    },
+    "lantern_don": {
+        "open": "**Don Đèn:** “Hiệp sĩ đã đến! Đừng sợ bóng tối — hãy nhìn vào ngọn đèn của ta!”",
+        "75": "**Don Đèn:** “Nàng đã bước lên trước... ta không thể đứng sau được!”",
+        "50": "-# *Ngọn đèn rung nhẹ. Mùi sơn mới thoáng qua giữa tiếng va chạm.*",
+        "25": "**Don Đèn:** “Trang cuối... vẫn chưa ai viết cả...”",
+        "stagger": "*Đèn lồng chao đảo mạnh — ánh sáng rơi loang lổ trên nền gạch.*",
+    },
+    "talisman": {
+        "open": "**Sinclair:** “Đừng... đừng lại gần! Tôi thấy chữ trên tay tôi đang nhúc nhích!”",
+        "75": "**Sinclair:** “Các người... vẫn là đồng đội tôi, đúng không?”",
+        "50": "-# *Một lá bùa đỏ rơi xuống đất. Chữ trên đó mờ dần.*",
+        "25": "**Sinclair:** “Hãy gọi tên tôi... đừng chỉ đỡ đòn!”",
+        "stagger": "*Lá bùa trên mắt cậu khẽ rách — bàn tay đang run dừng hẳn.*",
+    },
+    "sloshing_ishmael": {
+        "open": "**Ishmael:** “Nói nhỏ thôi... đừng để tôi nhớ ra hôm nay là ngày nào.”",
+        "75": "**Ishmael:** “Uống thêm một ngụm nữa... có lẽ sẽ hết đau.”",
+        "50": "-# *Tiếng giọt nước rơi xuống đáy ly — tách... tách...*",
+        "25": "**Ishmael:** “Tôi không muốn tỉnh lại... vì tỉnh rồi chỉ còn một chiếc ly trống.”",
+        "stagger": "*Cô loạng choạng tựa vào quầy gỗ, vỏ lon lăn dài.*",
+    },
+    "regret_faust": {
+        "open": "**Faust:** “Phương án thứ ba mươi tám: đứng chắn trước điện thoại.”",
+        "75": "**Faust:** “Mọi con đường đều dẫn đến mất mát. Các người vẫn muốn đi sao?”",
+        "50": "-# *Phấn trắng rơi lả tả khỏi đầu ngón tay cô.*",
+        "25": "**Faust:** “Tôi... không biết phải đặt ống nghe xuống thế nào.”",
+        "stagger": "*Tiếng chuông điện thoại đột ngột im bặt trong hai nhịp thở.*",
+    },
+    "in the name of love and hate - don quixote": {
+        "open": "**Don:** “Các người lớn cũng đến để hứa rồi bỏ đi sao?!”",
+        "75": "**Don:** “Nếu không ai giữ lời, vậy để ta làm kẻ xấu!”",
+        "50": "-# *Hai cây sáp màu lăn khỏi góc phòng tối.*",
+        "25": "**Don:** “Ta chỉ muốn... có người ở lại đến ngày mai thôi mà...”",
+        "stagger": "*Cây trượng hạ xuống. Giọng cô khẽ lạc đi.*",
+    },
+    "the sword sharpened with tears - rodion": {
+        "open": "**Rodion:** “Bước lùi đi. Chiếc ghế sau lưng tôi không phải dành cho người lạ.”",
+        "75": "**Rodion:** “Chị ấy bảo tôi giữ chỗ. Tôi chưa bao giờ rời đi!”",
+        "50": "-# *Mùi cà phê nguội phảng phất từ túi chiếc áo khoác đỏ.*",
+        "25": "**Rodion:** “Nếu chị ấy không về... tôi cũng không biết mình đứng đây làm gì nữa.”",
+        "stagger": "*Mũi đại kiếm cày xuống sàn bê tông toé lửa.*",
+    },
+    "magic_bullet_outis": {
+        "open": "**Outis:** “Đứng vào đội hình! Ở đây không có chỗ cho sự thương hại.”",
+        "75": "**Outis:** “Một mạng đổi một con đường sạch — đó là toán học của chiến trường.”",
+        "50": "-# *Tiếng vỏ đạn đồng rơi keng xuống mặt bàn sắt.*",
+        "25": "**Outis:** “...Viên thứ bảy. Ta chưa từng nghĩ mình sẽ chần chừ.”",
+        "stagger": "*Nòng súng khẽ hạ xuống một góc nhỏ.*",
+    },
+    "solemn lament": {
+        "open": "**Yi Sang:** “Bướm trắng đang đếm số người bước vào phòng.”",
+        "75": "**Yi Sang:** “Chẳng ai muốn mở nắp quan tài sớm hơn giờ hẹn.”",
+        "50": "-# *Cánh bướm trắng đậu nhẹ lên vai một người trong đội rồi tan đi.*",
+        "25": "**Yi Sang:** “Nếu các vị còn nhớ... xin hãy khóc thay cho cả phần tôi.”",
+        "stagger": "*Hàng quan tài khẽ rung lên trong im lặng.*",
+    },
+    "ardor blossom": {
+        "open": "**Faust:** “Giếng này sâu lắm. Nhưng Faust sẽ kéo ánh sáng lên — dù chỉ một lần.”",
+        "75": "**Faust:** “Sợi dây ròng rọc đang nóng dần lên. Đừng buông tay.”",
+        "50": "-# *Từ đáy giếng vọng lên tiếng nước — như tiếng người gọi tên.*",
+        "25": "**Faust:** “Nếu người ở tương lai đọc được... vậy là đủ rồi.”",
+        "stagger": "*Ánh sáng vàng nhạt chớp tắt hai lần trước khi bùng lại.*",
+    },
+    "_default": {
+        "open": "-# *Không khí trong cơ sở L Corp đột ngột nặng hẳn xuống. Kẻ địch đã nhận ra sự hiện diện của đội.*",
+        "75": "-# *Đòn đánh đầu tiên đã để lại vết nứt. Nó bắt đầu phản kháng dữ dội hơn.*",
+        "50": "-# *Áp lực tăng vọt — nhịp thở của cả đội đều nặng lại.*",
+        "25": "-# *Chỉ còn một chút nữa thôi. Đừng lùi bước ngay lúc này.*",
+        "stagger": "-# *Một khoảnh khắc sơ hở! Đây là cơ hội để cả đội dồn sát thương.*",
+    },
+}
+
+
+def _pick_combat_line_key(enemy: dict[str, Any]) -> str:
+    ek = str(enemy.get("equip_key", "") or "").lower()
+    if ek in COMBAT_STORY_LINES:
+        return ek
+    name = str(enemy.get("name", "") or "").lower()
+    for k in COMBAT_STORY_LINES:
+        if k != "_default" and k in name:
+            return k
+    if "garion" in name or "arbiter" in name:
+        return "garion"
+    if "vergilius" in name:
+        return "vergilius"
+    if "kali" in name or "red mist" in name:
+        return "kali"
+    if "lantern" in name:
+        return "lantern_don"
+    if "sinclair" in name or "talisman" in name:
+        return "talisman"
+    if "ishmael" in name or "slosh" in name:
+        return "sloshing_ishmael"
+    if "regret" in name:
+        return "regret_faust"
+    if "outis" in name or "magic bullet" in name:
+        return "magic_bullet_outis"
+    if "yi sang" in name or "solemn" in name:
+        return "solemn_lament"
+    return "_default"
+
+
+def pop_combat_story_lines(drun: Any) -> list[str]:
+    """Lấy các câu thoại cốt truyện đúng mốc (mở màn / 75% / 50% / 25% / Stagger), mỗi mốc chỉ bắn 1 lần."""
+    sent: set[str] = getattr(drun, "_dg_story_lines_sent", None)
+    if sent is None:
+        sent = set()
+        drun._dg_story_lines_sent = sent
+
+    enemy = (getattr(drun, "enemies", {}) or {}).get(1)
+    if not enemy:
+        return []
+    key = _pick_combat_line_key(enemy)
+    pack = COMBAT_STORY_LINES.get(key) or COMBAT_STORY_LINES["_default"]
+
+    out: list[str] = []
+    hp = max(0, int(enemy.get("hp", 0)))
+    max_hp = max(1, int(enemy.get("max_hp", 1)))
+    pct = hp / max_hp
+    st = enemy.get("status") or {}
+    staggered = bool(enemy.get("staggered") or st.get("stun", 0) > 0)
+
+    def _emit(tag: str) -> None:
+        if tag in sent:
+            return
+        line = pack.get(tag) or COMBAT_STORY_LINES["_default"].get(tag)
+        if line:
+            sent.add(tag)
+            out.append(line)
+
+    if getattr(drun, "turn", 1) <= 2:
+        _emit("open")
+    if staggered:
+        _emit("stagger")
+    if hp > 0:
+        if pct <= 0.25:
+            _emit("25")
+        elif pct <= 0.50:
+            _emit("50")
+        elif pct <= 0.75:
+            _emit("75")
+    return out
+
+
 async def post_boss_room_turn_update(bot: Any, drun: Any, buf: dict[str, Any] | None, outcome: dict[str, Any]) -> None:
     """Đẩy báo cáo sát thương, cây máu & cảnh báo kịch tính mỗi lượt vào post 🔒 Boss Room."""
     cog = bot.get_cog("DayGiengCog") if hasattr(bot, "get_cog") else None
@@ -169,7 +365,10 @@ async def post_boss_room_turn_update(bot: Any, drun: Any, buf: dict[str, Any] | 
         except Exception:
             return
 
-    lines: list[str] = [f"```ansi\n[TURN {getattr(drun, 'turn', '?')}] KẾT QUẢ GIAO CHIẾN\n```"]
+    story_floor = int(getattr(dg_run, "floor", 0) or getattr(drun, "story_floor", 0) or 1)
+    lines: list[str] = [f"```ansi\n[TẦNG {story_floor} · TURN {getattr(drun, 'turn', '?')}] KẾT QUẢ GIAO CHIẾN\n```"]
+    if int(getattr(drun, "turn", 1) or 1) <= 2:
+        lines.append(get_floor_ambience(story_floor))
     # Cập nhật cây máu Boss
     for eid, enemy in (getattr(drun, "enemies", {}) or {}).items():
         masked = bool(enemy.get("display_stats_masked"))
@@ -203,6 +402,12 @@ async def post_boss_room_turn_update(bot: Any, drun: Any, buf: dict[str, Any] | 
         tag = "★" if p.get("is_story_ally") else "•"
         status_txt = "💀 *Gục ngã*" if hp <= 0 else render_hp_bar(hp, mhp, width=8)
         lines.append(f"{tag} **{p['name']}:** {status_txt}")
+
+    # Thoại cốt truyện xen giữa trận đấu (tránh combat khô khan)
+    story_lines = pop_combat_story_lines(drun)
+    if story_lines:
+        lines.append("")
+        lines.extend(story_lines)
 
     # Nếu trận kết thúc -> chốt TRÒ CHƠI KẾT THÚC ngay trong Boss Room
     if outcome.get("cleared") or outcome.get("wiped"):

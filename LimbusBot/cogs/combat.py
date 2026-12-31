@@ -5972,6 +5972,15 @@ class CombatCog(commands.Cog):
                 embed.add_field(name="✅ ĐÃ DỌN SẠCH ĐỢT TRÀN!", value="Toàn bộ quái/Boss thoát ra tại kênh này đã bị hạ.", inline=False)
                 del self.bot.active_dungeons[key]
                 await self._send_result_embeds(ctx, embed, clash_round_embeds, action_log_embeds, phase_status_embeds, kill_pull_embeds, weapon_pull_embeds, execute_chain_embeds, coin_trigger_embeds, ryoshu_dihui_embeds, araya_embeds, mortenax_karma_embeds, ryoshu_saikai_embeds, outcome=outcome, game=game)
+            elif outcome.get("cleared") and getattr(game, "event_tag", None) == "day_gieng":
+                # 🕯️ Event THE WELL: BENEATH L CORP — KHÔNG thưởng Cost/Lunacy/Vé, KHÔNG nhạc chuyển tầng, KHÔNG mở Shop/Gift.
+                # Đóng các post chiến đấu (Boss Room, Điều khiển, Highlight) và để cốt truyện TỰ DẪN tiếp!
+                embed.add_field(name="✅ ĐÃ HẠ GỤC MỤC TIÊU!", value="Đang đóng phòng chiến đấu và tiếp tục cốt truyện...", inline=False)
+                self.bot.active_dungeons.pop(key, None)
+                await self._send_result_embeds(ctx, embed, clash_round_embeds, action_log_embeds, phase_status_embeds, kill_pull_embeds, weapon_pull_embeds, execute_chain_embeds, coin_trigger_embeds, ryoshu_dihui_embeds, araya_embeds, mortenax_karma_embeds, ryoshu_saikai_embeds, outcome=outcome, game=game)
+                dg_cog = self.bot.get_cog("DayGiengCog")
+                if dg_cog is not None and ctx.guild is not None:
+                    await dg_cog.handle_event_battle_cleared(ctx.guild, ctx.channel, game, outcome)
             elif outcome["cleared"]:
                 embed.add_field(name="✅ ĐÃ DỌN DẸP!", value=f"Tiến vào Tầng {game.floor}...", inline=False)
                 await self._send_result_embeds(ctx, embed, clash_round_embeds, action_log_embeds, phase_status_embeds, kill_pull_embeds, weapon_pull_embeds, execute_chain_embeds, coin_trigger_embeds, ryoshu_dihui_embeds, araya_embeds, mortenax_karma_embeds, ryoshu_saikai_embeds, outcome=outcome, game=game)
