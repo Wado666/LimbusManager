@@ -54,6 +54,8 @@ class _ChoiceView(discord.ui.View):
 
 async def send_pack_choice(destination, run, then):
     """Chọn Pack rồi mới gọi `then()` (mở sảnh Room của Tầng)."""
+    if getattr(run, "is_event_encounter", False) or getattr(run, "event_tag", None) == "day_gieng":
+        return await then()
     async def picked(keyword, who):
         run.gift_pack = keyword
         await destination.send(f"📦 **{who}**: Pack **{KEYWORDS[keyword]}** cho Tầng {run.floor}. Gift nhận được sẽ thuộc hệ này.")
@@ -69,6 +71,8 @@ async def send_pack_choice(destination, run, then):
 
 async def send_gift_reward(destination, run, then):
     """Thưởng qua Tầng: 3 Gift theo Pack của Tầng vừa xong, chọn 1."""
+    if getattr(run, "is_event_encounter", False) or getattr(run, "event_tag", None) == "day_gieng":
+        return await then()
     choices = engine.roll_choices(run)
     if not choices:
         return await then()

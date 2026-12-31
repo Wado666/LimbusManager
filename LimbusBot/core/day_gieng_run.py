@@ -35,6 +35,9 @@ class DayGiengRun:
     lobby_channel_id: int
     forum_channel_id: int | None = None
     lobby_thread_id: int | None = None
+    active_thread_id: int | None = None
+    highlight_thread_id: int | None = None
+    location_history: list[dict[str, Any]] = field(default_factory=list)
     members: list[int] = field(default_factory=list)
     phase: str = "lobby"  # lobby | gate | running | ended | failed
     floor: int = 0
@@ -460,6 +463,9 @@ class DayGiengRun:
             "lobby_channel_id": self.lobby_channel_id,
             "forum_channel_id": self.forum_channel_id,
             "lobby_thread_id": self.lobby_thread_id,
+            "active_thread_id": self.active_thread_id,
+            "highlight_thread_id": self.highlight_thread_id,
+            "location_history": list(self.location_history),
             "members": list(self.members),
             "phase": self.phase,
             "floor": self.floor,
@@ -495,6 +501,9 @@ class DayGiengRun:
             lobby_channel_id=int(data["lobby_channel_id"]),
             forum_channel_id=data.get("forum_channel_id"),
             lobby_thread_id=data.get("lobby_thread_id"),
+            active_thread_id=data.get("active_thread_id"),
+            highlight_thread_id=data.get("highlight_thread_id"),
+            location_history=list(data.get("location_history", [])),
             members=[int(x) for x in data.get("members", [])],
             phase=str(data.get("phase", "lobby")),
             floor=int(data.get("floor", 0)),

@@ -106,12 +106,44 @@ def _new_floor_state(run) -> dict:
     }
 
 
+_LCORP_FLOOR_TITLES: dict[int, str] = {
+    1: "Tầng 1 · Sảnh Tiếp Tân — L Corp",
+    2: "Tầng 2 · Ban Điều Khiển — L Corp",
+    3: "Tầng 3 · Ban Thông Tin — L Corp",
+    4: "Tầng 4 · Ban Thông Tin (Sâu) — L Corp",
+    5: "Tầng 5 · Ban An Toàn — L Corp",
+    6: "Tầng 6 · Ban An Toàn (Sâu) — L Corp",
+    7: "Tầng 7 · Ban Đào Tạo — L Corp",
+    8: "Tầng 8 · Ban Đào Tạo (Sâu) — L Corp",
+    9: "Tầng 9 · Ban Trung Tâm — L Corp",
+    10: "Tầng 10 · Ban Trung Tâm (Sâu) — L Corp",
+    11: "Tầng 11 · Ban Kỷ Luật — L Corp",
+    12: "Tầng 12 · Ban Kỷ Luật (Sâu) — L Corp",
+    13: "Tầng 13 · Ban Phúc Lợi — L Corp",
+    14: "Tầng 14 · Ban Phúc Lợi (Sâu) — L Corp",
+    15: "Tầng 15 · Ban Ghi Chép — L Corp",
+    16: "Tầng 16 · Ban Ghi Chép (Sâu) — L Corp",
+    17: "Tầng 17 · Ban Khai Thác — L Corp",
+    18: "Tầng 18 · Ban Khai Thác (Sâu) — L Corp",
+    19: "Tầng 19 · Ban Kiến Trúc — Giọng Dưới Đáy",
+    20: "Tầng 20 · Trọng Tài — Đáy Giếng L Corp",
+}
+
+
 def _build_lobby_embed(run, state: dict) -> discord.Embed:
-    embed = discord.Embed(
-        title=f"--- Floor {run.floor} ---",
-        description=f"The team advances to Floor {run.floor}.",
-        color=COLOR_LOBBY,
-    )
+    if getattr(run, "event_tag", None) == "day_gieng":
+        f_title = _LCORP_FLOOR_TITLES.get(run.floor, f"Tầng {run.floor} · Cơ sở L Corp")
+        embed = discord.Embed(
+            title=f"— {f_title} —",
+            description=f"Tổ đội tiến vào **{f_title}**.\n*(Sự kiện L Corp: không dùng E.G.O Gift — phòng chỉ mang hiệu ứng buff/debuff.)*",
+            color=0x8E1E24,
+        )
+    else:
+        embed = discord.Embed(
+            title=f"--- Floor {run.floor} ---",
+            description=f"The team advances to Floor {run.floor}.",
+            color=COLOR_LOBBY,
+        )
     embed.add_field(name="Team Status", value=_team_status_text(run), inline=False)
     embed.set_image(url=_get_floor_image(run.floor))
     return embed
@@ -132,7 +164,7 @@ async def _reveal_combat(channel, run) -> None:
     all_embeds = [embed_combat] + create_enemy_embeds(run)
     # 🎯 Boss có Phần Thân (Tầng chia hết 5, xem core/boss_parts.py) -> gắn kèm nút bấm
     # chọn mục tiêu ngay từ lúc lộ trận, thay vì đợi tới `/result` đầu tiên mới có.
-    target_view = build_boss_target_view(run)
+    target_view = None if getattr(run, "event_tag", None) == "day_gieng" else build_boss_target_view(run)
     for i in range(0, len(all_embeds), 10):
         is_last = i + 10 >= len(all_embeds)
         if is_last and target_view is not None:

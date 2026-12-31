@@ -425,7 +425,7 @@ BOSS_ID_WEIGHTS: dict = {
     sword_rodion_kit.SWORD_KEY: 1.0,
     RIEN_BOSS_KEY: 0.35,        # hiếm: ~5% mỗi Tầng Boss (0.35 / 7.35)
 }
-BOSS_ID_EXCLUDED_KEYS = ("the black silence", "angelica", "garion")   # Roland + Angelica + Garion: không bao giờ xuất hiện trong Dungeon
+BOSS_ID_EXCLUDED_KEYS = ("the black silence", "angelica", "garion", "arbiter - garion")   # Roland + Angelica + Garion: không bao giờ xuất hiện trong Dungeon
 BOSS_ID_MAX_BASE_HP = 1000  # HP gốc (chưa nhân) từ mức này trở lên = Boss Id chưa remake -> không vào Dungeon
 RIEN_BOSS_LUNACY = 2000     # thưởng thêm khi hạ Rien (mỗi người còn sống)
 RIEN_BOSS_TICKETS = 10      # số Vé Quay khi hạ Rien (thay cho roll_boss_ticket_reward(); vẫn tính vào trần 3 lần/tuần)
@@ -575,7 +575,9 @@ class DungeonRun:
         — RÚT RA từ vòng lặp __init__() gốc (giữ NGUYÊN mọi field/giá trị mặc định),
         tách riêng để dùng lại được ở replace_player() (Fixer khác nhảy vào thay thế 1
         người đang AFK giữa trận, xem docstring hàm đó) mà KHÔNG lặp code."""
-        id_data = IDENTITY_DB[p["equip_key"]]
+        if not hasattr(self, "players"):
+            self.players = {}
+        id_data = p.get("identity_override") or IDENTITY_DB[p["equip_key"]]
         player_entry = {
             "name": p["name"],
             "equip_key": p["equip_key"],
@@ -599,6 +601,9 @@ class DungeonRun:
             "hardblood": 0,
             "last_active": time.time(),
             "is_afk": False,
+            "is_story_ally": bool(p.get("is_story_ally", False)),
+            "npc_readonly": bool(p.get("npc_readonly", False)),
+            "taunt_priority": bool(p.get("taunt_priority", False)),
             # Dạng Tầm Xa/Cận Chiến — HIỆN chỉ Shi Faust dùng, toggle qua !id//id.
             "ranged_form": False,
             # Đang Đeo Mặt Nạ — HIỆN chỉ Angelica dùng (BETA, xem
@@ -1024,8 +1029,33 @@ class DungeonRun:
 
     def pending_alive_player_ids(self) -> list[int]:
         """Danh sách uid những người chơi CÒN SỐNG nhưng CHƯA ra lệnh (action=None) ở
-        lượt hiện tại — dùng ở core/apoc_idle.py để biết ping/ép AI hành động hộ ai."""
-        return [uid for uid, p in self.players.items() if p["hp"] > 0 and p["action"] is None]
+        lượt hiện tại — bỏ qua đồng minh cốt truyện (is_story_ally) vì NPC tự nối dây/đánh."""
+        return [
+            uid for uid, p in self.players.items()
+            if p["hp"] > 0 and p["action"] is None and not p.get("is_story_ally")
+        ]
+
+    def apply_story_ally_ai(self) -> list[int]:
+        """Tự chọn chiêu & nối dây cho mọi đồng minh cốt truyện (Elite/Vergilius/Kali) còn sống."""
+        acted: list[int] = []
+        for uid, p in self.players.items():
+            if p.get("is_story_ally") and p["hp"] > 0 and p["action"] is None:
+                try:
+                    self._roll_random_action_for(uid)
+                    acted.append(uid)
+                except Exception:
+                    pass
+        return acted
+
+    def story_ally_defeat_state(self) -> str | None:
+        """Kiểm tra điều kiện thua sự kiện (Canto 9): chết hết NPC đồng minh hoặc chết hết người chơi."""
+        allies = [p for p in self.players.values() if p.get("is_story_ally")]
+        humans = [p for p in self.players.values() if not p.get("is_story_ally")]
+        if allies and all(p["hp"] <= 0 for p in allies):
+            return "allies_fallen"
+        if humans and all(p["hp"] <= 0 for p in humans):
+            return "players_fallen"
+        return None
 
     def alive_player_ids(self) -> list[int]:
         """Danh sách uid những người chơi CÒN SỐNG (bất kể đã ra lệnh hay chưa)."""
@@ -2307,8 +2337,10 @@ class DungeonRun:
         return next((sk for sk in skill_list if sk.name.lower() == query), None) \
             or next((sk for sk in skill_list if query in sk.name.lower()), None)
 
-    def roll_skill(self, user_id: int, query: str, target_id: int = 1):
+    def roll_skill(self, user_id: int, query: str, target_id: int = 1, *, allow_story_ally: bool = False):
         player = self.players.get(user_id)
+        if player and player.get("npc_readonly") and not allow_story_ally:
+            return {"ok": False, "reason": "story_ally_locked", "skill": None}
         if garion_state.is_locked(player):
             return {"ok": False, "reason": "garion_locked", "skill": None}
         bygone_phase = player.get("bygone_phase") if player else None
@@ -4070,6 +4102,9 @@ class DungeonRun:
                 # Khiêu khích ép nhắm — KHÔNG tiêu tốn/xáo trộn available_targets (để
                 # còn nguyên cho lượt sau nếu cờ "FACE ME" đã tắt).
                 target_id = taunt_uid
+            elif (story_tanks := [u for u in living_players if self.players.get(u, {}).get("taunt_priority")]) and random.random() < 0.70:
+                # 🤝 Đồng minh cốt truyện (Canto 9) ưu tiên đứng trước gánh sát thương
+                target_id = random.choice(story_tanks)
             else:
                 _aw = [sum(self._slot_aggro(u)) / max(1, self.slots_total(u)) for u in living_players]   # 🎯 Aggro TB mỗi Ô của từng người
                 if len(set(_aw)) > 1 and sum(_aw) > 0:
@@ -7304,8 +7339,6 @@ class DungeonRun:
                     e_act["type"] = "cancelled"
                     
                     # Cập nhật ảnh enemy Phase 2 nếu đang đánh Clash thua
-                    enemy_attack_img = (enemy["identity"].phase2_image_urls.get("attack") if enemy.get("phase", 1) == 2 and enemy.get("equip_key") == "the index nursefather - rien" else enemy["identity"].ranged_attack_image_url if enemy.get("ranged_form") and enemy["identity"].has_ranged_form else enemy["identity"].attack_image_url)
-                    if image_url is None: image_url = enemy_attack_img
                     self._maybe_burn(enemy["identity"], e_act, p, enemy["name"], logs)
                     self._maybe_status_kit_on_attack(enemy, p, e_act, logs)
                     self._maybe_status_kit_on_skill(enemy, p, e_act, logs)
@@ -8243,7 +8276,16 @@ class DungeonRun:
 
             self.turn += 1
             self.advance_slots_for_new_turn()  # 🎰 CHECKPOINT 8 — tính Ô mới cho turn kế tiếp.
-        wiped = all(p["hp"] <= 0 for p in self.players.values())
+            self.apply_story_ally_ai()  # 🤝 Đồng minh cốt truyện (Canto 9) tự nối dây & chọn chiêu
+        defeat_reason = self.story_ally_defeat_state()
+        if defeat_reason == "allies_fallen":
+            logs.append("💔 **Toàn bộ đồng minh cốt truyện đã ngã xuống! Trận đấu thất bại.**")
+            wiped = True
+        elif defeat_reason == "players_fallen":
+            logs.append("💀 **Toàn bộ thành viên đội đã gục ngã! Trận đấu thất bại.**")
+            wiped = True
+        else:
+            wiped = all(p["hp"] <= 0 for p in self.players.values())
         # 🦾 Có Phần Thân (Boss body parts, xem core/boss_parts.py) trộn lẫn trong
         # self.enemies -> hạ hết Phần Thân KHÔNG được tính là "dọn sạch", CHỈ thân
         # chính chết mới tính -> dùng all_cleared() thay vì all(hp<=0) cũ. Không có

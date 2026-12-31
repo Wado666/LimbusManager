@@ -50,6 +50,27 @@ MEDIA_SLOTS: dict[str, str] = {
 }
 
 # ---------------------------------------------------------------------------
+# Lưu ý & Luật chơi đặc biệt đầu game (kiểu #boss-room)
+# ---------------------------------------------------------------------------
+PRE_GAME_NOTICE: str = (
+    "# MỘT SỐ LƯU Ý NHỎ TRƯỚC KHI BẮT ĐẦU\n"
+    "• Chết trong phòng Boss sẽ **không mất** tài sản hay trang bị ngoài event.\n"
+    "• Boss & NPC cốt truyện do **Bot** hoặc **Owner / Admin / Storyteller** điều khiển.\n"
+    "• Đồng minh cốt truyện (**Vergilius, Kali, tối đa 2 Elite**) **tự nối dây, tự chọn chiêu** và ưu tiên gánh sát thương — người chơi thường không thao tác trực tiếp lên NPC.\n"
+    "• **Sảnh Chờ** giữ nguyên để trò chuyện; mỗi địa điểm L Corp mở **1 post riêng**, kèm **1 post ✨ Highlight** để chiếu kết quả Turn (gõ `!dg_ve` để quay lại địa điểm trước).\n\n"
+    "**LUẬT CHƠI ĐẶC BIỆT:**\n"
+    "• **Không dùng E.G.O Gift** — các phòng trước Boss chỉ mang hiệu ứng **buff / debuff**.\n"
+    "• Quái **Dị Thể** được liên kết thẳng từ chế độ **L Corp cũ** (Garion không xuất hiện làm quái thường, chỉ ở Tầng 20).\n"
+    "• **Vergilius, Kali & Garion** mặc định che chỉ số `???` khi làm địch; khi vào đội, Vergilius & Kali dùng HP và chỉ số đồng minh riêng.\n"
+    "• Chỉ cần **còn sống 1 người** và hạ được Boss, cả đội sẽ hồi phục khi sang tầng tiếp theo.\n"
+    "• **Thẻ Tên** chỉ nhận khi **chọn đúng**. Cần gạt Tầng 14 **không** dùng Phiếu làm lại.\n\n"
+    "**MỤC TIÊU BẢO VỆ:**\n"
+    "• Đừng để toàn bộ **Đồng minh cốt truyện** hoặc toàn bộ **Tổ đội** ngã xuống.\n"
+    "• Nếu toàn bộ đồng minh hoặc cả đội chạm **0 HP**, lượt chạy sẽ **thất bại**.\n"
+    "-# Các bạn đã nghe rõ chưa? Thả ✅ nếu đã sẵn sàng bước vào."
+)
+
+# ---------------------------------------------------------------------------
 # Phân cảnh mở màn — Cổng Vergilius (bản 7)
 # ---------------------------------------------------------------------------
 GATE_BEATS: list[dict[str, Any]] = [
