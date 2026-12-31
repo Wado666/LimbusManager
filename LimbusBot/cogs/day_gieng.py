@@ -459,6 +459,39 @@ class DayGiengCog(commands.Cog):
             LOG.warning("Không tạo được post địa điểm Forum '%s', fallback về kênh hiện tại", title, exc_info=True)
             return fallback_channel
 
+    async def wipe_run_posts(self, guild: discord.Guild, run: DayGiengRun, reason: str) -> None:
+        """Xoá toàn bộ post event (Boss Room, Highlight, Địa điểm L Corp, Sảnh Chờ) & buộc đi lại."""
+        active_d = getattr(self.bot, "active_dungeons", {})
+        for ch_id in (run.active_thread_id, run.lobby_thread_id, run.lobby_channel_id):
+            if not ch_id:
+                continue
+            cur = active_d.get(ch_id)
+            if cur is not None and getattr(cur, "event_tag", None) == "day_gieng":
+                active_d.pop(ch_id, None)
+
+        origin = guild.get_channel(run.lobby_channel_id) if run.lobby_channel_id else None
+        ids = [run.boss_room_thread_id, run.highlight_thread_id, run.active_thread_id, run.lobby_thread_id]
+        run.phase = "ended"
+        run.ending = "Hết giờ Poll"
+        self.runs.pop(guild.id, None)
+        self._persist()
+
+        seen: set[int] = set()
+        for tid in ids:
+            if tid and tid not in seen:
+                seen.add(tid)
+                await self._delete_thread_safe(guild, tid)
+
+        if origin is not None:
+            try:
+                await origin.send(
+                    f"⏰ **Lượt chạy THE WELL: BENEATH L CORP đã bị huỷ!**\n"
+                    f"Lý do: {reason}\n"
+                    f"Toàn bộ post đã được xoá — gõ **`!dg`** để bắt đầu lại từ đầu!"
+                )
+            except Exception:
+                pass
+
     @commands.command(name="dg_ve", help="Quay lại địa điểm L Corp trước đó (xoá post hiện tại, mở lại post backup).")
     @commands.guild_only()
     async def dg_ve(self, ctx: commands.Context):
@@ -511,8 +544,9 @@ class DayGiengCog(commands.Cog):
         thread_id = run.lobby_thread_id
         active_thread_id = run.active_thread_id
         highlight_thread_id = run.highlight_thread_id
+        boss_room_thread_id = run.boss_room_thread_id
         origin_channel_id = run.lobby_channel_id
-        in_deleted_thread = bool(ctx.channel.id in (thread_id, active_thread_id, highlight_thread_id))
+        in_deleted_thread = bool(ctx.channel.id in (thread_id, active_thread_id, highlight_thread_id, boss_room_thread_id))
 
         run.phase = "ended"
         run.ending = "Đã huỷ"
@@ -520,10 +554,9 @@ class DayGiengCog(commands.Cog):
         self._persist()
 
         post_deleted = False
-        if highlight_thread_id and highlight_thread_id not in (thread_id, active_thread_id):
-            await self._delete_thread_safe(ctx.guild, highlight_thread_id)
-        if active_thread_id and active_thread_id != thread_id:
-            await self._delete_thread_safe(ctx.guild, active_thread_id)
+        for extra_id in (boss_room_thread_id, highlight_thread_id, active_thread_id):
+            if extra_id and extra_id != thread_id:
+                await self._delete_thread_safe(ctx.guild, extra_id)
         if thread_id:
             post_deleted = await self._delete_thread_safe(ctx.guild, thread_id)
 
@@ -543,6 +576,35 @@ class DayGiengCog(commands.Cog):
                     pass
             return
         await ctx.send(msg)
+
+    @commands.Cog.listener()
+    async def on_message(self, message: discord.Message):
+        """Nhắc nhở nhẹ nếu người chơi chatbox tự do trong post giao diện điều khiển L Corp."""
+        if message.author.bot or message.guild is None:
+            return
+        run = self.runs.get(message.guild.id)
+        if run is None or not run.active_thread_id:
+            return
+        if message.channel.id != run.active_thread_id:
+            return
+        # Bỏ qua lệnh (! hoặc /) và Admin/Owner/Storyteller
+        txt = (message.content or "").strip()
+        if not txt or txt.startswith(("!", "/")):
+            return
+        if self._can_control_npc(message.author):
+            return
+        try:
+            warn = await message.channel.send(
+                content=(
+                    f"⚠️ {message.author.mention} Đây là **post giao diện thao tác** (chỉ dùng lệnh & Poll). "
+                    f"Vui lòng sang <#{run.lobby_thread_id}> để trò chuyện!" if run.lobby_thread_id
+                    else f"⚠️ {message.author.mention} Đây là **post giao diện thao tác** (chỉ dùng lệnh & Poll). Vui lòng sang **Sảnh Chờ** để trò chuyện!"
+                ),
+                delete_after=8.0,
+            )
+            _ = warn
+        except Exception:
+            pass
 
     @commands.command(name="dg_luat", aliases=["dg_huongdan", "dg_rules"], help="Xem lại lưu ý & luật chơi đặc biệt của sự kiện.")
     @commands.guild_only()
@@ -582,18 +644,28 @@ class DayGiengCog(commands.Cog):
             await notice_msg.add_reaction("✅")
         except Exception:
             pass
+        if guild is not None:
+            from core import day_gieng_bossroom as BR
+            await channel.send(content=BR.format_roster_list(guild, run.members, self.bot))
         await asyncio.sleep(2.5)
         await cinema.play_beats(channel, CN.GATE_BEATS)
 
         for q in S.GATE_QUESTIONS:
+            async def _wipe_gate():
+                if guild is not None:
+                    await self.wipe_run_posts(guild, run, "Quá **3 phút** không ai bỏ phiếu tại Cổng Vergilius!")
+
             chosen_key, _counts = await cinema.run_poll(
                 channel,
                 prompt=q["title"],
                 options=[(o["key"], o["label"]) for o in q["options"]],
                 allowed_voters=run.members,
-                timeout=S.GATE_QUESTION_TIMEOUT,
+                timeout=180.0,
                 tag=f"gate_{q['id']}",
+                on_timeout_wipe=_wipe_gate,
             )
+            if chosen_key is None:
+                return
             res = run.answer_gate_question(chosen_key)
             self._persist()
             await cinema.send_rp_block(
@@ -606,39 +678,33 @@ class DayGiengCog(commands.Cog):
 
         branch = run.gate_branch()
         if branch == "survive_hit":
-            run.pass_gate()
-            self._persist()
             await cinema.send_rp_block(
                 channel,
                 (
-                    f"*Niềm Tin đạt {run.trust}. Vergilius hạ bớt đòn thử, đội chỉ cần trụ qua một đòn và bước qua cổng.*\n"
-                    f"{S.GATE_PASS_LINE}"
+                    f"*Niềm Tin đạt {run.trust}. Vergilius hạ bớt sát khí nhưng vẫn rút kiếm — cánh cửa chỉ mở sau khi các ngươi thật sự đỡ đòn thử của ông.*\n"
+                    f"**Vergilius:** “Bước lên đi. Cho ta xem các ngươi có trụ nổi không.”"
                 ),
             )
-            await channel.send(view=_ContinueView(self, run, label="Bước vào Tầng 1"))
+            vg_msg = await channel.send(view=_GateFightOrPersuadeView(self, run, pass_after_trial=True))
+            try:
+                await vg_msg.pin()
+            except Exception:
+                pass
             return
 
         if branch == "clash":
-            clash_res = run.resolve_gate_clash()
-            self._persist()
-            if clash_res["won"]:
-                await cinema.send_rp_block(
-                    channel,
-                    (
-                        f"*Thắng Clash với Vergilius! ({clash_res['player_power']} vs {clash_res['vergilius_power']})*\n"
-                        f"{S.GATE_PASS_LINE}"
-                    ),
-                )
-                await channel.send(view=_ContinueView(self, run, label="Bước vào Tầng 1"))
-                return
             await cinema.send_rp_block(
                 channel,
                 (
-                    f"*Vergilius chặn đứng đòn thử của đội. ({clash_res['player_power']} vs {clash_res['vergilius_power']})*\n"
-                    f"**Vergilius:** “Chưa đủ. Hoặc các ngươi thật sự bước lên đối mặt ta... hoặc cho ta một lý do để ta tin.”"
+                    f"*Niềm Tin: {run.trust}. Vergilius bước chắn trước cánh cửa sắt, tay đặt trên chuôi kiếm.*\n"
+                    f"**Vergilius:** “Lời nói thì rẻ lắm. Hoặc các ngươi bước lên đấu thật với ta... hoặc cho ta một lý do để ta tin.”"
                 ),
             )
-            await channel.send(view=_GateFightOrPersuadeView(self, run))
+            vg_msg = await channel.send(view=_GateFightOrPersuadeView(self, run, pass_after_trial=False))
+            try:
+                await vg_msg.pin()
+            except Exception:
+                pass
             return
 
         # branch == "persuasion"
@@ -837,7 +903,12 @@ class DayGiengCog(commands.Cog):
         elite_img = _get_scene_image(ch["elite_key"])
         if elite_img:
             await channel.send(content=elite_img)
-        return await channel.send(view=_BattleGateView(self, run, ch))
+        gate_msg = await channel.send(view=_BattleGateView(self, run, ch))
+        try:
+            await gate_msg.pin()
+        except Exception:
+            pass
+        return gate_msg
 
     async def _continue_chapter_after_battle(self, channel: discord.abc.Messageable, run: DayGiengRun, ch: dict) -> None:
         """Sau khi xong trận Boss Room → chạy thuyết phục Elite (Poll) & Trạm Nghỉ (Poll)."""
@@ -1096,6 +1167,26 @@ class DayGiengCog(commands.Cog):
         note = " *(chỉ số tạm)*" if enemy.get("is_temporary_profile") else ""
         hp_display = "???" if enemy.get("display_stats_masked") else f"{enemy['hp']}/{enemy['max_hp']}"
         src_note = " · 🔗 Dị Thể từ L Corp cũ" if enemy.get("is_lcorp_abno") else ""
+
+        # Mở post 🔒 Boss Room bị khoá (chỉ đọc) để hiển thị kết quả trận chiến & cây máu
+        boss_room_mention = ""
+        if isinstance(forum, discord.ForumChannel):
+            from core import day_gieng_bossroom as BR
+            if run.boss_room_thread_id:
+                await self._delete_thread_safe(guild, run.boss_room_thread_id)
+                run.boss_room_thread_id = None
+            br_intro = (
+                f"**{enemy['name']}** xuất hiện! HP: **`{hp_display}`**\n"
+                + (f"Đồng minh cốt truyện: " + ", ".join(f"**{a['name']}**" for a in allies) if allies else "")
+            )
+            br_thread = await BR.create_locked_boss_room(
+                forum, enemy["name"], getattr(channel, "mention", "post địa điểm"), br_intro
+            )
+            if br_thread is not None:
+                run.boss_room_thread_id = br_thread.id
+                self._persist()
+                boss_room_mention = f"\n🔒 **Boss Room (chỉ đọc):** {br_thread.mention}"
+
         ally_line = ""
         if allies:
             ally_names = ", ".join(f"**{a['name']}**" for a in allies)
@@ -1104,7 +1195,7 @@ class DayGiengCog(commands.Cog):
             title=f"⚔️ THE WELL: BENEATH L CORP — Vào Trận: {enemy['name']}",
             description=(
                 f"HP: **`{hp_display}`** · Cảnh Báo: **`{run.alert}/5`**{note}{src_note}\n"
-                f"Đội ra sân: **{len(players_info)}** người · Cờ: `event_tag=day_gieng`{ally_line}{highlight_mention}\n\n"
+                f"Đội ra sân: **{len(players_info)}** người · Cờ: `event_tag=day_gieng`{ally_line}{highlight_mention}{boss_room_mention}\n\n"
                 "Dùng lệnh chiến đấu bình thường: `!slots`, `!skill`, `!attack`, `!block`, `!evade`, `!ego`, `/result`.\n"
                 "-# Mục tiêu: Đừng để toàn bộ đồng minh cốt truyện hoặc toàn bộ đội ngã xuống!\n"
                 "-# Owner / Admin / role **Storyteller** được phép nhận điều khiển NPC."
@@ -1881,6 +1972,8 @@ class _BattleGateView(discord.ui.View):
         self.run = run
         self.ch = ch
         self.done = False
+        self.started = False
+        self.finish_battle.disabled = True
 
     @discord.ui.button(label="Đấu Dị Thể L Corp", style=discord.ButtonStyle.secondary, emoji="☣️")
     async def start_abno_battle(self, interaction: discord.Interaction, button: discord.ui.Button):
@@ -1892,7 +1985,13 @@ class _BattleGateView(discord.ui.View):
         ok, msg = await self.cog.launch_event_battle(interaction.guild, interaction.channel, self.run, "abno")
         if not ok:
             return await interaction.followup.send(msg, ephemeral=True)
-        await interaction.followup.send(f"☣️ Đã gọi Dị Thể **{msg}** từ sổ quản thúc L Corp cũ!", ephemeral=True)
+        self.started = True
+        self.finish_battle.disabled = False
+        try:
+            await interaction.message.edit(view=self)
+        except Exception:
+            pass
+        await interaction.followup.send(f"☣️ Đã gọi Dị Thể **{msg}** từ sổ quản thúc L Corp cũ! Đánh xong thì bấm **Đã đánh xong / Tiếp tục**.", ephemeral=True)
 
     @discord.ui.button(label="Vào trận (DungeonRun)", style=discord.ButtonStyle.danger, emoji="⚔️")
     async def start_battle(self, interaction: discord.Interaction, button: discord.ui.Button):
@@ -1904,6 +2003,12 @@ class _BattleGateView(discord.ui.View):
         ok, msg = await self.cog.launch_event_battle(interaction.guild, interaction.channel, self.run, self.ch["elite_key"])
         if not ok:
             return await interaction.followup.send(msg, ephemeral=True)
+        self.started = True
+        self.finish_battle.disabled = False
+        try:
+            await interaction.message.edit(view=self)
+        except Exception:
+            pass
         await interaction.followup.send(f"⚔️ Đã mở trận **{msg}**! Đánh xong thì bấm **Đã đánh xong / Tiếp tục**.", ephemeral=True)
 
     @discord.ui.button(label="Đã đánh xong / Tiếp tục", style=discord.ButtonStyle.success, emoji="✅")
@@ -1912,6 +2017,8 @@ class _BattleGateView(discord.ui.View):
             return await interaction.response.send_message("❌ Bạn không ở trong đội.", ephemeral=True)
         if self.done:
             return
+        if not self.started:
+            return await interaction.response.send_message("⚠️ Hãy vào đánh 1 trong 2 thử thách trước!", ephemeral=True)
         # Nếu trận thật đang chạy và boss còn sống thì nhắc đánh xong trước
         if interaction.channel is not None:
             active = getattr(self.cog.bot, "active_dungeons", {}).get(interaction.channel.id)
@@ -1925,6 +2032,34 @@ class _BattleGateView(discord.ui.View):
         self.done = True
         self.stop()
         await interaction.response.defer()
+        # Tổng kết sinh tử & xoá post 🔒 Boss Room (dù thắng hay thua)
+        if interaction.guild is not None and interaction.channel is not None:
+            from core import day_gieng_bossroom as BR
+            active = getattr(self.cog.bot, "active_dungeons", {}).get(interaction.channel.id)
+            total_humans = len(self.run.members)
+            alive_humans = total_humans
+            if active is not None:
+                humans = [p for p in getattr(active, "players", {}).values() if not p.get("is_story_ally")]
+                if humans:
+                    total_humans = len(humans)
+                    alive_humans = sum(1 for p in humans if p.get("hp", 0) > 0)
+            await cinema.send_rp_block(
+                interaction.channel,
+                BR.format_boss_room_end(
+                    self.ch["elite_name"],
+                    victory=(alive_humans > 0),
+                    alive_count=alive_humans,
+                    total_count=total_humans,
+                ),
+            )
+            if self.run.boss_room_thread_id:
+                await self.cog._delete_thread_safe(interaction.guild, self.run.boss_room_thread_id)
+                self.run.boss_room_thread_id = None
+                self.cog._persist()
+        try:
+            await interaction.message.unpin()
+        except Exception:
+            pass
         try:
             await interaction.message.delete()
         except Exception:
@@ -1934,12 +2069,30 @@ class _BattleGateView(discord.ui.View):
 
 
 class _GateFightOrPersuadeView(discord.ui.View):
-    """Cho phép đội chọn đấu thật với Vergilius (DungeonRun) hoặc thuyết phục ông."""
+    """Cho phép đội đấu thật với Vergilius (DungeonRun) ở Cổng trước khi qua Tầng 1."""
 
-    def __init__(self, cog: "DayGiengCog", run: DayGiengRun):
-        super().__init__(timeout=300)
+    def __init__(self, cog: "DayGiengCog", run: DayGiengRun, *, pass_after_trial: bool = False):
+        super().__init__(timeout=600)
         self.cog = cog
         self.run = run
+        self.pass_after_trial = pass_after_trial
+        self.fought = False
+        self._btn_pass: discord.ui.Button | None = None
+
+        if pass_after_trial:
+            btn_pass = discord.ui.Button(
+                label="Đã trụ qua / Bước vào Tầng 1",
+                style=discord.ButtonStyle.success,
+                emoji="✅",
+                disabled=True,
+            )
+            btn_pass.callback = self._pass_trial
+            self._btn_pass = btn_pass
+            self.add_item(btn_pass)
+        else:
+            btn_pers = discord.ui.Button(label="Thuyết phục Vergilius", style=discord.ButtonStyle.primary, emoji="🗣️")
+            btn_pers.callback = self._persuade
+            self.add_item(btn_pers)
 
     @discord.ui.button(label="Đấu thật với Vergilius (DungeonRun)", style=discord.ButtonStyle.danger, emoji="⚔️")
     async def fight_verg(self, interaction: discord.Interaction, button: discord.ui.Button):
@@ -1951,13 +2104,38 @@ class _GateFightOrPersuadeView(discord.ui.View):
         ok, msg = await self.cog.launch_event_battle(interaction.guild, interaction.channel, self.run, "vergilius")
         if not ok:
             return await interaction.followup.send(msg, ephemeral=True)
+        self.fought = True
+        if self._btn_pass is not None:
+            self._btn_pass.disabled = False
+            try:
+                await interaction.message.edit(view=self)
+            except Exception:
+                pass
         await interaction.followup.send(
-            f"⚔️ Đã mở trận thử thách với **{msg}**! Đánh xong hoặc muốn dừng thì quay lại chọn thuyết phục.",
+            f"⚔️ Đã mở trận thử thách với **{msg}** (`HP: ???`)! Trụ qua / đánh xong thì bấm nút đi tiếp hoặc thuyết phục.",
             ephemeral=True,
         )
 
-    @discord.ui.button(label="Thuyết phục Vergilius", style=discord.ButtonStyle.primary, emoji="🗣️")
-    async def persuade(self, interaction: discord.Interaction, button: discord.ui.Button):
+    async def _pass_trial(self, interaction: discord.Interaction):
+        if interaction.user.id not in self.run.members:
+            return await interaction.response.send_message("❌ Chỉ thành viên trong đội mới chọn được.", ephemeral=True)
+        if not self.fought:
+            return await interaction.response.send_message(
+                "⚠️ Hãy bấm **⚔️ Đấu thật với Vergilius (DungeonRun)** để đỡ đòn thử trước khi bước qua cổng!",
+                ephemeral=True,
+            )
+        self.run.pass_gate()
+        self.cog._persist()
+        await interaction.response.defer()
+        try:
+            await interaction.message.delete()
+        except Exception:
+            pass
+        if interaction.channel is not None:
+            await cinema.send_rp_block(interaction.channel, f"{S.GATE_PASS_LINE}")
+            await interaction.channel.send(view=_ContinueView(self.cog, self.run, label="Bước vào Tầng 1"))
+
+    async def _persuade(self, interaction: discord.Interaction):
         if interaction.user.id not in self.run.members:
             return await interaction.response.send_message("❌ Chỉ thành viên trong đội mới chọn được.", ephemeral=True)
         await interaction.response.defer()

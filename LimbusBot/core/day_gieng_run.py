@@ -37,6 +37,7 @@ class DayGiengRun:
     lobby_thread_id: int | None = None
     active_thread_id: int | None = None
     highlight_thread_id: int | None = None
+    boss_room_thread_id: int | None = None
     location_history: list[dict[str, Any]] = field(default_factory=list)
     members: list[int] = field(default_factory=list)
     phase: str = "lobby"  # lobby | gate | running | ended | failed
@@ -465,6 +466,7 @@ class DayGiengRun:
             "lobby_thread_id": self.lobby_thread_id,
             "active_thread_id": self.active_thread_id,
             "highlight_thread_id": self.highlight_thread_id,
+            "boss_room_thread_id": self.boss_room_thread_id,
             "location_history": list(self.location_history),
             "members": list(self.members),
             "phase": self.phase,
@@ -503,6 +505,7 @@ class DayGiengRun:
             lobby_thread_id=data.get("lobby_thread_id"),
             active_thread_id=data.get("active_thread_id"),
             highlight_thread_id=data.get("highlight_thread_id"),
+            boss_room_thread_id=data.get("boss_room_thread_id"),
             location_history=list(data.get("location_history", [])),
             members=[int(x) for x in data.get("members", [])],
             phase=str(data.get("phase", "lobby")),

@@ -677,6 +677,13 @@ class DungeonMultiCog(commands.Cog):
         if not outcome.get("cleared") and not outcome.get("wiped"):
             game.multi_active = None
             await ctx.send(embed=self.roster_embed(game))
+        if getattr(game, "event_tag", None) == "day_gieng":
+            try:
+                from core import day_gieng_bossroom as BR
+                await BR.post_boss_room_turn_update(self.bot, game, buf, outcome)
+                await BR.maybe_trigger_midfight_poll(self.bot, ctx, game, outcome)
+            except Exception:
+                LOG.warning("Không cập nhật được Boss Room cho event day_gieng", exc_info=True)
         if outcome.get("wiped"):
             await self.close_posts(game, archive=False)
 

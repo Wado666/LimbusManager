@@ -293,66 +293,83 @@ async def run_poll(
     *,
     embed: discord.Embed | None = None,
     allowed_voters: set[int] | list[int] | None = None,
-    timeout: float = 30.0,
+    timeout: float = 180.0,
     tag: str = "poll",
     max_repoll: int = 3,
+    lock_while_voting: bool = True,
+    on_timeout_wipe: Any = None,
 ) -> tuple[str | None, dict[str, int]]:
-    """Chạy Discord native Poll chọn phương án nhiều phiếu nhất. Hoà phiếu -> tự động poll lại giữa các lựa chọn hoà."""
-    current_opts = list(options)
-    label_map = dict(options)
-    round_no = 1
-    use_native = hasattr(discord, "Poll")
+    """Chạy Discord native Poll chọn phương án nhiều phiếu nhất.
+    - Khoá thread điều khiển trong lúc chờ Poll chốt (trừ khi không phải Thread hoặc thiếu quyền).
+    - Hoà phiếu -> tự động poll lại giữa các lựa chọn hoà.
+    """
+    from core import day_gieng_bossroom as BR
 
-    # Lấy câu hỏi hiển thị cho native Poll từ embed.title/description nếu prompt trống
-    base_question = prompt or ""
-    if not base_question and embed is not None:
-        base_question = (embed.title or "").strip() or (embed.description or "").strip() or "Bình chọn:"
-    # Bỏ markdown đậm/nghiêng để câu hỏi native Poll sạch đẹp
-    base_question = base_question.replace("**", "").replace("*", "").strip()
+    did_lock = False
+    if lock_while_voting and isinstance(channel, discord.Thread) and not getattr(channel, "locked", False):
+        did_lock = await BR.set_thread_locked(channel, True)
 
-    while True:
-        if use_native and len(current_opts) <= 10:
-            try:
-                winner, tied, counts = await _run_native_poll_round(
-                    channel,
-                    base_question,
-                    current_opts,
-                    embed=embed,
-                    allowed_voters=allowed_voters,
-                    timeout=timeout,
-                )
-            except Exception:
-                # Fallback sang nút bấm nếu quyền/version Discord không hỗ trợ native Poll
-                use_native = False
-                continue
-        else:
-            cur_tag = f"{tag}r{round_no}"
-            view = PollView(current_opts, allowed_voters=allowed_voters, timeout=timeout, tag=cur_tag)
-            if embed is not None:
-                msg = await channel.send(embed=embed, view=view)
+    try:
+        current_opts = list(options)
+        label_map = dict(options)
+        round_no = 1
+        use_native = hasattr(discord, "Poll")
+
+        base_question = prompt or ""
+        if not base_question and embed is not None:
+            base_question = (embed.title or "").strip() or (embed.description or "").strip() or "Bình chọn:"
+        base_question = base_question.replace("**", "").replace("*", "").strip()
+
+        while True:
+            if use_native and len(current_opts) <= 10:
+                try:
+                    winner, tied, counts = await _run_native_poll_round(
+                        channel,
+                        base_question,
+                        current_opts,
+                        embed=embed,
+                        allowed_voters=allowed_voters,
+                        timeout=timeout,
+                    )
+                except Exception:
+                    use_native = False
+                    continue
             else:
-                msg = await channel.send(content=prompt or "Bình chọn:", view=view)
-            await view.done_event.wait()
-            winner, tied, counts = view.tally()
-            try:
-                await msg.edit(view=None)
-            except Exception:
-                pass
+                cur_tag = f"{tag}r{round_no}"
+                view = PollView(current_opts, allowed_voters=allowed_voters, timeout=timeout, tag=cur_tag)
+                if embed is not None:
+                    msg = await channel.send(embed=embed, view=view)
+                else:
+                    msg = await channel.send(content=prompt or "Bình chọn:", view=view)
+                await view.done_event.wait()
+                winner, tied, counts = view.tally()
+                try:
+                    await msg.edit(view=None)
+                except Exception:
+                    pass
 
-        if winner is not None:
-            return winner, counts
-        if not tied:
-            return None, counts
-        if round_no >= max_repoll:
-            await channel.send(content=f"⚖️ Hoà **{max_repoll}** lần liên tiếp — không chốt được phiếu, giữ lựa chọn an toàn mặc định.")
-            return None, counts
-        tied_names = " / ".join(f"**{label_map.get(k, k)}**" for k in tied)
-        await channel.send(content=f"⚖️ **Hoà phiếu!** Đang **poll lại** (lần {round_no + 1}) giữa: {tied_names}")
-        current_opts = [(k, label_map[k]) for k in tied]
-        embed = None
-        base_question = f"Poll lại (lần {round_no + 1}) — Chọn phương án:"
-        prompt = f"**Poll lại — Chọn phương án:** ({tied_names})"
-        round_no += 1
+            if winner is not None:
+                return winner, counts
+            if not tied:
+                if on_timeout_wipe is not None:
+                    try:
+                        await on_timeout_wipe()
+                    except Exception:
+                        pass
+                return None, counts
+            if round_no >= max_repoll:
+                await channel.send(content=f"⚖️ Hoà **{max_repoll}** lần liên tiếp — không chốt được phiếu, giữ lựa chọn an toàn mặc định.")
+                return None, counts
+            tied_names = " / ".join(f"**{label_map.get(k, k)}**" for k in tied)
+            await channel.send(content=f"⚖️ **Hoà phiếu!** Đang **poll lại** (lần {round_no + 1}) giữa: {tied_names}")
+            current_opts = [(k, label_map[k]) for k in tied]
+            embed = None
+            base_question = f"Poll lại (lần {round_no + 1}) — Chọn phương án:"
+            prompt = f"**Poll lại — Chọn phương án:** ({tied_names})"
+            round_no += 1
+    finally:
+        if did_lock:
+            await BR.set_thread_locked(channel, False)
 
 
 class _SimpleChoiceView(discord.ui.View):
