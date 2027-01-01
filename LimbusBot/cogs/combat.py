@@ -1261,6 +1261,9 @@ class TargetOrOpponent(commands.Converter):
         if re.fullmatch(r"\d+[.:/]\d+", argument.strip()):
             _eid, _slot = _slot_phase.parse_enemy_slot(argument)
             return SlotTarget(_eid, _slot)
+        # Cho phép đối số thời hạn tù RP ở cuối lệnh (vd: !skill 1 @Baral 30s, !attack @Baral 15m)
+        if re.fullmatch(r"\d+(s|sec|giay|m|p|min|phut|h|g|hr|gio|d|day|ngay)", argument.strip().lower()):
+            return None
         try:
             return int(argument)
         except ValueError:
