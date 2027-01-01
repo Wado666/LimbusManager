@@ -515,3 +515,29 @@ PROMPT_CONTROL_AI_FALLBACK_MODEL = os.getenv("PROMPT_CONTROL_AI_FALLBACK_MODEL",
 
 # True = nếu KHÔNG điền key riêng nào ở trên thì tạm mượn key NPC_AI_* (dùng chung quota).
 PROMPT_CONTROL_AI_SHARE_NPC_KEYS = os.getenv("PROMPT_CONTROL_AI_SHARE_NPC_KEYS", "").lower() in ("1", "true", "yes")
+
+# ---------------------------------------------------------------
+# 🌦️ HỆ THỜI TIẾT (cogs/weather.py + data/weather.py)
+# Đọc thẳng từ `.env` để không bị báo "chưa cấu hình" dù đã điền ID trên host.
+#   WEATHER_FORECAST_CHANNEL_ID=<channel_id>   (kênh đăng bản tin dự báo 06:00/12:00/19:00)
+#   WEATHER_PING_ROLE_ID=<role_id>             (role ping khi có bản tin, để 0 nếu không ping)
+#   WEATHER_CHANNEL_<KEY>_ID=<channel_id>      (kênh thông báo thời tiết theo data/weather.py::WEATHER_CHANNEL_LABELS)
+# ---------------------------------------------------------------
+def _env_int(name: str, default: int = 0) -> int:
+    raw = (os.getenv(name, "") or "").strip()
+    try:
+        return int(raw) if raw else default
+    except ValueError:
+        return default
+
+WEATHER_FORECAST_CHANNEL_ID = _env_int("WEATHER_FORECAST_CHANNEL_ID", 0)
+WEATHER_PING_ROLE_ID = _env_int("WEATHER_PING_ROLE_ID", 0)
+WEATHER_CHANNEL_IDS: dict[str, int] = {}
+try:
+    from data.weather import WEATHER_CHANNEL_LABELS as _W_LABELS
+    for _wk in _W_LABELS:
+        _wid = _env_int(f"WEATHER_CHANNEL_{_wk.upper()}_ID", 0)
+        if _wid:
+            WEATHER_CHANNEL_IDS[_wk] = _wid
+except Exception:
+    pass
