@@ -237,6 +237,16 @@ async def run_rp_action(
     target_name = getattr(target_member, "display_name", None) if target_member is not None else None
     hidden = npc_profile.is_hidden(id_key)
 
+    # ⛓️ Chế độ RP Tù Nhân (chỉ khi Owner/Admin bật !rp_tunhan on và nhắm vào @mention)
+    if target_member is not None:
+        try:
+            from core import rp_prisoner
+            _pr_msg = await rp_prisoner.maybe_capture_on_rp(ctx, target_member)
+            if _pr_msg:
+                await ctx.send(content=_pr_msg)
+        except Exception:
+            pass
+
     if action == "slots":
         lo, hi = slot_phase.speed_range(id_key, char)
         cap = slot_phase.BOSS_SLOT_CAP_BY_KEY.get(id_key, 3)

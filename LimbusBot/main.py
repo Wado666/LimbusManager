@@ -163,6 +163,7 @@ class LimbusBot(commands.Bot):
             # cho dễ đọc theo đúng cụm tính năng Đấu Ma Pháp.
             "cogs.babel_party",
             "cogs.day_gieng",  # 🕯️ Đáy Giếng (Đợt 1: khung state, sảnh chờ Forum, cổng Vergilius)
+    "cogs.rp_prisoner",  # ⛓️ !rp_tunhan on|off|status (Owner/Admin)
             # 🕰️ Khôi Phục Tiến Trình Tầng (đánh lại 1 tầng ĐÃ vượt, VD Tầng 50 — Alice,
             # mà không mất tiến trình hiện tại) — item mua/dùng qua Kho Vật Tư có sẵn
             # ("cogs.guild_hall" + "cogs.tavern", xem data/guild_supplies.py +
