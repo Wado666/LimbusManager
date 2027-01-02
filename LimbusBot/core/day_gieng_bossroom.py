@@ -122,13 +122,32 @@ async def set_thread_locked(channel: Any, locked: bool) -> bool:
         return False
 
 
+async def pin_starter_message(channel: Any, pinned: bool) -> bool:
+    """Ghim / bỏ ghim tin nhắn đầu tiên của post Forum (an toàn khi thiếu quyền)."""
+    if not isinstance(channel, discord.Thread):
+        return False
+    try:
+        msg = channel.starter_message
+        if msg is None:
+            msg = await channel.fetch_message(channel.id)
+        if msg is None:
+            return False
+        if pinned and not msg.pinned:
+            await msg.pin()
+        elif not pinned and msg.pinned:
+            await msg.unpin()
+        return True
+    except Exception:
+        return False
+
+
 async def create_locked_boss_room(
     forum: discord.ForumChannel,
     boss_name: str,
     control_mention: str,
     intro_text: str,
 ) -> discord.Thread | None:
-    """Tạo post Boss Room riêng bị LOCK (chỉ đọc) để hiển thị kết quả trận chiến."""
+    """Tạo post Boss Room riêng bị LOCK (chỉ đọc) & GHIM tin đầu tiên."""
     try:
         kwargs: dict[str, Any] = {
             "content": (
@@ -141,6 +160,10 @@ async def create_locked_boss_room(
             kwargs["applied_tags"] = forum.available_tags[:1]
         created = await forum.create_thread(name=f"🔒 Boss Room · {boss_name}"[:100], **kwargs)
         thread = created.thread
+        try:
+            await created.message.pin()
+        except Exception:
+            pass
         await set_thread_locked(thread, True)
         return thread
     except Exception:
@@ -512,16 +535,20 @@ async def post_boss_room_turn_update(
     except Exception:
         LOG.warning("Không gửi được cập nhật lượt vào Boss Room %s", dg_run.boss_room_thread_id, exc_info=True)
 
-    # 👁️ Thử thách chứng minh thực lực (kể cả khi bật Bất tử HP ≥ 1 cho Vergilius / Kali / Garion):
-    # - Vergilius (Cổng): kéo ≤ 70% HP hoặc trụ đủ 5 lượt -> qua cổng vào Tầng 1
-    # - Kali (Hành lang Huyết Vụ): kéo ≤ 70% HP hoặc trụ đủ 5 lượt -> công nhận thực lực
-    # - Garion (Tầng 20 Nhánh A): trụ đủ 10 lượt -> kết thúc lượt rút lui giữ Thẻ Tên
+    # 👁️ Luật chung & điều kiện CLEAR cho tất cả ải:
+    # - MỌI ải (Vergilius, Kali, Garion, Elite, Dị Thể): quá 20 lượt (turn > 20) -> giết sạch đội hình!
+    # - Vergilius & Kali:
+    #     * Trong 5 lượt đầu (turn <= 5): hạ dưới 50% HP -> CLEAR
+    #     * Quá 5 lượt (6 <= turn <= 20): phải hạ dưới 30% HP -> CLEAR
+    # - Garion Nhánh A: trụ đủ 10 lượt (turn >= 11) trong vòng 20 lượt -> CLEAR
     if not outcome.get("cleared") and not outcome.get("wiped") and not getattr(drun, "_dg_trial_done", False):
         e0 = (drun.enemies or {}).get(1, {})
         ek = str(e0.get("equip_key", "") or "").lower()
         en = str(e0.get("name", "") or "").lower()
+        ename = str(e0.get("name", "Boss"))
         hp = int(e0.get("hp", 0))
         mhp = max(1, int(e0.get("max_hp", 1)))
+        ratio = hp / mhp
         turn = int(getattr(drun, "turn", 1) or 1)
         humans = [p for p in drun.players.values() if not p.get("is_story_ally")]
         any_alive = any(p.get("hp", 0) > 0 for p in humans) if humans else True
@@ -532,16 +559,27 @@ async def post_boss_room_turn_update(
         is_garion_a = (dg_run.chapter_index >= 11) and ("garion" in ek or "garion" in en) and dg_run.garion_branch() == "A"
 
         if any_alive and guild is not None:
-            if is_vg_gate and turn >= 6 and (hp / mhp) >= 0.90:
-                # ❌ Không đạt điều kiện (trụ tới hết 5 lượt mà vẫn chưa gây nổi 10% HP lên Vergilius):
-                # Vergilius tung Funeral for a Dead Bloodfiend tận diệt cả đội!
+            if turn > 20:
+                # ❌ Quá 20 lượt -> tận diệt toàn bộ đội hình (áp dụng cho TẤT CẢ ải)
                 drun._dg_trial_done = True
                 for p in drun.players.values():
                     p["hp"] = 0
+                if is_vg_gate:
+                    skill_wipe = "Funeral for a Dead Bloodfiend"
+                    quote = "**Vergilius:** *“Đã quá 20 lượt. Với chừng đó thực lực... ta không thể để các ngươi bước xuống dưới.”*"
+                elif is_kali_trial:
+                    skill_wipe = "Greater Split: Horizontal [E.G.O]"
+                    quote = "**Kali:** *“Quá 20 lượt rồi. Chừng đó thì không đi nổi đâu.”*"
+                elif "garion" in ek or "garion" in en:
+                    skill_wipe = "Pillar of the Arbiter"
+                    quote = "**Garion:** *“Đủ rồi. Màn trình diễn đã quá hạn.”*"
+                else:
+                    skill_wipe = "Bộc Phát Toàn Diện"
+                    quote = f"**{ename}** vượt quá giới hạn chịu đựng — áp lực nuốt chửng cả phòng!"
                 exec_txt = (
-                    "```ansi\n[TẬN DIỆT] Funeral for a Dead Bloodfiend — The Red Gaze\n```\n"
-                    "**Vergilius:** *“Đã hết thời gian. Với chừng đó thực lực... ta không thể để các ngươi bước xuống dưới.”*\n"
-                    "🩸 **Vergilius, The Red Gaze** tung **`Funeral for a Dead Bloodfiend`** — **quét sạch toàn bộ tổ đội (0 HP)!**"
+                    f"```ansi\n[TẬN DIỆT · QUÁ 20 LƯỢT] {skill_wipe} — {ename}\n```\n"
+                    f"{quote}\n"
+                    f"🩸 **{ename}** tung **`{skill_wipe}`** — **quét sạch toàn bộ tổ đội (0 HP)!**"
                 )
                 try:
                     await br_thread.send(content=exec_txt)
@@ -556,35 +594,9 @@ async def post_boss_room_turn_update(
                 await cog.wipe_run_posts(
                     guild,
                     dg_run,
-                    "Không đủ thực lực chứng minh trước **Vergilius** sau 5 lượt — cả đội bị tận diệt bởi **`Funeral for a Dead Bloodfiend`**!",
+                    f"Trận đấu với **{ename}** vượt quá **20 lượt** — cả đội bị tận diệt bởi **`{skill_wipe}`**!",
                 )
-            elif is_kali_trial and turn >= 6 and (hp / mhp) >= 0.90:
-                # ❌ Không đạt điều kiện (trụ tới hết 5 lượt mà vẫn chưa gây nổi 10% HP lên Kali):
-                # Kali tung Greater Split: Horizontal [E.G.O] tận diệt cả đội!
-                drun._dg_trial_done = True
-                for p in drun.players.values():
-                    p["hp"] = 0
-                exec_txt = (
-                    "```ansi\n[TẬN DIỆT] Greater Split: Horizontal [E.G.O] — The Red Mist\n```\n"
-                    "**Kali:** *“Chừng đó thì không đi nổi đâu. Đừng cố chấp nữa.”*\n"
-                    "🩸 **Kali - The Red Mist** tung **`Greater Split: Horizontal [E.G.O]`** — **quét sạch toàn bộ tổ đội (0 HP)!**"
-                )
-                try:
-                    await br_thread.send(content=exec_txt)
-                except Exception:
-                    pass
-                story_ch = guild.get_channel_or_thread(dg_run.active_thread_id) if dg_run.active_thread_id else None
-                if story_ch is not None and story_ch.id != br_thread.id:
-                    try:
-                        await story_ch.send(content=exec_txt)
-                    except Exception:
-                        pass
-                await cog.wipe_run_posts(
-                    guild,
-                    dg_run,
-                    "Không đủ thực lực chứng minh trước **Kali** sau 5 lượt — cả đội bị tận diệt bởi **`Greater Split: Horizontal [E.G.O]`**!",
-                )
-            elif (is_vg_gate or is_kali_trial) and ((hp / mhp) <= 0.70 or turn >= 6):
+            elif (is_vg_gate or is_kali_trial) and ((turn <= 5 and ratio < 0.50) or (5 < turn <= 20 and ratio < 0.30)):
                 drun._dg_trial_done = True
                 await cog.handle_event_battle_cleared(guild, br_thread, drun, {"cleared": True, "trial_passed": True})
             elif is_garion_a and turn >= 11:
@@ -815,7 +827,7 @@ ESCALATING_MIDFIGHT_POLLS: dict[str, dict[str, dict[str, Any]]] = {
 async def maybe_trigger_midfight_poll(bot: Any, control_channel: Any, drun: Any, outcome: dict[str, Any]) -> None:
     """Mở chuỗi Poll sinh tử tăng dần theo mốc HP Boss/Elite (75% -> 50% -> 25% -> 10%),
     tự khoá post điều khiển trong lúc bỏ phiếu (3 phút). Mỗi lượt chỉ mở tối đa 1 Poll."""
-    if outcome.get("cleared") or outcome.get("wiped"):
+    if outcome.get("cleared") or outcome.get("wiped") or getattr(drun, "_dg_trial_done", False):
         return
     enemy = (getattr(drun, "enemies", {}) or {}).get(1)
     if not enemy:
@@ -836,15 +848,7 @@ async def maybe_trigger_midfight_poll(bot: Any, control_channel: Any, drun: Any,
     if not crossed:
         return
 
-    # Chọn mốc kịch tính nhất đang vượt qua (ưu tiên thấp nhất) & đánh dấu các mốc cao hơn đã qua
-    stage_lbl, _stage_val = crossed[0]
-    for lbl, _val in crossed:
-        sent.add(lbl)
-    if stage_lbl == "hp50":
-        drun.bossroom_midpoll_done = True
-
-    from core import day_gieng_cinema as cinema
-
+    # Tìm dg_run TRƯỚC để chắc chắn Boss Room còn mở (tuyệt đối không bắn Poll sau khi đã đóng Boss Room)
     cog = bot.get_cog("DayGiengCog") if hasattr(bot, "get_cog") else None
     dg_run = None
     if cog is not None:
@@ -857,6 +861,18 @@ async def maybe_trigger_midfight_poll(bot: Any, control_channel: Any, drun: Any,
     guild = getattr(control_channel, "guild", None)
     if dg_run is None and cog is not None and guild is not None:
         dg_run = getattr(cog, "runs", {}).get(guild.id)
+    if dg_run is not None and not dg_run.boss_room_thread_id:
+        return
+
+    # Chọn mốc kịch tính nhất đang vượt qua (ưu tiên thấp nhất) & đánh dấu các mốc cao hơn đã qua
+    stage_lbl, _stage_val = crossed[0]
+    for lbl, _val in crossed:
+        sent.add(lbl)
+    if stage_lbl == "hp50":
+        drun.bossroom_midpoll_done = True
+
+    from core import day_gieng_cinema as cinema
+
     voters = dg_run.members if dg_run is not None else [
         uid for uid, p in drun.players.items() if not p.get("is_story_ally") and uid > 0
     ]
@@ -874,12 +890,12 @@ async def maybe_trigger_midfight_poll(bot: Any, control_channel: Any, drun: Any,
             or ESCALATING_MIDFIGHT_POLLS["_default"][stage_lbl]
         )
 
-    # Gửi Poll ngay trên post truyện (hoặc control_channel nếu không có post truyện) để người chơi vote mượt
+    # Gửi Poll TRỰC TIẾP TRONG 🔒 Boss Room (run_poll tự tạm mở khoá để vote rồi khoá lại + khoá post Điều khiển)
     poll_channel = control_channel
-    if dg_run is not None and guild is not None and dg_run.active_thread_id:
-        story_ch = guild.get_channel_or_thread(dg_run.active_thread_id)
-        if story_ch is not None:
-            poll_channel = story_ch
+    if dg_run is not None and guild is not None and dg_run.boss_room_thread_id:
+        br_ch = guild.get_channel_or_thread(dg_run.boss_room_thread_id)
+        if br_ch is not None:
+            poll_channel = br_ch
 
     pct_txt = int(round(ratio * 100))
     await cinema.send_rp_block(
@@ -905,34 +921,106 @@ async def maybe_trigger_midfight_poll(bot: Any, control_channel: Any, drun: Any,
     chosen = next((row for row in poll_cfg["options"] if row[0] == picked), poll_cfg["options"][0])
     _k, _lbl, eff, reply = chosen
 
-    if eff.get("pw_team"):
-        for p in drun.players.values():
-            if p.get("hp", 0) > 0:
-                p["pw_delta"] = int(p.get("pw_delta", 0) or 0) + int(eff["pw_team"])
-    if eff.get("sp_team"):
-        for p in drun.players.values():
-            if p.get("hp", 0) > 0:
-                p["sanity"] = min(45, int(p.get("sanity", 0) or 0) + int(eff["sp_team"]))
-    if eff.get("hp_pct_team"):
-        pct = float(eff["hp_pct_team"])
-        for p in drun.players.values():
-            if p.get("hp", 0) > 0:
-                mhp = max(1, int(p.get("max_hp", 1)))
-                p["hp"] = min(mhp, int(p["hp"]) + int(round(mhp * pct)))
-    if eff.get("pw_enemy"):
-        enemy["pw_delta"] = int(enemy.get("pw_delta", 0) or 0) + int(eff["pw_enemy"])
-    if eff.get("cleanse_team"):
-        for p in drun.players.values():
-            st = p.get("status")
-            if isinstance(st, dict):
-                for dk in ("burn", "bleed", "tremor"):
-                    if st.get(dk, 0) > 0:
-                        st[dk] = max(0, int(st[dk]) - 2)
+    action_logs: list[str] = []
+    # Loại bỏ các tag buff/debuff cũ "(+2 Power đội)" khỏi lời thoại để phản ánh ĐÚNG nhân quả hành động thật
+    import re as _re
+    clean_reply = _re.sub(r"\s*\*\*\([+-]?\d+[^)]*\)\*\*", "", reply).strip()
 
-    await cinema.send_rp_block(poll_channel, reply)
+    # Tên chiêu thật theo bộ kit Boss để thực thi đúng nhân quả trong cảnh
+    _heavy_skills = {
+        "vergilius": {"hp75": "Scorching Incision", "hp50": "I Shall Open the Path", "hp25": "Drown in Blood", "hp10": "Funeral for a Dead Bloodfiend"},
+        "kali": {"hp75": "Upstanding Slash", "hp50": "Onrush", "hp25": "Greater Split: Vertical", "hp10": "Greater Split: Horizontal [E.G.O]"},
+        "garion": {"hp75": "Fairy & Lock", "hp50": "Chain & Executioners", "hp25": "Pillar", "hp10": "Pillar of the Arbiter"},
+    }
+    boss_skill_name = (_heavy_skills.get(kit_key) or {}).get(stage_lbl) or "Đòn Trọng Kích"
+
+    def _deal_boss_damage(pct: float, label: str) -> None:
+        _tot = 0
+        for p in drun.players.values():
+            php = int(p.get("hp", 0))
+            if php <= 0:
+                continue
+            pmhp = max(1, int(p.get("max_hp", 1)))
+            raw = max(20, int(round(pmhp * pct)))
+            st = p.setdefault("status", {})
+            sh = int(st.get("shield", 0) or 0)
+            if sh > 0:
+                absorbed = min(sh, raw)
+                st["shield"] = sh - absorbed
+                raw -= absorbed
+            new_php = max(0, php - raw)
+            p["hp"] = new_php
+            _tot += raw
+            if raw > 0:
+                action_logs.append(f"↳ **{p['name']}** chịu **`{raw}` HP** từ **`{label}`** (`{php}` → `{new_php}`)")
+        if _tot == 0:
+            action_logs.append(f"🛡️ Toàn đội đã **chặn trọn** **`{label}`** bằng lá chắn!")
+
+    def _deal_team_damage(pct: float, label: str) -> None:
+        _e_hp = int(enemy.get("hp", 0))
+        _e_max = max(1, int(enemy.get("max_hp", 1)))
+        if _e_hp <= 0:
+            return
+        _floor = 1 if enemy.get("immortal") else 0
+        dmg = max(45, int(round(_e_max * pct)))
+        new_ehp = max(_floor, _e_hp - dmg)
+        enemy["hp"] = new_ehp
+        action_logs.append(f"⚔️ **{label}** gây **`{dmg}` sát thương** lên **{enemy['name']}** (`{_e_hp}` → `{new_ehp}` HP)")
+
+    # ⚔️ NHÂN QUẢ THẬT theo đúng hành động người chơi chọn (không buff/debuff chỉ số suông)
+    if eff.get("pw_team"):
+        # Người chơi chọn lao vào Clash / đánh trực diện -> hai bên ĐẤU CHIÊU THẬT
+        intensity = max(1, int(eff["pw_team"]))
+        team_pct = 0.05 if intensity == 1 else (0.08 if intensity == 2 else (0.11 if intensity == 3 else 0.15))
+        boss_pct = 0.06 if intensity == 1 else (0.10 if intensity == 2 else (0.14 if intensity == 3 else 0.18))
+        action_logs.append(f"💥 **GIAO CHIÊU:** Đội lao vào đối đầu trực diện với **`{boss_skill_name}`** của **{enemy['name']}**!")
+        _deal_team_damage(team_pct, "Đòn hợp lực Clash")
+        _deal_boss_damage(boss_pct, boss_skill_name)
+    elif eff.get("pw_enemy"):
+        # Người chơi chọn gọi tên / ngắt nhịp / làm khựng lại -> HỦY ĐÒN của Boss trong nhịp này
+        enemy.setdefault("status", {})["stun"] = 1
+        enemy["staggered"] = True
+        enemy["action"] = {"type": "stagger_skip", "value": 0}
+        action_logs.append(f"⏸️ **`{boss_skill_name}` BỊ NGẮT NHỊP!** **{enemy['name']}** khựng lại (**Stagger 1 lượt**), đòn đánh bị huỷ!")
+    elif eff.get("cleanse_team") or eff.get("hp_pct_team"):
+        # Người chơi chọn cầm máu / né đòn / che chắn -> chỉ xử lý đúng việc né, cầm máu, chắn đòn
+        if eff.get("cleanse_team"):
+            for p in drun.players.values():
+                st = p.get("status")
+                if isinstance(st, dict):
+                    for dk in ("burn", "bleed", "tremor"):
+                        if st.get(dk, 0) > 0:
+                            st[dk] = max(0, int(st[dk]) - 5)
+            action_logs.append("🩹 Cả đội **dập lửa & cầm máu** (gỡ mạnh **Burn / Bleed / Tremor**).")
+        if eff.get("hp_pct_team"):
+            pct = float(eff["hp_pct_team"])
+            for p in drun.players.values():
+                if p.get("hp", 0) > 0:
+                    mhp = max(1, int(p.get("max_hp", 1)))
+                    healed = int(round(mhp * pct))
+                    p["hp"] = min(mhp, int(p["hp"]) + healed)
+            action_logs.append(f"💚 Cả đội **chỉnh đốn lại vết thương** (+{int(round(pct * 100))}% HP).")
+        # Boss vẫn tung đòn nhẹ sượt qua do đội lùi lại xử lý vết thương
+        _deal_boss_damage(0.05, f"{boss_skill_name} (sượt qua)")
+    else:
+        # Người chơi chọn giữ thế thủ / chắn đòn -> dựng khiên đỡ trực tiếp đòn mạnh của Boss
+        for p in drun.players.values():
+            if p.get("hp", 0) > 0:
+                st = p.setdefault("status", {})
+                sh = max(30, int(round(max(1, int(p.get("max_hp", 1))) * 0.14)))
+                st["shield"] = int(st.get("shield", 0) or 0) + sh
+        action_logs.append(f"🛡️ Cả đội **dựng thế phòng thủ** đón trọn **`{boss_skill_name}`**!")
+        _deal_boss_damage(0.12, boss_skill_name)
+
+    # Đồng bộ lại snapshot HP để lượt sau báo cáo sát thương chính xác
+    drun._dg_prev_player_hp = {u: max(0, int(p.get("hp", 0))) for u, p in (getattr(drun, "players", {}) or {}).items()}
+    drun._dg_prev_enemy_hp = {e: max(0, int(en.get("hp", 0))) for e, en in (getattr(drun, "enemies", {}) or {}).items()}
+
+    out_txt = clean_reply + ("\n" + "\n".join(action_logs) if action_logs else "")
+    await cinema.send_rp_block(poll_channel, out_txt)
     if poll_channel is not control_channel:
         try:
-            await cinema.send_rp_block(control_channel, reply)
+            await control_channel.send(content=f"📊 Poll **{enemy['name']}** đã chốt tại {getattr(poll_channel, 'mention', 'Boss Room')} — đã mở khoá điều khiển!")
         except Exception:
             pass
 

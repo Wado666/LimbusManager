@@ -443,7 +443,12 @@ class DayGiengCog(commands.Cog):
         title: str,
         fallback_channel: discord.abc.Messageable,
     ) -> discord.abc.Messageable:
-        """Mở post Forum riêng cho địa điểm L Corp mới; xoá post địa điểm cũ (KHÔNG xoá Sảnh Chờ) và lưu backup."""
+        """Di chuyển sang địa điểm L Corp mới:
+        - Nếu đã có post cốt truyện (khác Sảnh Chờ) -> ĐỔI TÊN post đó, giữ LOCK & GHIM (không spam tạo post mới).
+        - Nếu chưa có -> tạo mới, LOCK & GHIM tin đầu tiên.
+        """
+        from core import day_gieng_bossroom as BR
+
         forum_id = run.forum_channel_id or self.forum_channels.get(guild.id)
         forum = guild.get_channel(forum_id) if forum_id else None
         if not isinstance(forum, discord.ForumChannel):
@@ -460,16 +465,41 @@ class DayGiengCog(commands.Cog):
         if len(run.location_history) > 25:
             run.location_history = run.location_history[-25:]
 
+        if prev_thread_id and prev_thread_id != run.lobby_thread_id:
+            cur = guild.get_channel_or_thread(prev_thread_id)
+            if cur is None:
+                try:
+                    cur = await self.bot.fetch_channel(prev_thread_id)
+                except Exception:
+                    cur = None
+            if isinstance(cur, discord.Thread):
+                try:
+                    await cur.edit(name=title[:100])
+                except Exception:
+                    LOG.warning("Không đổi tên được post cốt truyện %s sang '%s'", prev_thread_id, title, exc_info=True)
+                await BR.set_thread_locked(cur, True)
+                await BR.pin_starter_message(cur, True)
+                try:
+                    await cur.send(
+                        content=f"```ansi\n[HỆ THỐNG] Địa điểm hiện tại: {title}\n```\n-# Sảnh Chờ vẫn giữ nguyên để trò chuyện · Gõ `!dg_ve` để quay lại địa điểm trước."
+                    )
+                except Exception:
+                    pass
+                self._persist()
+                return cur
+
         try:
-            created = await forum.create_thread(
-                name=title[:100],
-                content=f"```ansi\n[HỆ THỐNG] Địa điểm hiện tại: {title}\n```\n-# Sảnh Chờ vẫn giữ nguyên để trò chuyện · Gõ `!dg_ve` để quay lại địa điểm trước.",
-            )
+            kwargs: dict[str, Any] = {
+                "content": f"```ansi\n[HỆ THỐNG] Địa điểm hiện tại: {title}\n```\n-# Sảnh Chờ vẫn giữ nguyên để trò chuyện · Gõ `!dg_ve` để quay lại địa điểm trước.",
+            }
+            if forum.flags.require_tag and forum.available_tags:
+                kwargs["applied_tags"] = forum.available_tags[:1]
+            created = await forum.create_thread(name=title[:100], **kwargs)
             new_thread = created.thread
             run.active_thread_id = new_thread.id
+            await BR.pin_starter_message(new_thread, True)
+            await BR.set_thread_locked(new_thread, True)
             self._persist()
-            if prev_thread_id and prev_thread_id != run.lobby_thread_id and prev_thread_id != new_thread.id:
-                await self._delete_thread_safe(guild, prev_thread_id)
             return new_thread
         except Exception:
             LOG.warning("Không tạo được post địa điểm Forum '%s', fallback về kênh hiện tại", title, exc_info=True)
@@ -534,6 +564,14 @@ class DayGiengCog(commands.Cog):
             if tid and tid not in seen and tid != run.lobby_thread_id:
                 seen.add(tid)
                 await self._delete_thread_safe(guild, tid)
+
+        # Ghim lại & giữ khoá post cốt truyện sau khi kết thúc giao chiến
+        if run.active_thread_id and run.active_thread_id != run.lobby_thread_id:
+            story_ch = guild.get_channel_or_thread(run.active_thread_id)
+            if isinstance(story_ch, discord.Thread):
+                from core import day_gieng_bossroom as BR
+                await BR.pin_starter_message(story_ch, True)
+                await BR.set_thread_locked(story_ch, True)
 
     async def advance_story_auto(
         self,
@@ -1398,12 +1436,22 @@ class DayGiengCog(commands.Cog):
         src_note = " · 🔗 Dị Thể từ L Corp cũ" if enemy.get("is_lcorp_abno") else ""
 
         # Mở post 🔒 Boss Room bị khoá (chỉ đọc) để hiển thị kết quả trận chiến & cây máu
+        # Quét xoá MỌI post Boss Room cũ bị trùng trên Forum trước khi tạo đúng 1 post mới
         boss_room_mention = ""
         if isinstance(forum, discord.ForumChannel):
             from core import day_gieng_bossroom as BR
             if run.boss_room_thread_id:
                 await self._delete_thread_safe(guild, run.boss_room_thread_id)
                 run.boss_room_thread_id = None
+            for th in list(getattr(forum, "threads", ()) or ()):
+                if th.name.startswith("🔒 Boss Room"):
+                    await self._delete_thread_safe(guild, th.id)
+            # Bỏ ghim post cốt truyện để tập trung ghim post Boss Room khi đang đánh
+            if run.active_thread_id and run.active_thread_id != run.lobby_thread_id:
+                st_ch = guild.get_channel_or_thread(run.active_thread_id)
+                if isinstance(st_ch, discord.Thread):
+                    await BR.pin_starter_message(st_ch, False)
+                    await BR.set_thread_locked(st_ch, True)
             br_intro = (
                 f"{BR.get_floor_ambience(run.floor or 1)}\n"
                 f"**{enemy['name']}** xuất hiện! HP: **`{hp_display}`**\n"
@@ -1416,6 +1464,10 @@ class DayGiengCog(commands.Cog):
                 run.boss_room_thread_id = br_thread.id
                 self._persist()
                 boss_room_mention = f"\n🔒 **Boss Room (chỉ đọc):** {br_thread.mention}"
+
+        # Seed snapshot HP ngay khi mở trận để Turn 1 trở đi luôn báo cáo chính xác sát thương gây/nhận
+        drun._dg_prev_player_hp = {u: max(0, int(p.get("hp", 0))) for u, p in (getattr(drun, "players", {}) or {}).items()}
+        drun._dg_prev_enemy_hp = {e: max(0, int(en.get("hp", 0))) for e, en in (getattr(drun, "enemies", {}) or {}).items()}
 
         ally_line = ""
         if allies:

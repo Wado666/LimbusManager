@@ -306,10 +306,15 @@ async def run_poll(
     from core import day_gieng_bossroom as BR
 
     locked_ctrl_thread = None
-    # Chỉ khoá post 🎛️ Điều khiển trong lúc chờ Poll — GIỮ MỞ post chứa Poll để mọi người vote mượt trên mọi client Discord
+    unlocked_poll_thread = None
+    # 1) Khoá post 🎛️ Điều khiển trong lúc chờ Poll
+    # 2) Nếu post chứa Poll đang bị khoá (Boss Room / Cổng cốt truyện), tạm mở để vote rồi tự khoá lại ngay khi chốt
     if lock_while_voting:
         guild = getattr(channel, "guild", None)
         bot_ref = getattr(getattr(channel, "_state", None), "_get_client", lambda: None)()
+        if isinstance(channel, discord.Thread) and getattr(channel, "locked", False):
+            if await BR.set_thread_locked(channel, False):
+                unlocked_poll_thread = channel
         if guild is not None and bot_ref is not None:
             cog = bot_ref.get_cog("DayGiengCog") if hasattr(bot_ref, "get_cog") else None
             dg_run = getattr(cog, "runs", {}).get(guild.id) if cog is not None else None
@@ -379,6 +384,8 @@ async def run_poll(
             prompt = f"**Poll lại — Chọn phương án:** ({tied_names})"
             round_no += 1
     finally:
+        if unlocked_poll_thread is not None:
+            await BR.set_thread_locked(unlocked_poll_thread, True)
         if locked_ctrl_thread is not None:
             await BR.set_thread_locked(locked_ctrl_thread, False)
 

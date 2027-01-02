@@ -3338,6 +3338,11 @@ class CombatCog(commands.Cog):
                 hay = f"{em.title or ''} {getattr(em.author, 'name', '') or ''} {(em.description or '')[:220]}".lower()
                 return any(nm and nm in hay for nm in enemy_names)
 
+            # Phân luồng 4 post rõ ràng cho event day_gieng:
+            # - Cổng / post cốt truyện (active_thread_id): Kết Quả Lượt chính
+            # - 🔒 Boss Room: toàn bộ embed Clash / đánh / Shin / Mang / Effloresced E.G.O của BOSS + sát thương text + Poll giữa trận
+            # - ✨ Highlight: CHỈ embed Clash / chiêu của PHE MÌNH (người chơi / đồng minh)
+            # - 🎛️ Điều khiển: link gọn dẫn tới kết quả
             main_msg = await (result_dest.send(embed=embed, view=view) if view is not None else result_dest.send(embed=embed))
             extra_ev: list[discord.Embed] = [e for group in extra_lists for e in group]
             sent_player_hl = False
@@ -3348,24 +3353,22 @@ class CombatCog(commands.Cog):
                 for i, e in enumerate(extra_ev):
                     is_boss = _is_boss_embed(e)
                     if isinstance(e, _QuoteEmbed):
-                        await self._play_ego_quote(result_dest, e)
-                        if is_boss and br_ch is not None and br_ch.id != result_dest.id:
-                            await self._play_ego_quote(br_ch, e)
+                        dest = br_ch if (is_boss and br_ch is not None) else (hl_ch if (not is_boss and hl_ch is not None) else result_dest)
+                        await self._play_ego_quote(dest, e)
+                        if dest is br_ch:
                             sent_boss_hl = True
-                        elif not is_boss and hl_ch is not None and hl_ch.id != result_dest.id:
-                            await self._play_ego_quote(hl_ch, e)
+                        elif dest is hl_ch:
                             sent_player_hl = True
                     else:
-                        # 1) Cổng / post cốt truyện: luôn hiện cả hai (mình & Boss)
-                        await result_dest.send(embed=e)
-                        # 2) Boss -> Boss Room; Người chơi/đồng minh -> Highlight
                         if is_boss:
-                            if br_ch is not None and br_ch.id != result_dest.id:
-                                await br_ch.send(embed=e)
+                            dest = br_ch if br_ch is not None else result_dest
+                            await dest.send(embed=e)
+                            if dest is br_ch:
                                 sent_boss_hl = True
                         else:
-                            if hl_ch is not None and hl_ch.id != result_dest.id:
-                                await hl_ch.send(embed=e)
+                            dest = hl_ch if hl_ch is not None else result_dest
+                            await dest.send(embed=e)
+                            if dest is hl_ch:
                                 sent_player_hl = True
                     if i != last_index:
                         await self._dramatic_pause(ctx, seconds=self.ROUND_EMBED_PAUSE_SECONDS)
@@ -3386,7 +3389,8 @@ class CombatCog(commands.Cog):
             try:
                 from core import day_gieng_bossroom as BR
                 await BR.post_boss_room_turn_update(self.bot, game, None, outcome or {}, control_channel=ctx.channel)
-                await BR.maybe_trigger_midfight_poll(self.bot, ctx.channel, game, outcome or {})
+                if not getattr(game, "_dg_trial_done", False) and not (outcome or {}).get("cleared") and not (outcome or {}).get("wiped"):
+                    await BR.maybe_trigger_midfight_poll(self.bot, ctx.channel, game, outcome or {})
             except Exception:
                 logging.exception("Không cập nhật được Boss Room / Poll giữa trận cho event day_gieng")
 
