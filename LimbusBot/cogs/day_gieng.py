@@ -1345,6 +1345,22 @@ class DayGiengCog(commands.Cog):
         enemy_key: str,
     ) -> tuple[bool, str]:
         """Khởi tạo trận DungeonRun thật (1 ID hoặc nhiều ID) cho event THE WELL: BENEATH L CORP."""
+        # Khoá chống bấm đúp cùng lúc gây tạo trùng post Điều khiển / Highlight / Boss Room
+        locks = getattr(self, "_battle_launch_locks", None)
+        if locks is None:
+            locks = {}
+            self._battle_launch_locks = locks
+        lock = locks.setdefault(guild.id, asyncio.Lock())
+        async with lock:
+            return await self._launch_event_battle_locked(guild, channel, run, enemy_key)
+
+    async def _launch_event_battle_locked(
+        self,
+        guild: discord.Guild,
+        channel: discord.abc.Messageable,
+        run: DayGiengRun,
+        enemy_key: str,
+    ) -> tuple[bool, str]:
         equips = getattr(self.bot, "player_equips", {})
         players_info = []
         for uid in run.members:
@@ -1384,6 +1400,24 @@ class DayGiengCog(commands.Cog):
         control_target: discord.abc.Messageable = channel
         control_mention = ""
         if isinstance(forum, discord.ForumChannel):
+            # Quét dọn các post Điều khiển / Highlight cũ bị trùng trước khi mở trận (gồm cả active_threads của guild)
+            seen_ids: set[int] = set()
+            all_threads = list(getattr(forum, "threads", ()) or ())
+            try:
+                for th in await guild.active_threads():
+                    if getattr(th, "parent_id", None) == forum.id:
+                        all_threads.append(th)
+            except Exception:
+                pass
+            for th in all_threads:
+                if th.id in seen_ids:
+                    continue
+                seen_ids.add(th.id)
+                if th.name.startswith("🎛️ L Corp · Điều khiển") and th.id != run.control_thread_id:
+                    await self._delete_thread_safe(guild, th.id)
+                elif th.name.startswith("✨ L Corp · Highlight") and th.id != run.highlight_thread_id:
+                    await self._delete_thread_safe(guild, th.id)
+
             ctrl_thread = guild.get_channel_or_thread(run.control_thread_id) if run.control_thread_id else None
             if ctrl_thread is None:
                 try:

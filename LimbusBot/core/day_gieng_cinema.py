@@ -307,7 +307,8 @@ async def run_poll(
 
     locked_ctrl_thread = None
     unlocked_poll_thread = None
-    # 1) Khoá post 🎛️ Điều khiển trong lúc chờ Poll
+    dg_run_ref = None
+    # 1) Khoá post 🎛️ Điều khiển trong lúc chờ Poll (gồm cả cờ dg_run._poll_active để chặn cả Admin gõ nhầm)
     # 2) Nếu post chứa Poll đang bị khoá (Boss Room / Cổng cốt truyện), tạm mở để vote rồi tự khoá lại ngay khi chốt
     if lock_while_voting:
         guild = getattr(channel, "guild", None)
@@ -318,12 +319,20 @@ async def run_poll(
         if guild is not None and bot_ref is not None:
             cog = bot_ref.get_cog("DayGiengCog") if hasattr(bot_ref, "get_cog") else None
             dg_run = getattr(cog, "runs", {}).get(guild.id) if cog is not None else None
+            dg_run_ref = dg_run
+            if dg_run is not None:
+                dg_run._poll_active = True
             ctrl_id = getattr(dg_run, "control_thread_id", None) if dg_run is not None else None
             if ctrl_id and ctrl_id != getattr(channel, "id", None):
                 ctrl_ch = guild.get_channel_or_thread(ctrl_id)
-                if isinstance(ctrl_ch, discord.Thread) and not getattr(ctrl_ch, "locked", False):
-                    if await BR.set_thread_locked(ctrl_ch, True):
-                        locked_ctrl_thread = ctrl_ch
+                if ctrl_ch is None:
+                    try:
+                        ctrl_ch = await bot_ref.fetch_channel(ctrl_id)
+                    except Exception:
+                        ctrl_ch = None
+                if isinstance(ctrl_ch, discord.Thread):
+                    await BR.set_thread_locked(ctrl_ch, True)
+                    locked_ctrl_thread = ctrl_ch
 
     try:
         current_opts = list(options)
@@ -384,6 +393,8 @@ async def run_poll(
             prompt = f"**Poll lại — Chọn phương án:** ({tied_names})"
             round_no += 1
     finally:
+        if dg_run_ref is not None:
+            dg_run_ref._poll_active = False
         if unlocked_poll_thread is not None:
             await BR.set_thread_locked(unlocked_poll_thread, True)
         if locked_ctrl_thread is not None:
