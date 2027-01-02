@@ -981,6 +981,62 @@ class DungeonRun:
         if p is None or p["hp"] <= 0 or p["action"] is not None:
             return
 
+        alive_enemies = [eid for eid, e in self.enemies.items() if e["hp"] > 0]
+        is_smart_ally = bool(
+            p.get("is_story_ally")
+            or (self.is_event_encounter and (vergilius_state.is_vergilius(p) or kali_state.is_kali(p)))
+        )
+
+        # 🧠 AI thông minh cho đồng minh cốt truyện (đặc biệt Vergilius / Kali):
+        # ưu tiên Skill mạnh nhất đang sẵn sàng (kể cả phase2/E.G.O), không phí lượt Block/Evade.
+        if is_smart_ally and alive_enemies and not p.get("bygone_phase"):
+            ident = p["identity"]
+            if vergilius_state.is_vergilius(p) and vergilius_state.state(p)["ego"]:
+                _src_list = getattr(ident, "phase2_skill_list", None) or ident.skill_list
+            elif kali_state.in_ego(p):
+                _src_list = getattr(ident, "phase2_skill_list", None) or ident.skill_list
+            else:
+                _src_list = ident.skill_list
+            _cds = p.get("skill_cooldowns") or {}
+            _ready = [
+                sk for sk in (_src_list or [])
+                if not getattr(sk, "is_corrosion", False)
+                and int(getattr(sk, "dice", 0) or 0) >= 1
+                and int(getattr(sk, "dmg_max", 0) or 0) > 0
+                and int(_cds.get(sk.name, 0) or 0) <= 0
+            ]
+            # Ưu tiên kết liễu địch còn ít máu % (trừ boss part nếu còn thân chính)
+            _main_enemies = [eid for eid in alive_enemies if not self.enemies[eid].get("is_boss_part")] or alive_enemies
+            target_id = min(
+                _main_enemies,
+                key=lambda eid: self.enemies[eid]["hp"] / max(1, self.enemies[eid].get("max_hp", self.enemies[eid]["hp"])),
+            )
+            if _ready:
+                if vergilius_state.is_vergilius(p):
+                    _best = vergilius_state.pick_best_skill(p, _ready)
+                elif kali_state.is_kali(p):
+                    _best = kali_state.pick_best_skill(p, _ready)
+                else:
+                    _best = max(
+                        _ready,
+                        key=lambda sk: (
+                            int(getattr(sk, "cooldown", 0) or 0),
+                            int(getattr(sk, "dmg_max", 0) or 0) * max(1, int(getattr(sk, "dice", 1) or 1)),
+                        ),
+                    )
+                if _best is not None:
+                    skill_result = self.roll_skill(uid, _best.name, target_id, allow_story_ally=True)
+                    if skill_result.get("ok"):
+                        return
+            # Hết skill sẵn sàng: vẫn chủ động Clash/Attack thay vì Block/Evade ngẫu nhiên.
+            choice = "clash" if p.get("clash_cooldown", 0) == 0 else "attack"
+            atk_min, atk_max = get_atk_range(p["identity"], ranged=p.get("ranged_form", False))
+            dmg = sum(roll_with_shin(ensure_status(p), atk_min, atk_max) for _hit in roll_coin_hits(p.get("dice", 1)) if _hit)
+            p["action"] = {"type": choice, "value": dmg, "target_id": target_id}
+            if choice == "clash":
+                p["clash_cooldown"] = 2
+            return
+
         choices = ["attack", "attack", "block", "evade"]
         if p.get("clash_cooldown", 0) == 0:
             choices.extend(["clash", "clash"])
@@ -991,7 +1047,6 @@ class DungeonRun:
 
         choice = random.choice(choices)
 
-        alive_enemies = [eid for eid, e in self.enemies.items() if e["hp"] > 0]
         target_id = random.choice(alive_enemies) if alive_enemies else 1
 
         if choice == "skill":
@@ -3591,11 +3646,35 @@ class DungeonRun:
                 return None
         elif sk_override is not None:   # 🌲 E.G.O của Ryōshū AI (xem _roll_enemy_ego_action)
             sk = sk_override
+        elif vergilius_state.is_vergilius(enemy):
+            pool = self._enemy_skill_pool(enemy)
+            if not pool:
+                return None
+            sk = vergilius_state.pick_best_skill(enemy, pool)
+        elif kali_state.is_kali(enemy):
+            pool = self._enemy_skill_pool(enemy)
+            if not pool:
+                return None
+            sk = kali_state.pick_best_skill(enemy, pool)
         else:
             pool = self._enemy_skill_pool(enemy)
             if not pool:
                 return None
-            sk = random.choice(pool)
+            # 🧠 Elite / Dị Thể / Boss trong event hoặc Dungeon: 65% chọn skill mạnh nhất đang sẵn sàng,
+            # 35% chọn ngẫu nhiên skill khác để tạo nhịp thở và không spam tuyệt kỹ liên tục.
+            if len(pool) > 1 and (self.is_event_encounter or enemy.get("is_boss_id") or enemy.get("abno_key")):
+                if random.random() < 0.65:
+                    sk = max(
+                        pool,
+                        key=lambda s: (
+                            int(getattr(s, "cooldown", 0) or 0),
+                            int(getattr(s, "dmg_max", 0) or 0) * max(1, int(getattr(s, "dice", 1) or 1)),
+                        ),
+                    )
+                else:
+                    sk = random.choice(pool)
+            else:
+                sk = random.choice(pool)
         n = max(1, int(sk.dice))
         coin_types = getattr(sk, "coin_types", None)
         prof = clash_bridge.make_profile(sk.name, n, sk.dmg_min, sk.dmg_max, coin_types)
@@ -4178,6 +4257,34 @@ class DungeonRun:
             choice = random.choice(choices)
             if enemy.get("equip_key") == rien_kit.RIEN_KEY:
                 choice = random.choice(["attack", "clash"])   # Rien chỉ dùng skill tấn công (wiki: rotation cố định)
+            elif vergilius_state.is_vergilius(enemy) or kali_state.is_kali(enemy):
+                # 🧠 Vergilius / Kali bên địch luôn chủ động Clash/Attack bằng skill mạnh nhất, không phí lượt Block/Evade.
+                # Vẫn tôn trọng taunt_priority của đồng minh cốt truyện để người chơi có cửa sống.
+                choice = "clash" if enemy.get("clash_cooldown", 0) == 0 else "attack"
+                if living_players and not (self.players.get(target_id) or {}).get("taunt_priority"):
+                    # 50% ép mục tiêu yếu máu nhất, 50% chia đều để không tunnel-vision 1 người chết ngay.
+                    if random.random() < 0.50:
+                        target_id = min(
+                            living_players,
+                            key=lambda pid: self.players[pid]["hp"] / max(1, self.players[pid].get("max_hp", self.players[pid]["hp"])),
+                        )
+                        enemy["target_id"] = target_id
+            elif self.is_event_encounter or enemy.get("is_boss_id") or enemy.get("abno_key"):
+                # 🧠 Elite / Dị Thể / Boss: đánh chủ động hơn (~80% attack/clash, ~20% block/evade làm cửa phản công),
+                # 40% ép mục tiêu dưới 50% HP (khi không có taunt_priority), vẫn xoay vòng CD bình thường để thắng được.
+                _roll = random.random()
+                if _roll < 0.20:
+                    choice = random.choice(["block", "evade"])
+                else:
+                    choice = "clash" if (enemy.get("clash_cooldown", 0) == 0 and _roll < 0.65) else "attack"
+                if living_players and not (self.players.get(target_id) or {}).get("taunt_priority") and random.random() < 0.40:
+                    _weak = [
+                        pid for pid in living_players
+                        if self.players[pid]["hp"] < self.players[pid].get("max_hp", self.players[pid]["hp"]) * 0.50
+                    ]
+                    if _weak:
+                        target_id = random.choice(_weak)
+                        enemy["target_id"] = target_id
 
             # 🌲 Ryōshū AI + có Rien NGƯỜI CHƠI trên sân: có thể tung E.G.O nhắm Rien (cách DUY NHẤT Clash Crescendo/Lacrimosa).
             if choice in ["attack", "clash"] and self._is_ryoshu(enemy) and enemy.get("ego_cooldown", 0) == 0:
@@ -4977,7 +5084,7 @@ class DungeonRun:
 
     def _kali_player_sync(self) -> list[str]:
         out = []
-        for p in self.players.values():
+        for p in [*self.players.values(), *self.enemies.values()]:
             if not kali_state.is_kali(p) or p.get("hp", 0) <= 0:
                 continue
             logs, events = kali_state.begin_turn(p, (self.floor, self.turn))
@@ -4992,18 +5099,19 @@ class DungeonRun:
 
     def _vergilius_player_sync(self) -> list[str]:
         out = []
-        allies = list(self.players.values())
-        for p in allies:
-            if not vergilius_state.is_vergilius(p):
-                continue
-            logs, events = vergilius_state.begin_turn(p, (self.floor, self.turn), allies)
-            out += logs
-            for ev in events:
-                img, title = (("shin", "👁️ Shin (心) - The Red Gaze") if ev == "shin"
-                              else ("transition", "🩸 Effloresced E.G.O::Lavacrum Sanguinis"))
-                self.coin_trigger_events.append({"kind": "shin", "name": p["name"], "title": title,
-                                                 "image_url": vergilius_kit.IMG[img] or None,
-                                                 "description": f"**{p['name']}** — {title}"})
+        for side in (self.players, self.enemies):
+            allies = list(side.values())
+            for p in allies:
+                if not vergilius_state.is_vergilius(p) or p.get("hp", 0) <= 0:
+                    continue
+                logs, events = vergilius_state.begin_turn(p, (self.floor, self.turn), allies)
+                out += logs
+                for ev in events:
+                    img, title = (("shin", "👁️ Shin (心) - The Red Gaze") if ev == "shin"
+                                  else ("transition", "🩸 Effloresced E.G.O::Lavacrum Sanguinis"))
+                    self.coin_trigger_events.append({"kind": "shin", "name": p["name"], "title": title,
+                                                     "image_url": vergilius_kit.IMG[img] or None,
+                                                     "description": f"**{p['name']}** — {title}"})
         return out
 
     def _don_player_sync(self) -> list[str]:

@@ -1,8 +1,8 @@
 {
   "schema_version": 2,
-  "synced_at_utc": "2027-01-02T07:02:05.7652379Z",
+  "synced_at_utc": "2027-01-02T10:29:11.3633428Z",
   "synced_by": "minhtungn12",
   "records_synced": 1160,
   "include_save_state": true,
-  "pre_sync_backup": "limbus-backup-presync-20270102-070205-dc858b.zip"
+  "pre_sync_backup": "limbus-backup-presync-20270102-102910-3afd6a.zip"
 }

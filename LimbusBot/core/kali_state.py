@@ -23,6 +23,31 @@ def in_ego(e) -> bool:
     return is_kali(e) and state(e)["ego"]
 
 
+def pick_best_skill(e: dict, pool: list):
+    """Chọn skill mạnh nhất còn sẵn sàng (ưu tiên Horizontal > Courage to Defend > CD > Weight > sát thương tối đa)."""
+    if not pool:
+        return None
+
+    def _score(sk):
+        name = getattr(sk, "name", "")
+        d = K.SKILLS.get(name)
+        is_horiz = 1 if name == K.HORIZONTAL else 0
+        is_proto = 1 if name in K.PROTOCOL else 0
+        if d:
+            coins, base, coin, weight, cd, _t = d
+            max_dmg = base + coin * coins
+            return (is_horiz, is_proto, int(cd), int(weight), int(max_dmg))
+        return (
+            is_horiz,
+            is_proto,
+            int(getattr(sk, "cooldown", 0) or 0),
+            1,
+            int(getattr(sk, "dmg_max", 0) or 0) * max(1, int(getattr(sk, "dice", 1) or 1)),
+        )
+
+    return max(pool, key=_score)
+
+
 def hp_floor(e: dict) -> int:
     """Wiki: HP không tụt dưới 50% cho tới khi E.G.O bung (1 lần)."""
     if not is_kali(e) or state(e)["done"] or not e.get("max_hp"):

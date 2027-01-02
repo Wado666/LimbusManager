@@ -3314,6 +3314,55 @@ class CombatCog(commands.Cog):
                     await self._play_angelica_death_flashback(ctx, game)
                 return
 
+        # 🕯️ Event THE WELL: BENEATH L CORP (đi tổ đội nhiều người KHÔNG có multi_owner):
+        # Tách rõ 4 post:
+        #   - 🎛️ Điều khiển: chỉ hiện tóm tắt ngắn + link kết quả
+        #   - ✨ Highlight: chiếu mọi embed chiêu / clash / cutscene (Shin, E.G.O...)
+        #   - Post cốt truyện / Cổng (active_thread_id): hiện embed Kết Quả Lượt chính
+        #   - 🔒 Boss Room: cây máu, thoại kịch tính, tự kiểm tra mốc qua ải & mở Poll giữa trận
+        if game is not None and getattr(game, "event_tag", None) == "day_gieng":
+            dg_cog = self.bot.get_cog("DayGiengCog")
+            dg_run = getattr(dg_cog, "runs", {}).get(ctx.guild.id) if (dg_cog and ctx.guild) else None
+            story_ch = ctx.guild.get_channel_or_thread(dg_run.active_thread_id) if (dg_run and dg_run.active_thread_id and ctx.guild) else None
+            hl_ch = ctx.guild.get_channel_or_thread(dg_run.highlight_thread_id) if (dg_run and dg_run.highlight_thread_id and ctx.guild) else None
+            result_dest = story_ch or ctx.channel
+            hl_dest = hl_ch or result_dest
+
+            main_msg = await (result_dest.send(embed=embed, view=view) if view is not None else result_dest.send(embed=embed))
+            extra_ev: list[discord.Embed] = [e for group in extra_lists for e in group]
+            if extra_ev:
+                await self._dramatic_pause(ctx)
+                last_index = len(extra_ev) - 1
+                for i, e in enumerate(extra_ev):
+                    if isinstance(e, _QuoteEmbed):
+                        await self._play_ego_quote(hl_dest, e)
+                    else:
+                        await hl_dest.send(embed=e)
+                    if i != last_index:
+                        await self._dramatic_pause(ctx, seconds=self.ROUND_EMBED_PAUSE_SECONDS)
+
+            if result_dest.id != ctx.channel.id:
+                parts = [f"📜 [Xem kết quả lượt]({getattr(main_msg, 'jump_url', '')})"]
+                if hl_ch is not None and extra_ev:
+                    parts.append(f"✨ Highlight: {hl_ch.mention}")
+                short = discord.Embed(
+                    title=f"✅ {embed.title or 'Kết Quả Lượt'}",
+                    description=" · ".join(parts),
+                    color=0xF1C40F,
+                )
+                await ctx.send(embed=short)
+
+            try:
+                from core import day_gieng_bossroom as BR
+                await BR.post_boss_room_turn_update(self.bot, game, None, outcome or {}, control_channel=ctx.channel)
+                await BR.maybe_trigger_midfight_poll(self.bot, ctx.channel, game, outcome or {})
+            except Exception:
+                logging.exception("Không cập nhật được Boss Room / Poll giữa trận cho event day_gieng")
+
+            if outcome and outcome.get("angelica_death_flashback"):
+                await self._play_angelica_death_flashback(ctx, game)
+            return
+
         if view is not None:
             await ctx.send(embed=embed, view=view)
         else:

@@ -344,18 +344,26 @@ def pop_combat_story_lines(drun: Any) -> list[str]:
     return out
 
 
-async def post_boss_room_turn_update(bot: Any, drun: Any, buf: dict[str, Any] | None, outcome: dict[str, Any]) -> None:
+async def post_boss_room_turn_update(
+    bot: Any,
+    drun: Any,
+    buf: dict[str, Any] | None,
+    outcome: dict[str, Any],
+    control_channel: Any = None,
+) -> None:
     """Đẩy báo cáo sát thương, cây máu & cảnh báo kịch tính mỗi lượt vào post 🔒 Boss Room."""
     cog = bot.get_cog("DayGiengCog") if hasattr(bot, "get_cog") else None
     if cog is None:
         return
-    # Tìm run theo guild hoặc theo active_thread_id / multi_control_id
-    ctrl_id = getattr(drun, "multi_control_id", None)
+    # Tìm run theo multi_control_id, fallback sang control_channel.id / drun.channel_id / guild.id
+    ctrl_id = getattr(drun, "multi_control_id", None) or getattr(control_channel, "id", None) or getattr(drun, "channel_id", None)
     dg_run = None
     for r in getattr(cog, "runs", {}).values():
-        if ctrl_id and (r.control_thread_id == ctrl_id or r.active_thread_id == ctrl_id or r.lobby_thread_id == ctrl_id):
+        if ctrl_id and (r.control_thread_id == ctrl_id or r.active_thread_id == ctrl_id or r.lobby_thread_id == ctrl_id or r.boss_room_thread_id == ctrl_id):
             dg_run = r
             break
+    if dg_run is None and control_channel is not None and getattr(control_channel, "guild", None) is not None:
+        dg_run = getattr(cog, "runs", {}).get(control_channel.guild.id)
     if dg_run is None or not dg_run.boss_room_thread_id:
         return
     br_thread = bot.get_channel(dg_run.boss_room_thread_id)
@@ -593,6 +601,8 @@ async def maybe_trigger_midfight_poll(bot: Any, control_channel: Any, drun: Any,
                 break
 
     guild = getattr(control_channel, "guild", None)
+    if dg_run is None and cog is not None and guild is not None:
+        dg_run = getattr(cog, "runs", {}).get(guild.id)
     voters = dg_run.members if dg_run is not None else [
         uid for uid, p in drun.players.items() if not p.get("is_story_ally") and uid > 0
     ]

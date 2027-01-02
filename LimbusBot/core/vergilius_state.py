@@ -19,6 +19,26 @@ def skill_names(e: dict) -> tuple:
     return K.EGO_NAMES if state(e)["ego"] else K.BASE_NAMES
 
 
+def pick_best_skill(e: dict, pool: list):
+    """Chọn skill mạnh nhất còn sẵn sàng (ưu tiên E.G.O > Mang khi SP >= 0 > CD > Weight > sát thương tối đa)."""
+    if not pool:
+        return None
+    sp = int(e.get("sanity", 0))
+
+    def _score(sk):
+        d = K.SKILLS.get(getattr(sk, "name", "")) or {}
+        is_ego = 1 if d.get("ego") else 0
+        mang_ok = 1 if (d.get("mang") and sp >= 0) else 0
+        cd = int(d.get("cd", getattr(sk, "cooldown", 0)) or 0)
+        weight = int(d.get("weight", 1) or 1)
+        max_dmg = int(d.get("base", 0)) + int(d.get("coin", 0)) * int(d.get("coins", 1))
+        if not max_dmg:
+            max_dmg = int(getattr(sk, "dmg_max", 0) or 0) * max(1, int(getattr(sk, "dice", 1) or 1))
+        return (is_ego, mang_ok, cd, weight, max_dmg)
+
+    return max(pool, key=_score)
+
+
 def image_for(e: dict, kind: str = "idle") -> str:
     return K.image(kind, state(e)["ego"])
 
