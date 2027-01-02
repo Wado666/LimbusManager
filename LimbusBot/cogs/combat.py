@@ -3333,10 +3333,38 @@ class CombatCog(commands.Cog):
                 for e in (getattr(game, "enemies", {}) or {}).values()
                 if e.get("name")
             ]
+            player_names = [
+                str(p.get("name", "")).strip().lower()
+                for p in (getattr(game, "players", {}) or {}).values()
+                if p.get("name")
+            ]
 
             def _is_boss_embed(em: discord.Embed) -> bool:
-                hay = f"{em.title or ''} {getattr(em.author, 'name', '') or ''} {(em.description or '')[:220]}".lower()
-                return any(nm and nm in hay for nm in enemy_names)
+                title = (em.title or "").lower()
+                author = (getattr(em.author, "name", "") or "").lower()
+                desc = (em.description or "").lower()
+                head = f"{title} {author}"
+
+                # 1) Ưu tiên nhận diện người thắng vòng Clash / người thực hiện ở tiêu đề hoặc author
+                if any(pn and f"{pn} ăn vòng" in desc for pn in player_names):
+                    return False
+                if any(en and f"{en} ăn vòng" in desc for en in enemy_names):
+                    return True
+                if "prescript" in title or "unlock" in title:
+                    return False
+
+                # 2) Kiểm tra tên trong title / author (chính xác hơn là quét cả description)
+                if any(pn and pn in head for pn in player_names) and not any(en and en in head for en in enemy_names):
+                    return False
+                if any(en and en in head for en in enemy_names):
+                    return True
+
+                # 3) Fallback: xem tên nào xuất hiện ĐẦU TIÊN trong description
+                first_p = min((desc.find(pn) for pn in player_names if pn and desc.find(pn) != -1), default=999999)
+                first_e = min((desc.find(en) for en in enemy_names if en and desc.find(en) != -1), default=999999)
+                if first_e < first_p:
+                    return True
+                return False
 
             # Phân luồng 4 post rõ ràng cho event day_gieng:
             # - Cổng / post cốt truyện (active_thread_id): Kết Quả Lượt chính
