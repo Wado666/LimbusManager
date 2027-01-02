@@ -743,6 +743,21 @@ class DayGiengCog(commands.Cog):
     async def dg_quit(self, ctx: commands.Context):
         run = self.runs.get(ctx.guild.id)
         if run is None:
+            # Nếu không còn run active nhưng Admin/Owner gõ !dg_quit -> dọn sạch các post event mồ côi trên Forum
+            if self._is_admin(ctx.author):
+                forum_id = self.forum_channels.get(ctx.guild.id)
+                forum = ctx.guild.get_channel(forum_id) if forum_id else None
+                prefixes = ("🔒 Boss Room", "✨ L Corp · Highlight", "🎛️ L Corp · Điều khiển", "Sảnh Chờ — THE WELL", "Cổng The Outskirts")
+                deleted = 0
+                if isinstance(forum, discord.ForumChannel):
+                    for th in list(getattr(forum, "threads", ()) or ()):
+                        if th.name.startswith(prefixes):
+                            if await self._delete_thread_safe(ctx.guild, th.id):
+                                deleted += 1
+                if deleted > 0:
+                    if isinstance(ctx.channel, discord.Thread) and ctx.channel.name.startswith(prefixes):
+                        return
+                    return await ctx.send(f"🧹 Đã dọn **{deleted}** post event còn sót lại trên Forum.")
             return await ctx.send("❌ Hiện không có lượt chạy THE WELL: BENEATH L CORP nào để huỷ.", ephemeral=True)
         if ctx.author.id != run.leader_id and not self._is_admin(ctx.author):
             return await ctx.send("❌ Chỉ đội trưởng hoặc Admin/Owner mới huỷ được lượt chạy.", ephemeral=True)
