@@ -3317,34 +3317,65 @@ class CombatCog(commands.Cog):
         # 🕯️ Event THE WELL: BENEATH L CORP (đi tổ đội nhiều người KHÔNG có multi_owner):
         # Tách rõ 4 post:
         #   - 🎛️ Điều khiển: chỉ hiện tóm tắt ngắn + link kết quả
-        #   - ✨ Highlight: chiếu mọi embed chiêu / clash / cutscene (Shin, E.G.O...)
-        #   - Post cốt truyện / Cổng (active_thread_id): hiện embed Kết Quả Lượt chính
-        #   - 🔒 Boss Room: cây máu, thoại kịch tính, tự kiểm tra mốc qua ải & mở Poll giữa trận
+        #   - Post cốt truyện / Cổng (active_thread_id): hiện Kết Quả Lượt + mọi embed Clash/chiêu của CẢ HAI (mình & Boss)
+        #   - ✨ Highlight: chỉ hiện embed Clash/chiêu của PHE MÌNH (người chơi / đồng minh)
+        #   - 🔒 Boss Room: hiện embed Clash/đánh/Shin/Effloresced E.G.O của BOSS + sát thương từng người nhận + cây máu
         if game is not None and getattr(game, "event_tag", None) == "day_gieng":
             dg_cog = self.bot.get_cog("DayGiengCog")
             dg_run = getattr(dg_cog, "runs", {}).get(ctx.guild.id) if (dg_cog and ctx.guild) else None
             story_ch = ctx.guild.get_channel_or_thread(dg_run.active_thread_id) if (dg_run and dg_run.active_thread_id and ctx.guild) else None
             hl_ch = ctx.guild.get_channel_or_thread(dg_run.highlight_thread_id) if (dg_run and dg_run.highlight_thread_id and ctx.guild) else None
+            br_ch = ctx.guild.get_channel_or_thread(dg_run.boss_room_thread_id) if (dg_run and dg_run.boss_room_thread_id and ctx.guild) else None
             result_dest = story_ch or ctx.channel
-            hl_dest = hl_ch or result_dest
+
+            enemy_names = [
+                str(e.get("name", "")).strip().lower()
+                for e in (getattr(game, "enemies", {}) or {}).values()
+                if e.get("name")
+            ]
+
+            def _is_boss_embed(em: discord.Embed) -> bool:
+                hay = f"{em.title or ''} {getattr(em.author, 'name', '') or ''} {(em.description or '')[:220]}".lower()
+                return any(nm and nm in hay for nm in enemy_names)
 
             main_msg = await (result_dest.send(embed=embed, view=view) if view is not None else result_dest.send(embed=embed))
             extra_ev: list[discord.Embed] = [e for group in extra_lists for e in group]
+            sent_player_hl = False
+            sent_boss_hl = False
             if extra_ev:
                 await self._dramatic_pause(ctx)
                 last_index = len(extra_ev) - 1
                 for i, e in enumerate(extra_ev):
+                    is_boss = _is_boss_embed(e)
                     if isinstance(e, _QuoteEmbed):
-                        await self._play_ego_quote(hl_dest, e)
+                        await self._play_ego_quote(result_dest, e)
+                        if is_boss and br_ch is not None and br_ch.id != result_dest.id:
+                            await self._play_ego_quote(br_ch, e)
+                            sent_boss_hl = True
+                        elif not is_boss and hl_ch is not None and hl_ch.id != result_dest.id:
+                            await self._play_ego_quote(hl_ch, e)
+                            sent_player_hl = True
                     else:
-                        await hl_dest.send(embed=e)
+                        # 1) Cổng / post cốt truyện: luôn hiện cả hai (mình & Boss)
+                        await result_dest.send(embed=e)
+                        # 2) Boss -> Boss Room; Người chơi/đồng minh -> Highlight
+                        if is_boss:
+                            if br_ch is not None and br_ch.id != result_dest.id:
+                                await br_ch.send(embed=e)
+                                sent_boss_hl = True
+                        else:
+                            if hl_ch is not None and hl_ch.id != result_dest.id:
+                                await hl_ch.send(embed=e)
+                                sent_player_hl = True
                     if i != last_index:
                         await self._dramatic_pause(ctx, seconds=self.ROUND_EMBED_PAUSE_SECONDS)
 
             if result_dest.id != ctx.channel.id:
                 parts = [f"📜 [Xem kết quả lượt]({getattr(main_msg, 'jump_url', '')})"]
-                if hl_ch is not None and extra_ev:
+                if sent_player_hl and hl_ch is not None:
                     parts.append(f"✨ Highlight: {hl_ch.mention}")
+                if sent_boss_hl and br_ch is not None:
+                    parts.append(f"🔒 Boss Room: {br_ch.mention}")
                 short = discord.Embed(
                     title=f"✅ {embed.title or 'Kết Quả Lượt'}",
                     description=" · ".join(parts),

@@ -374,9 +374,42 @@ async def post_boss_room_turn_update(
             return
 
     story_floor = int(getattr(dg_run, "floor", 0) or getattr(drun, "story_floor", 0) or 1)
-    lines: list[str] = [f"```ansi\n[TẦNG {story_floor} · TURN {getattr(drun, 'turn', '?')}] KẾT QUẢ GIAO CHIẾN\n```"]
+    cur_turn = getattr(drun, "turn", "?")
+    _sig = (
+        cur_turn,
+        tuple((u, max(0, int(p.get("hp", 0)))) for u, p in sorted((getattr(drun, "players", {}) or {}).items())),
+        tuple((e, max(0, int(en.get("hp", 0)))) for e, en in sorted((getattr(drun, "enemies", {}) or {}).items())),
+        bool(outcome.get("cleared")),
+        bool(outcome.get("wiped")),
+    )
+    if _sig == getattr(drun, "_dg_br_last_sig", None) and not outcome.get("cleared") and not outcome.get("wiped"):
+        return
+    drun._dg_br_last_sig = _sig
+
+    lines: list[str] = [f"```ansi\n[TẦNG {story_floor} · TURN {cur_turn}] KẾT QUẢ GIAO CHIẾN\n```"]
     if int(getattr(drun, "turn", 1) or 1) <= 2:
         lines.append(get_floor_ambience(story_floor))
+
+    # Theo dõi HP lượt trước để báo cáo chính xác sát thương Boss gây ra & từng người nhận
+    prev_p_hp: dict[int, int] = dict(getattr(drun, "_dg_prev_player_hp", {}) or {})
+    prev_e_hp: dict[int, int] = dict(getattr(drun, "_dg_prev_enemy_hp", {}) or {})
+    boss_main = (getattr(drun, "enemies", {}) or {}).get(1, {})
+    boss_label = str(boss_main.get("name") or "Boss")
+
+    dmg_taken_lines: list[str] = []
+    total_boss_dmg = 0
+    for uid, p in (getattr(drun, "players", {}) or {}).items():
+        cur_hp = max(0, int(p.get("hp", 0)))
+        if uid in prev_p_hp:
+            lost = prev_p_hp[uid] - cur_hp
+            if lost > 0:
+                total_boss_dmg += lost
+                dmg_taken_lines.append(
+                    f"↳ **{p['name']}** nhận **`{lost}` sát thương** từ **{boss_label}** (`{prev_p_hp[uid]}` → `{cur_hp}`)"
+                )
+        prev_p_hp[uid] = cur_hp
+    drun._dg_prev_player_hp = prev_p_hp
+
     # Cập nhật cây máu Boss
     for eid, enemy in (getattr(drun, "enemies", {}) or {}).items():
         masked = bool(enemy.get("display_stats_masked"))
@@ -385,6 +418,11 @@ async def post_boss_room_turn_update(
         st = enemy.get("status") or {}
         staggered = bool(enemy.get("staggered") or st.get("stun", 0) > 0)
         lines.append(f"👹 **{enemy['name']}** — {render_hp_bar(hp, max_hp, masked=masked)}")
+        if eid in prev_e_hp and not masked:
+            e_lost = prev_e_hp[eid] - hp
+            if e_lost > 0:
+                lines.append(f"↳ **{enemy['name']}** mất **`{e_lost}` HP** (`{prev_e_hp[eid]}` → `{hp}`)")
+        prev_e_hp[eid] = hp
         if staggered:
             lines.append("💥 **STAGGER! Kẻ địch tạm thời bất động — cơ hội dồn sát thương!**")
         elif not masked and max_hp > 0 and hp / max_hp <= 0.35 and hp > 0:
@@ -401,6 +439,45 @@ async def post_boss_room_turn_update(
                 for u, d in top if u in drun.players and d.get("dmg", 0) > 0
             )
             lines.append(f"⚔️ Tổng sát thương gây ra: **`{total}`**" + (f" · {who}" if who else ""))
+
+    drun._dg_prev_enemy_hp = prev_e_hp
+    if total_boss_dmg > 0:
+        lines.append("")
+        lines.append(f"🩸 **{boss_label}** gây tổng **`{total_boss_dmg}` sát thương** trong lượt này:")
+        lines.extend(dmg_taken_lines)
+
+    # 👁️ Áp lực lên ID siêu trâu (max_hp >= 1000):
+    # gây sát thương chuẩn theo % Max HP xuyên giáp DEF cao để Boss / Elite / Dị Thể không bị "gãi 3 sát thương".
+    if not outcome.get("cleared") and not outcome.get("wiped"):
+        e0_p = (getattr(drun, "enemies", {}) or {}).get(1, {})
+        ek_p = str(e0_p.get("equip_key", "") or "").lower()
+        en_p = str(e0_p.get("name", "") or "").lower()
+        if int(e0_p.get("hp", 0)) > 0:
+            if "vergilius" in ek_p or "vergilius" in en_p:
+                pressure_pct, min_tdmg, p_title = 0.12, 120, "Áp lực Huyết Dạ"
+            elif "kali" in ek_p or "red mist" in en_p:
+                pressure_pct, min_tdmg, p_title = 0.10, 100, "Áp lực Huyết Vụ"
+            elif "garion" in ek_p or "garion" in en_p:
+                pressure_pct, min_tdmg, p_title = 0.10, 100, "Áp lực Trọng Tài"
+            else:
+                pressure_pct, min_tdmg, p_title = 0.06, 60, "Áp lực Xuyên Giáp"
+            pressure_lines: list[str] = []
+            for uid, p in (getattr(drun, "players", {}) or {}).items():
+                pmhp = max(1, int(p.get("max_hp", 1)))
+                php = int(p.get("hp", 0))
+                if php > 0 and pmhp >= 1000:
+                    tdmg = max(min_tdmg, int(round(pmhp * pressure_pct)))
+                    new_hp = max(0, php - tdmg)
+                    p["hp"] = new_hp
+                    prev_p_hp[uid] = new_hp
+                    pressure_lines.append(
+                        f"↳ **{p['name']}** chịu **`{tdmg}` sát thương chuẩn** ({int(pressure_pct * 100)}% Max HP) từ {p_title} của **{e0_p.get('name', 'Boss')}** (`{php}` → `{new_hp}`)"
+                    )
+            if pressure_lines:
+                lines.append("")
+                lines.append(f"👁️ **{p_title} ({e0_p.get('name', 'Boss')}):**")
+                lines.extend(pressure_lines)
+                drun._dg_prev_player_hp = prev_p_hp
 
     # Cây máu người chơi & đồng minh cốt truyện
     lines.append("")
@@ -450,12 +527,64 @@ async def post_boss_room_turn_update(
         any_alive = any(p.get("hp", 0) > 0 for p in humans) if humans else True
         guild = getattr(br_thread, "guild", None)
 
-        is_vg_gate = (dg_run.phase == "gate") and ("vergilius" in ek or "vergilius" in en)
+        is_vg_gate = ("vergilius" in ek or "vergilius" in en)
         is_kali_trial = ("kali" in ek or "red mist" in en)
         is_garion_a = (dg_run.chapter_index >= 11) and ("garion" in ek or "garion" in en) and dg_run.garion_branch() == "A"
 
         if any_alive and guild is not None:
-            if (is_vg_gate or is_kali_trial) and ((hp / mhp) <= 0.70 or turn >= 6):
+            if is_vg_gate and turn >= 6 and (hp / mhp) >= 0.90:
+                # ❌ Không đạt điều kiện (trụ tới hết 5 lượt mà vẫn chưa gây nổi 10% HP lên Vergilius):
+                # Vergilius tung Funeral for a Dead Bloodfiend tận diệt cả đội!
+                drun._dg_trial_done = True
+                for p in drun.players.values():
+                    p["hp"] = 0
+                exec_txt = (
+                    "```ansi\n[TẬN DIỆT] Funeral for a Dead Bloodfiend — The Red Gaze\n```\n"
+                    "**Vergilius:** *“Đã hết thời gian. Với chừng đó thực lực... ta không thể để các ngươi bước xuống dưới.”*\n"
+                    "🩸 **Vergilius, The Red Gaze** tung **`Funeral for a Dead Bloodfiend`** — **quét sạch toàn bộ tổ đội (0 HP)!**"
+                )
+                try:
+                    await br_thread.send(content=exec_txt)
+                except Exception:
+                    pass
+                story_ch = guild.get_channel_or_thread(dg_run.active_thread_id) if dg_run.active_thread_id else None
+                if story_ch is not None and story_ch.id != br_thread.id:
+                    try:
+                        await story_ch.send(content=exec_txt)
+                    except Exception:
+                        pass
+                await cog.wipe_run_posts(
+                    guild,
+                    dg_run,
+                    "Không đủ thực lực chứng minh trước **Vergilius** sau 5 lượt — cả đội bị tận diệt bởi **`Funeral for a Dead Bloodfiend`**!",
+                )
+            elif is_kali_trial and turn >= 6 and (hp / mhp) >= 0.90:
+                # ❌ Không đạt điều kiện (trụ tới hết 5 lượt mà vẫn chưa gây nổi 10% HP lên Kali):
+                # Kali tung Greater Split: Horizontal [E.G.O] tận diệt cả đội!
+                drun._dg_trial_done = True
+                for p in drun.players.values():
+                    p["hp"] = 0
+                exec_txt = (
+                    "```ansi\n[TẬN DIỆT] Greater Split: Horizontal [E.G.O] — The Red Mist\n```\n"
+                    "**Kali:** *“Chừng đó thì không đi nổi đâu. Đừng cố chấp nữa.”*\n"
+                    "🩸 **Kali - The Red Mist** tung **`Greater Split: Horizontal [E.G.O]`** — **quét sạch toàn bộ tổ đội (0 HP)!**"
+                )
+                try:
+                    await br_thread.send(content=exec_txt)
+                except Exception:
+                    pass
+                story_ch = guild.get_channel_or_thread(dg_run.active_thread_id) if dg_run.active_thread_id else None
+                if story_ch is not None and story_ch.id != br_thread.id:
+                    try:
+                        await story_ch.send(content=exec_txt)
+                    except Exception:
+                        pass
+                await cog.wipe_run_posts(
+                    guild,
+                    dg_run,
+                    "Không đủ thực lực chứng minh trước **Kali** sau 5 lượt — cả đội bị tận diệt bởi **`Greater Split: Horizontal [E.G.O]`**!",
+                )
+            elif (is_vg_gate or is_kali_trial) and ((hp / mhp) <= 0.70 or turn >= 6):
                 drun._dg_trial_done = True
                 await cog.handle_event_battle_cleared(guild, br_thread, drun, {"cleared": True, "trial_passed": True})
             elif is_garion_a and turn >= 11:
@@ -574,21 +703,146 @@ MIDFIGHT_POLLS: dict[str, dict[str, Any]] = {
 }
 
 
+# Poll tăng dần theo máu Boss (75% -> 50% -> 25% -> 10%): máu càng thấp, poll càng nhiều & kịch tính hơn.
+ESCALATING_MIDFIGHT_POLLS: dict[str, dict[str, dict[str, Any]]] = {
+    "vergilius": {
+        "hp75": {
+            "prompt": "Vergilius siết chặt thanh Gladius — hơi nóng bắt đầu làm mờ không khí quanh cổng!",
+            "options": [
+                ("hold_stance", "Giữ vững đội hình đón nhịp công đầu", {"sp_team": 10}, "*Vergilius khẽ nheo mắt: “Không tệ.”* **(+10 SP đội)**"),
+                ("test_edge", "Chủ động Clash thử lực lưỡi kiếm đỏ", {"pw_team": 1}, "*Tia lửa đỏ bắn tung toé!* **(+1 Power đội)**"),
+                ("read_gaze", "Đọc ánh mắt The Red Gaze để giảm áp lực", {"pw_enemy": -1}, "*Nhịp chém chậm lại một nhịp.* **(-1 Power Vergilius)**"),
+            ],
+        },
+        "hp25": {
+            "prompt": "Máu rực quanh Vergilius — Lavacrum Sanguinis đang bùng nổ! Drown in Blood sắp quét cả đội!",
+            "options": [
+                ("brace_blood", "Dựng lá chắn tập trung giảm Bleed", {"hp_pct_team": 0.15, "cleanse_team": True}, "*Cả đội cắn răng đứng vững giữa cơn mưa máu.* **(+15% HP, giảm Bleed/Burn)**"),
+                ("counter_mang", "Dồn toàn bộ tài nguyên cắt nhịp Mang!", {"pw_team": 3}, "*Một đòn phản công liều mạng xuyên qua biển đỏ!* **(+3 Power đội)**"),
+                ("stand_tall", "Không ai được lùi bước trước The Red Gaze", {"sp_team": 20}, "*Ánh mắt ông khựng lại thoáng chốc.* **(+20 SP đội)**"),
+            ],
+        },
+        "hp10": {
+            "prompt": "⚠️ KHOẢNH KHẮC SINH TỬ — Funeral for a Dead Bloodfiend! Cả cổng L Corp rung chuyển dữ dội!",
+            "options": [
+                ("all_in", "Dồn toàn lực cho đòn cuối cùng!", {"pw_team": 4}, "*Không còn đường lui — tất cả vì một nhát chém!* **(+4 Power đội)**"),
+                ("protect_all", "Đứng chắn bảo vệ đồng đội đến hơi thở cuối", {"hp_pct_team": 0.25, "sp_team": 15}, "*Mọi người kéo nhau đứng dậy lần nữa.* **(+25% HP, +15 SP)**"),
+                ("remind_vow", "Gọi to lời hứa trước khi bước vào giếng", {"pw_enemy": -3}, "*Lưỡi kiếm đỏ hạ xuống chỉ nửa tấc.* **(-3 Power Vergilius)**"),
+            ],
+        },
+    },
+    "kali": {
+        "hp75": {
+            "prompt": "Kali xoay Mimicry trên vai — tiếng gió rít lên trước cơn bão chém!",
+            "options": [
+                ("brace_wind", "Hạ trọng tâm chống đòn chém đầu", {"sp_team": 10}, "*“Đứng cũng khá vững đấy.”* **(+10 SP đội)**"),
+                ("push_clash", "Bước lên nhận đòn trực diện", {"pw_team": 1}, "*Khoé môi cô nhếch lên rất nhẹ.* **(+1 Power đội)**"),
+                ("watch_stance", "Đọc hướng bước chân Onrush", {"pw_enemy": -1}, "*Cô hơi chững lại.* **(-1 Power Kali)**"),
+            ],
+        },
+        "hp25": {
+            "prompt": "E.G.O Manifested: The Red Mist rực sáng! Greater Split sắp xé đôi hành lang!",
+            "options": [
+                ("split_focus", "Tản đội hình né vùng quét chính", {"hp_pct_team": 0.15, "cleanse_team": True}, "*Đòn chém sượt qua vai cả đội!* **(+15% HP, giảm Bleed)**"),
+                ("answer_mist", "Dồn toàn lực đáp trả Huyết Vụ", {"pw_team": 3}, "*Tia thép giao nhau vang dội!* **(+3 Power đội)**"),
+                ("breathe", "Ổn định tinh thần giữ nhịp thở", {"sp_team": 20}, "*“Khá lắm, chưa bỏ chạy à.”* **(+20 SP đội)**"),
+            ],
+        },
+        "hp10": {
+            "prompt": "⚠️ KHOẢNH KHẮC SINH TỬ — Huyết Vụ đạt đỉnh điểm!",
+            "options": [
+                ("final_clash", "Đọ chiêu cuối cùng với The Red Mist!", {"pw_team": 4}, "*Cả hành lang lặng đi trong một giây.* **(+4 Power đội)**"),
+                ("hold_line", "Dìu nhau trụ qua cơn sóng đỏ", {"hp_pct_team": 0.25}, "*Không ai gục thêm nữa.* **(+25% HP đội)**"),
+                ("speak_truth", "Nhắc cô lý do cả đội đi tới tận đây", {"pw_enemy": -3}, "*Mũi kiếm khựng lại.* **(-3 Power Kali)**"),
+            ],
+        },
+    },
+    "garion": {
+        "hp75": {
+            "prompt": "Garion khẽ gõ ngón tay lên tách trà. Áp lực từ The Head tràn ngập tầng 20!",
+            "options": [
+                ("steady_mind", "Giữ đầu óc tỉnh táo trước uy áp", {"sp_team": 12}, "*“Tạm được.”* **(+12 SP đội)**"),
+                ("test_chain", "Thử chặt một mắt xích Fairy", {"pw_team": 1}, "*Sợi xích kêu leng keng.* **(+1 Power đội)**"),
+                ("watch_pour", "Quan sát động tác rót trà để né nhịp", {"pw_enemy": -1}, "*Ánh mắt Garion hơi dừng lại.* **(-1 Power Garion)**"),
+            ],
+        },
+        "hp25": {
+            "prompt": "Những sợi Lock & Pillar xiết chặt quanh sàn đấu — không gian gần như bị khoá cứng!",
+            "options": [
+                ("shatter_pillar", "Đánh vỡ cột Pillar trước khi khép lại!", {"pw_team": 3}, "*Mảnh đá văng tung toé!* **(+3 Power đội)**"),
+                ("recover_breath", "Lấy lại hơi thở dưới áp lực Arbiter", {"hp_pct_team": 0.15, "sp_team": 15}, "*Đội gượng dậy kịp thời.* **(+15% HP, +15 SP)**"),
+                ("refuse_kneel", "Không khuất phục trước The Head", {"pw_enemy": -2}, "*Tách trà nứt nhẹ.* **(-2 Power Garion)**"),
+            ],
+        },
+        "hp10": {
+            "prompt": "⚠️ KHOẢNH KHẮC SINH TỬ — Phán quyết cuối cùng của Arbiter of The Head!",
+            "options": [
+                ("break_fate", "Dồn tất cả phá vỡ xiềng xích!", {"pw_team": 4}, "*Đòn cuối xé rách màn tối!* **(+4 Power đội)**"),
+                ("shield_team", "Che chắn cho đồng đội còn đứng vững", {"hp_pct_team": 0.25}, "*Đội giữ được mạng sống.* **(+25% HP đội)**"),
+                ("invoke_names", "Gọi to mọi cái tên đã mang từ Tầng 1", {"pw_enemy": -3}, "*Đôi mắt Garion thoáng dao động.* **(-3 Power Garion)**"),
+            ],
+        },
+    },
+    "_default": {
+        "hp75": {
+            "prompt": "Kẻ địch bắt đầu nghiêm túc — áp lực quanh phòng tăng rõ rệt!",
+            "options": [
+                ("push", "Áp sát giữ nhịp tấn công!", {"pw_team": 1}, "*Cả đội giành lại thế chủ động!* **(+1 Power đội)**"),
+                ("steady", "Giữ vững tinh thần đội hình", {"sp_team": 10}, "*Tinh thần cả đội ổn định hơn.* **(+10 SP đội)**"),
+                ("read", "Đọc trước nhịp đánh tiếp theo", {"pw_enemy": -1}, "*Đối thủ mất đi sự chủ động.* **(-1 Power địch)**"),
+            ],
+        },
+        "hp25": {
+            "prompt": "Máu kẻ địch tụt sâu — nó điên cuồng giải phóng sức mạnh cuối!",
+            "options": [
+                ("burst", "Dồn sát thương kết liễu ngay!", {"pw_team": 3}, "*Cả đội tổng tấn công!* **(+3 Power đội)**"),
+                ("heal", "Ổn định vết thương trước khi quá muộn", {"hp_pct_team": 0.15, "cleanse_team": True}, "*Cả đội kịp hồi sức.* **(+15% HP, giảm debuff)**"),
+                ("disrupt", "Ngắt nhịp chiêu bộc phát", {"pw_enemy": -2}, "*Đòn bộc phát bị giảm lực rõ rệt!* **(-2 Power địch)**"),
+            ],
+        },
+        "hp10": {
+            "prompt": "⚠️ KHOẢNH KHẮC SINH TỬ — Đối thủ đã cận kề sụp đổ!",
+            "options": [
+                ("finish", "Toàn lực tung đòn quyết định!", {"pw_team": 4}, "*Một đòn duy nhất để kết thúc!* **(+4 Power đội)**"),
+                ("survive", "Giữ mạng sống trước đòn hấp hối", {"hp_pct_team": 0.25, "sp_team": 15}, "*Mọi người cố gắng đứng vững.* **(+25% HP, +15 SP)**"),
+                ("suppress", "Khoá chặt đòn phản kháng cuối cùng", {"pw_enemy": -3}, "*Sức công kích của nó tụt mạnh!* **(-3 Power địch)**"),
+            ],
+        },
+    },
+}
+
+
 async def maybe_trigger_midfight_poll(bot: Any, control_channel: Any, drun: Any, outcome: dict[str, Any]) -> None:
-    """Khi Boss/Elite lần đầu rơi xuống ≤ 50% HP, khoá post điều khiển và mở Poll sinh tử RIÊNG theo bộ kit (3 phút)."""
+    """Mở chuỗi Poll sinh tử tăng dần theo mốc HP Boss/Elite (75% -> 50% -> 25% -> 10%),
+    tự khoá post điều khiển trong lúc bỏ phiếu (3 phút). Mỗi lượt chỉ mở tối đa 1 Poll."""
     if outcome.get("cleared") or outcome.get("wiped"):
-        return
-    if getattr(drun, "bossroom_midpoll_done", False):
         return
     enemy = (getattr(drun, "enemies", {}) or {}).get(1)
     if not enemy:
         return
     hp = int(enemy.get("hp", 0))
     max_hp = max(1, int(enemy.get("max_hp", 1)))
-    if hp <= 0 or (hp / max_hp) > 0.50:
+    if hp <= 0:
+        return
+    ratio = hp / max_hp
+
+    sent: set[str] = getattr(drun, "_dg_midpoll_sent_stages", None)
+    if sent is None:
+        sent = set()
+        drun._dg_midpoll_sent_stages = sent
+
+    thresholds = (("hp10", 0.10), ("hp25", 0.25), ("hp50", 0.50), ("hp75", 0.75))
+    crossed = [(lbl, val) for lbl, val in thresholds if ratio <= val and lbl not in sent]
+    if not crossed:
         return
 
-    drun.bossroom_midpoll_done = True
+    # Chọn mốc kịch tính nhất đang vượt qua (ưu tiên thấp nhất) & đánh dấu các mốc cao hơn đã qua
+    stage_lbl, _stage_val = crossed[0]
+    for lbl, _val in crossed:
+        sent.add(lbl)
+    if stage_lbl == "hp50":
+        drun.bossroom_midpoll_done = True
+
     from core import day_gieng_cinema as cinema
 
     cog = bot.get_cog("DayGiengCog") if hasattr(bot, "get_cog") else None
@@ -612,7 +866,13 @@ async def maybe_trigger_midfight_poll(bot: Any, control_channel: Any, drun: Any,
             await cog.wipe_run_posts(guild, dg_run, "Quá **3 phút** không ai bỏ phiếu quyết định sinh tử giữa trận!")
 
     kit_key = _pick_combat_line_key(enemy)
-    poll_cfg = MIDFIGHT_POLLS.get(kit_key) or MIDFIGHT_POLLS["_default"]
+    if stage_lbl == "hp50":
+        poll_cfg = MIDFIGHT_POLLS.get(kit_key) or MIDFIGHT_POLLS["_default"]
+    else:
+        poll_cfg = (
+            (ESCALATING_MIDFIGHT_POLLS.get(kit_key) or {}).get(stage_lbl)
+            or ESCALATING_MIDFIGHT_POLLS["_default"][stage_lbl]
+        )
 
     # Gửi Poll ngay trên post truyện (hoặc control_channel nếu không có post truyện) để người chơi vote mượt
     poll_channel = control_channel
@@ -621,9 +881,14 @@ async def maybe_trigger_midfight_poll(bot: Any, control_channel: Any, drun: Any,
         if story_ch is not None:
             poll_channel = story_ch
 
+    pct_txt = int(round(ratio * 100))
     await cinema.send_rp_block(
         poll_channel,
-        format_drama_callout("charge", enemy["name"], "Đội chỉ có **3 phút** để quyết định hướng hành động!"),
+        format_drama_callout(
+            "charge",
+            enemy["name"],
+            f"HP còn **{pct_txt}%** — Đội chỉ có **3 phút** để quyết định hướng hành động!",
+        ),
     )
     picked, _ = await cinema.run_poll(
         poll_channel,
@@ -631,7 +896,7 @@ async def maybe_trigger_midfight_poll(bot: Any, control_channel: Any, drun: Any,
         options=[(k, lbl) for k, lbl, _eff, _rep in poll_cfg["options"]],
         allowed_voters=voters,
         timeout=180.0,
-        tag=f"midfight_{kit_key}",
+        tag=f"midfight_{kit_key}_{stage_lbl}",
         lock_while_voting=True,
         on_timeout_wipe=_wipe_on_timeout,
     )

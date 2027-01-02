@@ -1072,7 +1072,7 @@ class DungeonRun:
             p["action"] = {"type": "evade", "value": None}
 
     def apply_afk_ai(self) -> list:
-        if multi_id.is_multi(self):   # 1 người cầm cả đội: không để AI giành ID chưa tới lượt gõ
+        if multi_id.is_multi(self) or getattr(self, "event_tag", None) == "day_gieng" or getattr(self, "is_event_encounter", False):
             return []
         current_time = time.time()
         logs = []

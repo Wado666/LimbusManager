@@ -85,6 +85,11 @@ class _RememberedNameModal(discord.ui.Modal, title="Kể tên một người b�
         self.run = run
 
     async def on_submit(self, interaction: discord.Interaction):
+        if self.run.boss_room_thread_id:
+            return await interaction.response.send_message(
+                "⚔️ Trận **Vergilius** đang diễn ra! Hãy hoàn thành trận tại post **🎛️ L Corp · Điều khiển** trước khi đi tiếp.",
+                ephemeral=True,
+            )
         res = self.run.resolve_gate_persuasion("name", str(self.name_input.value))
         self.cog._persist()
         await interaction.response.send_message(content=f"-# Đã gõ tên: **{res.get('name', self.name_input.value)}**", ephemeral=True)
@@ -124,6 +129,11 @@ class _GatePersuasionView(discord.ui.View):
                 return await interaction.response.send_message("❌ Chỉ thành viên trong đội mới chọn được.", ephemeral=True)
             if self.done:
                 return await interaction.response.send_message("Đã chốt lựa chọn rồi.", ephemeral=True)
+            if self.run.boss_room_thread_id:
+                return await interaction.response.send_message(
+                    "⚔️ Trận **Vergilius** đang diễn ra! Hãy hoàn thành trận tại post **🎛️ L Corp · Điều khiển** trước khi đi tiếp.",
+                    ephemeral=True,
+                )
             if opt_key == "name":
                 self.done = True
                 self.stop()
@@ -2334,8 +2344,9 @@ class _GateFightOrPersuadeView(discord.ui.View):
         if not ok:
             return await interaction.followup.send(msg, ephemeral=True)
         self.fought = True
-        button.disabled = True
-        # Giữ nút xanh KHOÁ khi đang đánh — chỉ mở lại khi thật sự hạ/trụ xong hoặc combat tự dẫn tiếp
+        for child in self.children:
+            child.disabled = True
+        # Khoá TOÀN BỘ nút (kể cả Thuyết phục / Bước qua) khi trận Vergilius đã mở
         try:
             await interaction.message.edit(view=self)
         except Exception:
@@ -2367,6 +2378,11 @@ class _GateFightOrPersuadeView(discord.ui.View):
     async def _persuade(self, interaction: discord.Interaction):
         if interaction.user.id not in self.run.members:
             return await interaction.response.send_message("❌ Chỉ thành viên trong đội mới chọn được.", ephemeral=True)
+        if self.fought or self.run.boss_room_thread_id:
+            return await interaction.response.send_message(
+                "⚔️ Trận **Vergilius** đang diễn ra! Hãy hoàn thành trận tại post **🎛️ L Corp · Điều khiển** trước.",
+                ephemeral=True,
+            )
         await interaction.response.defer()
         try:
             await interaction.message.delete()
