@@ -124,6 +124,8 @@ from core import mao_faust_state
 from core import npc_profile
 from core import garion_state
 from data import garion_kit
+from core import kali_state
+from data import kali_kit
 from core import vergilius_state
 from data import vergilius_kit
 from core.models import get_def_range
@@ -427,7 +429,7 @@ BOSS_ID_WEIGHTS: dict = {
     sword_rodion_kit.SWORD_KEY: 1.0,
     RIEN_BOSS_KEY: 0.35,        # hiếm: ~5% mỗi Tầng Boss (0.35 / 7.35)
 }
-BOSS_ID_EXCLUDED_KEYS = ("the black silence", "angelica", "garion", "arbiter - garion", "vergilius")   # Roland + Angelica + Garion + Vergilius: không bao giờ xuất hiện trong Dungeon
+BOSS_ID_EXCLUDED_KEYS = ("the black silence", "angelica", "garion", "arbiter - garion", "vergilius", "color fixer - kali")   # Roland + Angelica + Garion + Vergilius + Kali: không bao giờ xuất hiện trong Dungeon
 BOSS_ID_MAX_BASE_HP = 1000  # HP gốc (chưa nhân) từ mức này trở lên = Boss Id chưa remake -> không vào Dungeon
 RIEN_BOSS_LUNACY = 2000     # thưởng thêm khi hạ Rien (mỗi người còn sống)
 RIEN_BOSS_TICKETS = 10      # số Vé Quay khi hạ Rien (thay cho roll_boss_ticket_reward(); vẫn tính vào trần 3 lần/tuần)
@@ -873,7 +875,7 @@ class DungeonRun:
                 return int(entity["max_hp"] * self.RIEN_PHASE_HP)
             if not entity.get("finale_done") and not self._is_player_rien(entity):   # chỉ BOSS Rien (Ryōshū ảo); Rien người chơi chết bình thường
                 return max(1, int(entity["max_hp"] * 0.01))   # wiki: 1% HP -> lượt kết thúc, cảnh Forest for the Flames
-        return npc_profile.apply_immortal_floor(entity, 0)
+        return npc_profile.apply_immortal_floor(entity, kali_state.hp_floor(entity))
 
     def _check_phase_transition(self, entity, logs):
         """Hàm helper kiểm tra chuyển Phase 2 của Rien khi máu về 0 (hồi phục Full HP) và từ Phase 2-1 sang Phase 2-2 khi máu <= 25%."""
@@ -1990,6 +1992,10 @@ class DungeonRun:
             _u = sword_state.skill_image(player, action.get("skill_name", ""))
             if _u:
                 return _u
+        if kali_state.is_kali(player):
+            _u = kali_state.skill_image(player, action.get("skill_name", ""))
+            if _u:
+                return _u
         # 🌸 Don: ảnh/clip thẻ skill (data/don_kit.py::SKILL_IMG); ô trống -> rơi về ảnh Attack theo form bên dưới.
         if key == don_kit.DON_KEY:
             _u = don_kit.skill_image(action.get("skill_name", ""))
@@ -2294,6 +2300,8 @@ class DungeonRun:
             skill_list = player["identity"].phase2_skill_list   # 🩸 Vergilius: chỉ 4 Skill E.G.O
         elif self._is_player_don(player) and don_state.form(player) == "effloresced":
             skill_list = player["identity"].phase2_skill_list   # 🌸 Don: form Effloresced = Skill x-2
+        elif kali_state.in_ego(player):
+            skill_list = player["identity"].phase2_skill_list   # 🩸 Kali: E.G.O Manifested
         elif self._is_player_sword(player):   # 🗡️ Rodion: SP>=0 (Blessing) -> skill_list (Plus-Coin), SP<0 (Despair) -> phase2_skill_list (Minus-Coin); chốt ở Turn Start
             skill_list = (player["identity"].phase2_skill_list if sword_state.form(player) == "despair"
                           else player["identity"].skill_list)
@@ -3530,6 +3538,8 @@ class DungeonRun:
             lst = [sk for sk in (lst or []) if sk.name in _kit_skills]   # bỏ Defense (Rapid Chant / Knight's Faith / Weathered Pride)
         elif vergilius_state.is_vergilius(enemy) and vergilius_state.state(enemy)["ego"]:
             lst = ident.phase2_skill_list
+        elif kali_state.in_ego(enemy):
+            lst = ident.phase2_skill_list
         elif enemy.get("ranged_form") and getattr(ident, "has_ranged_form", False):
             lst = ident.ranged_skill_list
         else:
@@ -3606,6 +3616,7 @@ class DungeonRun:
             prof.coin_power += 2
         self._apply_enemy_pw(enemy, prof)   # 📈 Scale Power của quái theo Tầng
         garion_state.adjust_profile(enemy, sk.name, prof)
+        kali_state.adjust_profile(enemy, sk.name, prof)
         status = ensure_status(enemy)
         shin_active = is_shin_active(status)
         specs = [(i, t, False) for i, t in enumerate(prof.coin_types)]
@@ -4878,6 +4889,8 @@ class DungeonRun:
         if act.get("type") == "skill" and garion_state.is_garion(owner):
             garion_state.adjust_profile(owner, act.get("skill_name"), prof)
         if act.get("type") == "skill" or act.get("enemy_skill"):
+            kali_state.adjust_profile(owner, act.get("skill_name"), prof)
+        if act.get("type") == "skill" or act.get("enemy_skill"):
             vergilius_state.adjust_profile(owner, act, prof, target)
         if act.get("type") in ("attack", "clash", "skill", "ego"):
             vergilius_state.adjust_incoming(target, prof)   # The Red Gaze: cả đòn thường lẫn Skill
@@ -4930,6 +4943,8 @@ class DungeonRun:
         """Ảnh idle của Don theo trạng thái (Shin > Effloresced > thường); không phải Don / chưa điền URL -> `default`."""
         if vergilius_state.is_vergilius(e):
             return vergilius_state.image_for(e, "idle") or default
+        if kali_state.is_kali(e):
+            return kali_state.image_for(e, "idle") or default
         if self._is_player_don(e):
             return don_state.image_for(e, "idle") or default
         if self._is_player_qoh(e):   # 💗 QoH
@@ -4959,6 +4974,21 @@ class DungeonRun:
         if self._is_player_don(player):
             return don_kit.defense_for(don_state.form(player))   # Guard (thường) / Compulsory Unlock Counter (Effloresced)
         return get_guard_skill(player.get("equip_key"))
+
+    def _kali_player_sync(self) -> list[str]:
+        out = []
+        for p in self.players.values():
+            if not kali_state.is_kali(p) or p.get("hp", 0) <= 0:
+                continue
+            logs, events = kali_state.begin_turn(p, (self.floor, self.turn))
+            out += logs
+            for ev in events:
+                img, title = (("shin", "👁️ Shin (心) - The Red Mist") if ev == "shin"
+                              else ("transition", "🩸 E.G.O Manifested: The Red Mist"))
+                self.coin_trigger_events.append({"kind": "shin", "name": p["name"], "title": title,
+                                                 "image_url": kali_kit.IMG[img] or None,
+                                                 "description": f"**{p['name']}** — {title}"})
+        return out
 
     def _vergilius_player_sync(self) -> list[str]:
         out = []
@@ -5342,6 +5372,7 @@ class DungeonRun:
             self._rien_player_aura(p)   # 🖤 sang turn mới đang 9/9 -> aura đen
         out += self._don_player_sync()
         out += self._vergilius_player_sync()
+        out += self._kali_player_sync()
         out += self._qoh_player_sync()
         out += self._sword_player_sync()
         if out:
@@ -5894,6 +5925,8 @@ class DungeonRun:
         if vergilius_state.is_vergilius(dealer) and act.get("skill_name") in vergilius_kit.SKILLS:
             fx = vergilius_kit.effects_for_engine(act["skill_name"])
             dyn *= vergilius_state.damage_mult(dealer, act, target)
+        if kali_state.is_kali(dealer) and act.get("skill_name") in kali_kit.SKILLS:
+            dyn *= kali_state.damage_mult(dealer)
         _pl_rien = self._is_player_rien(dealer)
         _don_name = act.get("skill_name")
         _pl_don = self._is_don_skill(dealer, _don_name) and (act.get("type") == "skill" or act.get("enemy_skill"))
@@ -6077,6 +6110,18 @@ class DungeonRun:
                 self._prescript_clear_embed(dealer, target, _eid2)
         if atk and act.get("_mao"):
             act.setdefault("effect_logs", []).extend(mao_faust_state.after_attack(dealer, act, target, atk.get("coins", [])))
+        if atk and (kali_state.is_kali(dealer) or kali_state.is_kali(target)):
+            _foes = self.enemies if any(x is target for x in self.enemies.values()) else self.players
+            act.setdefault("effect_logs", []).extend(kali_state.after_attack(
+                dealer, act, target, atk.get("coins", []), atk.get("total_damage", 0), list(_foes.values()), one_way,
+                allies=list((self.players if _foes is self.enemies else self.enemies).values())))
+            if (kali_state.is_kali(dealer) and act.get("skill_name") in kali_kit.PROTOCOL
+                    and not act.get("_kali_cut")):
+                act["_kali_cut"] = True
+                self.coin_trigger_events.append({
+                    "kind": "shin", "name": dealer["name"], "image_url": kali_kit.IMG["protocol"] or None,
+                    "title": "🛡️ Protocol: Courage to Defend",
+                    "description": f"**{dealer['name']}** — Q.E.D. Proof complete… Protocol 'Courage to Defend' activated."})
         if atk and act.get("type") == "skill":
             act.setdefault("effect_logs", []).extend(garion_state.after_attack(dealer, act, target, atk.get("coins", [])))
             act.setdefault("effect_logs", []).extend(
@@ -8321,6 +8366,7 @@ class DungeonRun:
             self._mao_turn_end(logs)
             logs.extend(vergilius_state.turn_end(self.players, self.enemies))
             logs.extend(garion_state.status_lines(self.enemies, self.players))
+            logs.extend(kali_state.end_turn(self.players, self.enemies))
             if getattr(self, "event_tag", None) == "day_gieng":
                 from core import day_gieng_garion
                 logs.extend(day_gieng_garion.check_battle_phase2_trigger(self))

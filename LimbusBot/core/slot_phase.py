@@ -45,6 +45,7 @@ BOSS_SLOT_CAP_BY_KEY: dict[str, int] = {
     "garion": 5,
     "vergilius": 3,
     "arbiter - garion": 5,
+    "color fixer - kali": 5,
 }
 BOSS_SLOT_CAP_MAX = 7
 
@@ -63,6 +64,7 @@ SPEED_RANGE_BY_KEY: dict[str, tuple[int, int]] = {
     "garion": (2, 7),
     "vergilius": (6, 8),
     "arbiter - garion": (2, 7),
+    "color fixer - kali": (1, 7),
     "shi faust": (3, 7),                     # Shi Assoc. East Section 3 Faust
     # CHƯA tra được (bảng wiki bị cắt): talisman, butler, priest, ryoshu blade, the thumb nursefather - rodion
     # -> đang dùng DEFAULT_SPEED_RANGE. Điền khi có số.
@@ -106,7 +108,10 @@ def roll_slot_speeds(n: int, id_key: str | None, identity=None, rng=None, bonus:
     """Speed của `n` Ô trong turn này (mỗi Ô tung riêng). `bonus` = Haste/Bind cộng vào mọi Ô, tối thiểu 1."""
     rng = rng or random
     lo, hi = speed_range(id_key, identity)
-    return [max(1, rng.randint(lo, hi) + bonus) for _ in range(max(0, n))]
+    speeds = [max(1, rng.randint(lo, hi) + bonus) for _ in range(max(0, n))]
+    if speeds and id_key == "color fixer - kali":   # The Strongest: Ô chậm nhất lên tối đa
+        speeds[speeds.index(min(speeds))] = max(1, hi + bonus)
+    return speeds
 
 
 def speed_allows_clash(speed_a: int | None, speed_b: int | None, gap: int = SPEED_ONE_SIDED_GAP) -> bool:

@@ -52,3 +52,7 @@ def get_evade_skill(id_key: str | None) -> dict:
 
 def is_counter(d: dict | None) -> bool:
     return bool(d and (d.get("counter") or d.get("kind") == "counter"))
+
+# Kali: Focus Spirit (Block)
+from data import kali_kit
+DEFENSE_SKILLS[kali_kit.KEY] = dict(kali_kit.GUARD)

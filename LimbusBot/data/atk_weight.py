@@ -141,3 +141,7 @@ if __name__ == "__main__":
     assert [[e for e, _ in b] for b in plan_weight_beats("Tripleslash", 0, {}, es)] == [[0]]
     assert weight_squares(1) == "" and weight_squares(7) == "🟨" * 7 and weight_squares(12) == "🟨×12"
     print("atk_weight: đạt")
+
+# Kali
+from data import kali_kit
+ATK_WEIGHT.update(kali_kit.atk_weight_entries())

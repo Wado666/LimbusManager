@@ -327,6 +327,10 @@ def get_atk_damage_type(id_key: str) -> str:
     return get_damage_kit(id_key).get("atk_damage_type", DAMAGE_SLASH)
 
 
+from data import kali_kit   # Color Fixer: Kali
+DAMAGE_KIT[kali_kit.KEY] = {"atk_damage_type": "slash", "skills": kali_kit.damage_types()}
+
+
 def apply_damage_kit(identity_db: dict) -> None:
     """Gán damage_type thật lên TỪNG Skill trong IDENTITY_DB (skill_list và
     ranged_skill_list — tra riêng "ranged_skills" cho list này nếu id có khai báo,

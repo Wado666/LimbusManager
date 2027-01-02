@@ -16,7 +16,10 @@
     "evade_image_url": "https://media.discordapp.net/attachments/1517544848918450191/1529675472336715966/image_2026-07-22_121621748-removebg-preview.png?ex=6a62cccc\u0026is=6a617b4c\u0026hm=dd56f55856f6c9f1e2eb1892bf6f7aac52a75be3dcc857b5fcfe4cb8765152b9\u0026=\u0026format=webp\u0026quality=lossless\u0026width=618\u0026height=631",
     "block_image_url": "https://media.discordapp.net/attachments/1517544848918450191/1529675472336715966/image_2026-07-22_121621748-removebg-preview.png?ex=6a62cccc\u0026is=6a617b4c\u0026hm=dd56f55856f6c9f1e2eb1892bf6f7aac52a75be3dcc857b5fcfe4cb8765152b9\u0026=\u0026format=webp\u0026quality=lossless\u0026width=618\u0026height=631",
     "extra": {
-      "secondary_attack_image_url": "[\r\n  \u0022https://media.discordapp.net/attachments/1517544848918450191/1529675343403941989/image_2026-07-22_120315200-removebg-preview.png?ex=6a62ccad\\u0026is=6a617b2d\\u0026hm=d0335e577d3a1ab64c60600a1a806b6876abfa4ecf202634ebc62af33a7a4f77\\u0026=\\u0026format=webp\\u0026quality=lossless\\u0026width=603\\u0026height=648\u0022,\r\n  \u0022https://media.discordapp.net/attachments/1517544848918450191/1529675387037290728/image_2026-07-22_121011721-jukebox-bg-removed.png?ex=6a62ccb8\\u0026is=6a617b38\\u0026hm=3d53161e429d27e2d7b10d31ac2d08e8493a2ba6db10a7ede213497875868916\\u0026=\\u0026format=webp\\u0026quality=lossless\\u0026width=1173\\u0026height=1010\u0022\r\n]",
+      "secondary_attack_image_url": [
+        "https://media.discordapp.net/attachments/1517544848918450191/1529675343403941989/image_2026-07-22_120315200-removebg-preview.png?ex=6a62ccad\u0026is=6a617b2d\u0026hm=d0335e577d3a1ab64c60600a1a806b6876abfa4ecf202634ebc62af33a7a4f77\u0026=\u0026format=webp\u0026quality=lossless\u0026width=603\u0026height=648",
+        "https://media.discordapp.net/attachments/1517544848918450191/1529675387037290728/image_2026-07-22_121011721-jukebox-bg-removed.png?ex=6a62ccb8\u0026is=6a617b38\u0026hm=3d53161e429d27e2d7b10d31ac2d08e8493a2ba6db10a7ede213497875868916\u0026=\u0026format=webp\u0026quality=lossless\u0026width=1173\u0026height=1010"
+      ],
       "atk_damage_type": "pierce",
       "ranged_atk_damage_type": "pierce",
       "attack_image_url": [
@@ -199,6 +202,66 @@
       }
     }
   },
+  "color fixer - kali": {
+    "name": "Color Fixer: Kali - The Red Mist",
+    "sinner_key": null,
+    "tier": "zayin",
+    "hp": "7000",
+    "atk": "90-150",
+    "df": "120-160",
+    "speed": "30% extra turn",
+    "resists": "Slash: 1.0x\nPierce: 1.0x\nBlunt: 0.5x",
+    "skills": "**Upstanding Slash:** 2 Dice, 30-48 DMG, 0 CD\n**Spear:** 3 Dice, 22-55 DMG, 0 CD\n**Level Slash:** 2 Dice, 26-44 DMG, 0 CD\n**Focus Spirit:** 1 Dice, 13-18 DMG, 0 CD\n**Onrush:** 1 Dice, 35-65 DMG, 0 CD\n**Greater Split: Vertical:** 1 Dice, 50-98 DMG, 0 CD",
+    "is_restricted_boss": true,
+    "can_burn": false,
+    "image_url": "https://cdn.discordapp.com/attachments/1517544848918450191/1588800630758314116/nhan_vat_tach_nen.gif?ex=6b39e564\u0026is=6b3893e4\u0026hm=6f145c3d6002098fc64d3a318292e12e67f05e7f5f1038a5ede53a968715fb6c\u0026",
+    "attack_image_url": "https://cdn.discordapp.com/attachments/1517544848918450191/1588801600242192486/latest.png?ex=6b39e64c\u0026is=6b3894cc\u0026hm=b12997e13ad6245ee42cd0a358cdf875ae92f8ab38cb80e39d24b466d7f45f17\u0026",
+    "evade_image_url": "https://cdn.discordapp.com/attachments/1517544848918450191/1588802438478041309/latest.png?ex=6b39e713\u0026is=6b389593\u0026hm=123f49cdf8abb3ab189987a9268c9622e1ef1cf8e2a2a50f6e94aa57fb4f1fe6\u0026",
+    "block_image_url": "https://cdn.discordapp.com/attachments/1517544848918450191/1588802126426013887/latest.png?ex=6b39e6c9\u0026is=6b389549\u0026hm=c4276d6553ec2068e411d046504e6544b282c74371c57913f33d6d5ced737b3a\u0026",
+    "extra": {
+      "phase2_skills": "**Upstanding Slash [E.G.O]:** 3 Dice, 30-54 DMG, 0 CD\n**Spear [E.G.O]:** 4 Dice, 24-64 DMG, 0 CD\n**Level Slash [E.G.O]:** 3 Dice, 28-52 DMG, 0 CD\n**Focus Spirit [E.G.O]:** 1 Dice, 18-26 DMG, 2 CD\n**Onrush [E.G.O]:** 3 Dice, 35-80 DMG, 2 CD\n**Greater Split: Vertical [E.G.O]:** 1 Dice, 55-110 DMG, 3 CD\n**Greater Split: Horizontal [E.G.O]:** 1 Dice, 70-115 DMG, 4 CD\n**Courage to Defend: Spear:** 3 Dice, 40-85 DMG, 5 CD\n**Courage to Defend: Hammer:** 2 Dice, 50-100 DMG, 5 CD",
+      "phase2_image_urls": {
+        "idle": "",
+        "attack": "",
+        "evade": "",
+        "block": ""
+      },
+      "atk_damage_type": "slash",
+      "secondary_attack_image_url": "https://cdn.discordapp.com/attachments/1517544848918450191/1588801600242192486/latest.png?ex=6b39e64c\u0026is=6b3894cc\u0026hm=b12997e13ad6245ee42cd0a358cdf875ae92f8ab38cb80e39d24b466d7f45f17\u0026",
+      "clash_image_url": "https://cdn.discordapp.com/attachments/1517544848918450191/1588801600242192486/latest.png?ex=6b39e64c\u0026is=6b3894cc\u0026hm=b12997e13ad6245ee42cd0a358cdf875ae92f8ab38cb80e39d24b466d7f45f17\u0026",
+      "skill_images": {
+        "Upstanding Slash": "https://cdn.discordapp.com/attachments/1517544848918450191/1588809137905606726/images.png?ex=6b39ed51\u0026is=6b389bd1\u0026hm=1dbc0f164d6ce96d70cee348c6a73eb21cca94391e3d3643163cb52775aa6ad5\u0026",
+        "Spear": "https://cdn.discordapp.com/attachments/1517544848918450191/1588806756719525948/ms7wTZynCtBaxjKS.gif?ex=6b39eb19\u0026is=6b389999\u0026hm=9cee27d575e985b9d4c4e0a9374b88037e89b23ffdee233f7ade9b8c7b39f3cf\u0026",
+        "Level Slash": "https://cdn.discordapp.com/attachments/1517544848918450191/1588807154423300117/ZRxMgxNl2MY8dr1g.gif?ex=6b39eb78\u0026is=6b3899f8\u0026hm=742cd2d4178d71f5915d868524595d11f14c83e81bf845615e0e8aacf15bfb9f\u0026",
+        "Focus Spirit": "https://cdn.discordapp.com/attachments/1517544848918450191/1588809933195837541/jlny3fqknpjc1.png?ex=6b39ee0e\u0026is=6b389c8e\u0026hm=71c8ac292c58876ed4c3c11f0ef2ab77bf63cb7f8836f5dff5dcea6138a04134\u0026",
+        "Onrush": "https://cdn.discordapp.com/attachments/1517544848918450191/1588807399752335401/sssx.io_1798730952282.gif?ex=6b39ebb2\u0026is=6b389a32\u0026hm=a25397913f3f77b5d9b7e9df04375c5fd15ed6736ca29e5fca923944aaa20e32\u0026",
+        "Greater Split: Vertical": "https://cdn.discordapp.com/attachments/1517544848918450191/1588810357063950356/latest.png?ex=6b39ee73\u0026is=6b389cf3\u0026hm=6da4667a703754b939a2c6f8d33fed2cfabe75be6719c7da0bb1ba8221fd2e0d\u0026",
+        "Upstanding Slash [E.G.O]": "https://cdn.discordapp.com/attachments/1517544848918450191/1588812885914558548/images.png?ex=6b39f0ce\u0026is=6b389f4e\u0026hm=f67622e889a74a344e6c41a786b3f58aa8c559368e1f12d747fc349b70664ccd\u0026",
+        "Spear [E.G.O]": "https://cdn.discordapp.com/attachments/1517544848918450191/1588808082933424268/sssx.io_1798731049239.gif?ex=6b39ec55\u0026is=6b389ad5\u0026hm=dbc9470b8fbc1a1f4e8816aad662920124264703875db512b2f2eff018321496\u0026",
+        "Level Slash [E.G.O]": "https://cdn.discordapp.com/attachments/1517544848918450191/1588807809556946995/sssx.io_1798731017052.gif?ex=6b39ec14\u0026is=6b389a94\u0026hm=c20b480ba0824a823d55e57ffb52b5835b6141a981a88020869198c230e04724\u0026",
+        "Focus Spirit [E.G.O]": "https://cdn.discordapp.com/attachments/1517544848918450191/1588813872989737022/maxresdefault.png?ex=6b39f1ba\u0026is=6b38a03a\u0026hm=cfee4d5bbf607470422df7756450266f69c64700adb37033342665984084d72c\u0026",
+        "Onrush [E.G.O]": "https://cdn.discordapp.com/attachments/1517544848918450191/1588814237071970304/jhq4hyu6u77e1.png?ex=6b39f210\u0026is=6b38a090\u0026hm=dc3d1a48b58686d0af74f08bf8a0bf0c4ed7fe574edd0bab1829f41d5d8187ff\u0026",
+        "Greater Split: Vertical [E.G.O]": "https://cdn.discordapp.com/attachments/1517544848918450191/1588810906454990930/latest.png?ex=6b39eef6\u0026is=6b389d76\u0026hm=0bd43b4a9030e41fbb517a9a5f520b65a6be3cebbdac522363bbe53f830686fd\u0026",
+        "Greater Split: Horizontal [E.G.O]": "https://cdn.discordapp.com/attachments/1517544848918450191/1588808298650402938/sssx.io_1798731078430.gif?ex=6b39ec89\u0026is=6b389b09\u0026hm=2749c879b1b08e95916898f3c2f60018620b703c12ad87d22454347af2491b4e\u0026",
+        "Courage to Defend: Spear": "https://cdn.discordapp.com/attachments/1517544848918450191/1588808489738833931/sssx.io_1798731207967.gif?ex=6b39ecb6\u0026is=6b389b36\u0026hm=912f28d062def1b77208731a18867691bab4b1abd8985d2cf6b398e9fa6883ae\u0026",
+        "Courage to Defend: Hammer": "https://cdn.discordapp.com/attachments/1517544848918450191/1588808639412699146/sssx.io_1798731151718.gif?ex=6b39ecda\u0026is=6b389b5a\u0026hm=b81f43cafe59aba65a3ef071e762592353c0026de39d897f179d5e59b17b6678\u0026"
+      },
+      "kit_images": {
+        "shin": "https://cdn.discordapp.com/attachments/1517544848918450191/1588803091153559702/sssx.io_1798730897721.gif?ex=6b39e7af\u0026is=6b38962f\u0026hm=d3bde24a438cfd8b3fdb3d2b2aab4741b34ef6caea2c1eb2a27f75478c8494e9\u0026",
+        "transition": "https://cdn.discordapp.com/attachments/1517544848918450191/1588803547515060344/sssx.io_1798730988677.gif?ex=6b39e81c\u0026is=6b38969c\u0026hm=a8b761d455836b5d4a956f270a6333251e09ebe4717fefe0744029397731fbd0\u0026",
+        "eff_idle": "https://cdn.discordapp.com/attachments/1517544848918450191/1588804058490077224/latest.png?ex=6b39e896\u0026is=6b389716\u0026hm=9b67d96df3933b377906775de3cf28ccbc16a94ff497c6a40a9b24b140d2676b\u0026",
+        "eff_attack": "https://cdn.discordapp.com/attachments/1517544848918450191/1588805496683499654/1000.png?ex=6b39e9ec\u0026is=6b38986c\u0026hm=162b2374814b8bf0c00dfd02eebca88344fe450653974d8c376232ece2f4a432\u0026",
+        "eff_evade": "https://cdn.discordapp.com/attachments/1517544848918450191/1588805821855170642/latest.png?ex=6b39ea3a\u0026is=6b3898ba\u0026hm=1362a5c3413a967d9c25faf55d65b707a9e82f2a5954c370c034ef9b276c753d\u0026",
+        "eff_block": "https://cdn.discordapp.com/attachments/1517544848918450191/1588804831269617704/latest.png?ex=6b39e94e\u0026is=6b3897ce\u0026hm=cc370b75689b1010176e563f390170efb480f91954b0cb3cebb7213130f01929\u0026",
+        "eff_hurt": "https://cdn.discordapp.com/attachments/1517544848918450191/1588804653523406940/latest.png?ex=6b39e923\u0026is=6b3897a3\u0026hm=99dbe5a3cb4fc47bbe075c0e7a0b59c5844bf3abd436e1215e13fe40b76f8a01\u0026"
+      },
+      "npc_profile": {
+        "hidden_stats": true,
+        "immortal": true,
+        "hide_ego": true
+      }
+    }
+  },
   "contempt awe": {
     "name": "Contempt AWE",
     "sinner_key": "ryoshu",
@@ -251,6 +314,24 @@
         }
       }
     }
+  },
+  "garion": {
+    "name": "Garion, Arbiter of The Head",
+    "sinner_key": null,
+    "tier": "he",
+    "hp": "999",
+    "atk": "90-150",
+    "df": "120-160",
+    "speed": "30% extra turn",
+    "resists": "Slash: 0.3x\nPierce: 0.5x\nBlunt: 0.5x",
+    "skills": "**Fairy \u0026 Lock:** 3 Dice, 20-56 DMG, 0 CD\n**Chain \u0026 Executioners:** 3 Dice, 24-60 DMG, 1 CD\n**Pillar:** 4 Dice, 22-62 DMG, 2 CD\n**Shockwave:** 3 Dice, 30-78 DMG, 3 CD\n**Pillar of the Arbiter:** 5 Dice, 30-105 DMG, 4 CD",
+    "is_restricted_boss": false,
+    "can_burn": false,
+    "image_url": null,
+    "attack_image_url": null,
+    "evade_image_url": null,
+    "block_image_url": null,
+    "extra": {}
   },
   "heishou pack mao branch adept - faust": {
     "name": "Heishou Pack Mao Branch Adept - Faust",
@@ -1062,35 +1143,27 @@
   "vergilius": {
     "name": "Vergilius, The Red Gaze",
     "sinner_key": null,
-    "tier": "waw",
+    "tier": "he",
     "hp": "3500",
     "atk": "14-20",
     "df": "89",
     "speed": "Speed g\u1ED1c 6-8",
     "resists": "Slash: 1.0x\nPierce: 1.0x\nBlunt: 1.0x",
-    "skills": "**Heated Puncture:** 3 Dice, 14-20 DMG, 0 CD\n**Scorching Incision:** 3 Dice, 15-21 DMG, 0 CD\n**Following the Flow:** 3 Dice, 18-24 DMG, 0 CD\n**I Shall Open the Path:** 3 Dice, 21-30 DMG, 0 CD\n**Silence:** 4 Dice, 23-35 DMG, 0 CD",
-    "is_restricted_boss": true,
+    "skills": "**Heated Puncture:** 3 Dice, 14-20 DMG, 0 CD\n**Scorching Incision:** 3 Dice, 15-21 DMG, 0 CD\n**Following the Flow:** 3 Dice, 18-24 DMG, 1 CD\n**I Shall Open the Path:** 3 Dice, 21-30 DMG, 2 CD\n**Silence:** 4 Dice, 23-35 DMG, 3 CD",
+    "is_restricted_boss": false,
     "can_burn": false,
     "image_url": "https://limbuscompany.wiki.gg/images/Vergilius_Idle_Sprite.png",
     "attack_image_url": "https://limbuscompany.wiki.gg/images/Vergilius_Moving_Sprite.png",
     "evade_image_url": "https://limbuscompany.wiki.gg/images/Vergilius_Evade_Sprite.png",
     "block_image_url": "https://limbuscompany.wiki.gg/images/Vergilius_Guard_Sprite.png",
     "extra": {
-      "phase2_skills": "**Internal Bleeding:** 3 Dice, 26-32 DMG, 0 CD\n**Blinding Bloodcleaver:** 3 Dice, 27-33 DMG, 1 CD\n**Drown in Blood:** 3 Dice, 35-44 DMG, 2 CD\n**Funeral for a Dead Bloodfiend:** 5 Dice, 45-50 DMG, 4 CD",
+      "phase2_skills": "**Internal Bleeding:** 3 Dice, 26-32 DMG, 0 CD\n**Blinding Bloodcleaver:** 3 Dice, 27-33 DMG, 1 CD\n**Drown in Blood:** 5 Dice, 35-50 DMG, 2 CD\n**Funeral for a Dead Bloodfiend:** 6 Dice, 45-51 DMG, 4 CD",
       "phase2_image_urls": {
         "idle": "",
         "attack": "",
         "evade": "",
         "block": ""
       },
-      "atk_damage_type": "slash",
-      "npc_profile": {
-        "hidden_stats": true,
-        "immortal": true,
-        "hide_ego": true
-      },
-      "secondary_attack_image_url": "https://limbuscompany.wiki.gg/images/Vergilius_Moving_Sprite.png",
-      "clash_image_url": "https://limbuscompany.wiki.gg/images/Vergilius_Hurt_Sprite.png",
       "skill_images": {
         "Heated Puncture": "https://limbuscompany.wiki.gg/images/Vergilius_Skill_1.gif",
         "Scorching Incision": "https://limbuscompany.wiki.gg/images/Vergilius_Skill_2.gif",
@@ -1108,6 +1181,13 @@
         "eff_evade": "https://limbuscompany.wiki.gg/images/Vergilius_EGO_Hurt_Sprite.png",
         "eff_block": "https://limbuscompany.wiki.gg/images/Vergilius_EGO_Hurt_Sprite.png",
         "eff_hurt": "https://limbuscompany.wiki.gg/images/Vergilius_EGO_Hurt_Sprite.png"
+      },
+      "secondary_attack_image_url": "https://limbuscompany.wiki.gg/images/Vergilius_Moving_Sprite.png",
+      "clash_image_url": "https://limbuscompany.wiki.gg/images/Vergilius_Hurt_Sprite.png",
+      "npc_profile": {
+        "hidden_stats": true,
+        "immortal": true,
+        "hide_ego": true
       }
     }
   }

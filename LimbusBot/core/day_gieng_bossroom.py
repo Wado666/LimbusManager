@@ -468,11 +468,11 @@ MIDFIGHT_POLLS: dict[str, dict[str, Any]] = {
         ],
     },
     "kali": {
-        "prompt": "Huyết Vụ xoay đại kiếm, sẵn sàng chẻ ngang hành lang! Đội sẽ làm gì?",
+        "prompt": "Kali bật Shin (心) — E.G.O Manifested: The Red Mist! Greater Split: Horizontal sắp quét ngang!",
         "options": [
-            ("match_pace", "Bám theo nhịp kiếm của cô", {"pw_team": 2}, "*“Tốt. Ít ra các người không chạy.”* **(+2 Power đội)**"),
-            ("cover_flank", "Khoá hai bên sườn chặn Dị Thể tràn vào", {"hp_pct_team": 0.15}, "*Khoảng thở hiếm hoi giữa biển đỏ.* **(+15% HP đội)**"),
-            ("quiet_breath", "Lặng lẽ đứng sau lưng giữ vững tinh thần", {"sp_team": 15}, "*Vai cô thả lỏng hơn đôi chút.* **(+15 SP đội)**"),
+            ("match_pace", "Bám nhịp Onrush / Focus Spirit của cô", {"pw_team": 2}, "*“Tốt. Ít ra các người không chạy.”* **(+2 Power đội)**"),
+            ("protocol_guard", "Chờ Protocol: Courage to Defend mở Shield", {"hp_pct_team": 0.15}, "*Lá chắn hiện ra giữa biển đỏ.* **(+15% HP đội)**"),
+            ("endure_bleed", "Giữ nhịp thở né Bleed từ Greater Split", {"sp_team": 15, "cleanse_team": True}, "*Vai cô thả lỏng hơn đôi chút.* **(+15 SP, giảm Bleed)**"),
         ],
     },
     "garion": {

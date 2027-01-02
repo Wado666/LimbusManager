@@ -73,6 +73,7 @@ MASKED_ENEMY_KEYS: set[str] = set()
 
 # Ánh xạ key event -> key thật trong IDENTITY_DB (nếu đã có sẵn trong bot)
 BOT_KEY_MAP: dict[str, str] = {
+    "kali": "color fixer - kali",
     "red_sheet_sinclair": "talisman",
     "love_hate_don": "in the name of love and hate - don quixote",
     "sword_rodion": "the sword sharpened with tears - rodion",

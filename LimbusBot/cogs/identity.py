@@ -70,6 +70,7 @@ RESTRICTED_IDENTITY_KEYS = {"the black silence", "angelica", "ryoshu blade", "mo
                             "vergilius",                                    # như Garion
                             "garion",                                       # storyteller: khoá giới hạn, cấp qua /id_give / /grant_beta
                             "arbiter - garion",                             # bản chính của Garion: khoá giới hạn, cấp qua /id_give / /grant_beta
+                            "color fixer - kali",                           # Kali: giới hạn như Garion, cấp qua /id_give / /grant_beta
                             sword_rodion_kit.SWORD_KEY}   # 🗡️ Rodion Sword: id giới hạn (banner limbus_rateup_sword)
 
 # Id duy nhất hiện có 2 Dạng Cận Chiến/Tầm Xa (xem data/identities.py — ranged_atk/
@@ -94,7 +95,15 @@ def speed_text(id_key: str | None, char) -> str:
 
 def add_rien_phase_fields(embed, id_key: str | None, char) -> None:
     """Rien: thêm Kỹ Năng Phase 2-1 (có Furioso [Crescendo]) và Phase 2-2 (<= 25% HP, Furioso [Lacrimosa-Crescendo])."""
-    from data import rien_kit, vergilius_kit
+    from data import rien_kit, vergilius_kit, kali_kit
+    if id_key == kali_kit.KEY:
+        from core import npc_profile as _npcp
+        ego_txt = annotate_skills_with_coin_badges(
+            kali_kit.skills_text(ego=True), getattr(char, "phase2_skill_list", None))
+        if _npcp.is_hidden(id_key) or _npcp.hide_ego(id_key):
+            ego_txt = _npcp.mask_skills_text(id_key, ego_txt)
+        add_field_chunked(embed, "🩸 Kỹ Năng — E.G.O Manifested: The Red Mist", ego_txt)
+        return
     if id_key == vergilius_kit.KEY:
         from core import npc_profile as _npcp
         ego_txt = annotate_skills_with_coin_badges(
@@ -948,7 +957,7 @@ class IdentityCog(commands.Cog):
             add_field_chunked(embed, "Kỹ Năng", skills_display)
             if mortenax_status_text:
                 add_field_chunked(embed, "🩸🔥 Nội Tại — Mortenax Blade", mortenax_status_text)
-            if equip_key == "vergilius":   # thêm danh sách 4 Skill E.G.O
+            if equip_key in ("vergilius", "color fixer - kali"):   # thêm danh sách Skill E.G.O
                 add_rien_phase_fields(embed, equip_key, char)
             embed.set_image(url=phase_image)
             view = None
@@ -1084,7 +1093,7 @@ class IdentityCog(commands.Cog):
             # là None nếu live_player rỗng — không có số liệu nào để xem lúc ngoài trận).
             if mortenax_status_text:
                 add_field_chunked(embed, "🩸🔥 Nội Tại — Mortenax Blade", mortenax_status_text)
-            if equip_key == "vergilius":   # thêm danh sách 4 Skill E.G.O
+            if equip_key in ("vergilius", "color fixer - kali"):   # thêm danh sách Skill E.G.O
                 add_rien_phase_fields(embed, equip_key, char)
             # 🕷️ RODION — field Nội Tại (Eye/Overheat/Fuck Off!/Precognition) + trạng thái thật nếu đang trong trận.
             if equip_key == _RODION_KEY:

@@ -616,3 +616,16 @@ IDENTITY_DB[garion_kit.KEY] = Identity(
     image_url=garion_kit.IMAGE_URL, attack_image_url=garion_kit.ATTACK_IMAGE_URL,
     evade_image_url=garion_kit.EVADE_IMAGE_URL,
 )
+
+# Color Fixer: Kali - The Red Mist
+from data import kali_kit
+IDENTITY_DB[kali_kit.KEY] = Identity(
+    name=kali_kit.NAME, hp=kali_kit.HP, atk=kali_kit.ATK, df=kali_kit.DEF,
+    speed=kali_kit.SPEED_TEXT, resists=kali_kit.RESISTS, skills=kali_kit.skills_text(),
+    phase2_skills=kali_kit.skills_text(ego=True), phase2_image_urls=dict(kali_kit.EGO_IMG),
+    image_url=kali_kit.IMG["idle"], attack_image_url=kali_kit.IMG["attack"],
+    evade_image_url=kali_kit.IMG["evade"], block_image_url=kali_kit.IMG["block"],
+)
+for _sk in list(getattr(IDENTITY_DB[kali_kit.KEY], "skill_list", ()) or ()) + list(getattr(IDENTITY_DB[kali_kit.KEY], "phase2_skill_list", ()) or ()):
+    if _sk.name in kali_kit.SKILLS:
+        _sk.damage_type = kali_kit.SKILLS[_sk.name][5]

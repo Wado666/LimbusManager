@@ -206,6 +206,24 @@ def _apply_identities(synced_dir: Path, warnings: list[str]) -> tuple[int, list[
                             _vk.IMG[base_k] = str(item[field_k]).strip()
                 except Exception:
                     pass
+            elif key == "color fixer - kali":
+                try:
+                    from data import kali_kit as _kk
+                    for img_k in ("shin", "transition"):
+                        val = str(kit_imgs.get(img_k) or "").strip()
+                        if val:
+                            _kk.IMG[img_k] = val
+                    for src_k, dst_k in (("eff_idle", "idle"), ("eff_attack", "attack"), ("eff_evade", "evade"), ("eff_block", "block")):
+                        val = str(kit_imgs.get(src_k) or "").strip()
+                        if val:
+                            _kk.EGO_IMG[dst_k] = val
+                    if item.get("image_url"):
+                        _kk.IMG["idle"] = str(item["image_url"]).strip()
+                    for base_k, field_k in (("attack", "attack_image_url"), ("evade", "evade_image_url"), ("block", "block_image_url")):
+                        if item.get(field_k):
+                            _kk.IMG[base_k] = str(item[field_k]).strip()
+                except Exception:
+                    pass
         db[key] = compiled_id
 
         sinner_key = item.get("sinner_key")

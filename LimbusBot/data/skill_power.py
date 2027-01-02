@@ -159,3 +159,7 @@ from data import garion_kit
 SKILL_POWER.update(garion_kit.skill_power_entries())
 from data import vergilius_kit
 SKILL_POWER.update(vergilius_kit.skill_power_entries())
+
+# Kali
+from data import kali_kit
+SKILL_POWER.update(kali_kit.skill_power_entries())
